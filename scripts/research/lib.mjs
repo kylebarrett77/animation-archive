@@ -239,3 +239,42 @@ export function queueReliability() {
 }
 import { createRequire } from 'module';
 const require_fs = () => createRequire(import.meta.url)('fs');
+
+// ---- Discovery yield: what each Queue source batch turned into once researched (Research Engine: discovery feedback).
+// yield = Validated / decided (Validated + Duplicate + Discarded + Cannot Find); dup = Duplicate / decided;
+// gap = mean coverage-gap value (1/log2(2+films in its country)) of the validated works, i.e. how much the batch filled gaps.
+export const AUTOMATED = ['Wikidata discovery', 'Filmography discovery', 'List discovery'];
+export const gapValue = n => 1 / Math.log2(2 + (n || 0));
+export function discoveryYield(rows, have = {}) {
+  const out = new Map();
+  for (const r of rows) {
+    const b = batchOf(r.src); const y = out.get(b) || { batch: b, validated: 0, duplicate: 0, discarded: 0, cannotFind: 0, open: 0, gapSum: 0, byCountry: new Map() };
+    const k = { Validated: 'validated', Duplicate: 'duplicate', Discarded: 'discarded', 'Cannot Find': 'cannotFind' }[r.status] || 'open';
+    y[k]++; if (k === 'validated') y.gapSum += gapValue(have[r.country]);
+    if (r.country && k !== 'open') { const c = y.byCountry.get(r.country) || { validated: 0, decided: 0 }; c.decided++; if (k === 'validated') c.validated++; y.byCountry.set(r.country, c); }
+    out.set(b, y);
+  }
+  for (const y of out.values()) { y.decided = y.validated + y.duplicate + y.discarded + y.cannotFind;
+    y.yield = y.decided ? y.validated / y.decided : null; y.dup = y.decided ? y.duplicate / y.decided : null; y.gap = y.validated ? y.gapSum / y.validated : null; }
+  return out;
+}
+
+// Past discovery runs per (country, strategy), from reports/research/discovery/<country>[-filmography|-list]-<stamp>.json.
+// A run is "dry" when it found nothing new, or when its list was reviewed (an -added file followed it): what was left
+// was judged not worth adding. Dry runs younger than DRY_DAYS make that strategy a poor next step for that country.
+export const DRY_DAYS = 120;
+export function discoveryRuns() {
+  const { readdirSync, readFileSync, existsSync } = require_fs(); const dir = `${WORK_DIR}/discovery`; const out = new Map();
+  if (!existsSync(dir)) return out;
+  const KIND = { '': 'Wikidata discovery', filmography: 'Filmography discovery', list: 'List discovery' };
+  const files = readdirSync(dir).map(f => f.match(/^(.+?)-(?:(filmography|list)-)?(\d{4}-\d{2}-\d{2}T[\d-]+Z)(-added)?\.json$/)).filter(Boolean);
+  for (const [f, slug, kind = '', st, added] of files.filter(m => !m[4])) {
+    let d; try { d = JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')); } catch { continue; }
+    const key = `${slug}|${KIND[kind]}`; const prev = out.get(key); if (prev && prev.stamp > st) continue;
+    const fresh = (d.fresh || d.candidates || []).length;
+    const reviewed = files.some(m => m[4] && m[1] === slug && (m[2] || '') === kind && m[3] >= st);
+    out.set(key, { slug, strategy: KIND[kind], stamp: st, date: st.slice(0, 10), fresh, reviewed, file: `${dir}/${f}`, dry: fresh === 0 || reviewed });
+  }
+  return out;
+}
+export const countrySlug = c => String(c).toLowerCase().replace(/\s+/g, '-');

@@ -54,8 +54,9 @@ if (FILMOGRAPHY) {
 } else {
   const rows = JSON.parse(readFileSync(fromFile, 'utf8'));
   if (!Array.isArray(rows)) { console.error('--from file must be a JSON array'); process.exit(2); }
+  // Source Found 'List discovery (…)': batchOf groups these as one strategy for yield tracking
   candidates = rows.filter(r => r && r.title && r.source).map((r, i) => ({ key: r.key || null, title: r.title, original: r.original || '', year: r.year ? Number(r.year) : null, format: r.format || 'Unknown',
-    directors: r.directors || '', country: r.country || country, votes: 0, source: r.source, note: [r.note, r.sourceUrl].filter(Boolean).join(' ') }));
+    directors: r.directors || '', country: r.country || country, votes: 0, source: `List discovery (${r.source})`, note: [r.note, r.sourceUrl].filter(Boolean).join(' ') }));
 }
 
 // Format from runtime for TMDB movies (credits don't say short or feature): one lookup each.
