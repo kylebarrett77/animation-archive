@@ -69,7 +69,7 @@ ${g.map((w, i) => `### ${i + 1}. ${w.facts['Title (English)']} (page ${w.page})
 \`\`\`json
 [ { "page": "<page id>", "title": "...", "claims": [
     { "field": "Year|Original Title|Country|Director|Studio|Format|Runtime", "value": "<as recorded>", "verdict": "confirmed|contradicted|unverified",
-      "correct": "<value the evidence supports, if contradicted>", "evidence": [ { "name": "...", "url": "https://…", "says": "…", "language": "…" } ], "searched": "<if unverified>" } ] } ]
+      "correct": "<bare value in the recorded format, e.g. 1972 or ~18 min; reasoning goes in note>", "note": "<variants, caveats>", "evidence": [ { "name": "...", "url": "https://…", "says": "…", "language": "…" } ], "searched": "<if unverified>" } ] } ]
 \`\`\`
 Check every listed fact for every work. Finish with a one-line tally per work (confirmed / contradicted / unverified).`;
   writeFileSync(`${dir}/audit-brief-${gi + 1}.md`, md);

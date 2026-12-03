@@ -25,6 +25,14 @@ const verdicts = readdirSync(dir).filter(f => /^audit-\d+\.json$/.test(f)).flatM
 const n = getNotion(); const me = (await n.users.me({})).id; const schema = await schemaOptions();
 const AUTO = new Set(['Year', 'Runtime', 'Format', 'Original Title']); const CORE = new Set(['Year', 'Director', 'Country', 'Format']);
 const STEP = { '★★★★★': '★★★★', '★★★★': '★★★' };
+// A correction is written only as a clean value in the archive's own format; anything else (prose, ranges with
+// commentary, "recommend …") stays a DISPUTED note. Returns the clean value or null.
+const clean = (field, v) => { const s = String(v ?? '').trim();
+  if (field === 'Year') return /^\d{4}$/.test(s) ? s : null;
+  if (field === 'Runtime') { const m = s.match(/^~?\d+(?:\s*[–-]\s*\d+)?\s*min\b/); return m ? m[0].replace(/\s*[–-]\s*/, '–') : null; }
+  if (field === 'Format') return (schema.films.Format || []).includes(s) ? s : null;
+  if (field === 'Original Title') return s && s.length <= 200 && !/\b(recommend|sources?|or)\b|[()]/i.test(s) ? s : null;
+  return null; };
 const results = []; const t = s => ({ type: 'text', text: { content: String(s).slice(0, 1900) } });
 
 for (const w of verdicts) {
@@ -38,13 +46,13 @@ for (const w of verdicts) {
     if (c.verdict === 'unverified' && CORE.has(c.field)) unverifiedCore++;
     if (c.verdict === 'contradicted' && c.correct) {
       const src = (c.evidence || []).map(e => e.name || e.url).slice(0, 3).join('; ');
-      const okValue = c.field !== 'Format' || (schema.films.Format || []).includes(c.correct);
-      if (indep.length >= 2 && owned && AUTO.has(c.field) && okValue) {
-        if (c.field === 'Year' && Number.isFinite(Number(c.correct))) updates.Year = { number: Number(c.correct) };
-        else if (c.field === 'Format') updates.Format = { select: { name: c.correct } };
-        else if (c.field !== 'Year') updates[c.field] = { rich_text: [t(c.correct)] };
-        notes.push(`[${today()} Audit] ${c.field} corrected from "${c.value}" to "${c.correct}" (independent sources: ${src}).`);
-        row.action = 'corrected';
+      const val = AUTO.has(c.field) ? clean(c.field, c.correct) : null;
+      if (indep.length >= 2 && owned && val) {
+        if (c.field === 'Year') updates.Year = { number: Number(val) };
+        else if (c.field === 'Format') updates.Format = { select: { name: val } };
+        else updates[c.field] = { rich_text: [t(val)] };
+        notes.push(`[${today()} Audit] ${c.field} corrected from "${c.value}" to "${val}" (independent sources: ${src}).`);
+        row.action = 'corrected'; row.correct = val;
       } else {
         notes.push(`[${today()} Audit] DISPUTED: ${c.field} is recorded as "${c.value}"; independent source(s) give "${c.correct}" (${src}). Original left unchanged${owned ? '' : ' (page edited by a person)'}; ${indep.length < 2 ? 'needs a second independent source' : 'review'}.`);
         row.action = 'disputed';
