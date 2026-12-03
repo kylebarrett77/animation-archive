@@ -46,12 +46,23 @@ const patterns = [...byField.entries()].map(([field, list]) => {
   return { field, count: list.length, works: works.size, sessions: [...new Set(list.map(o => o.session))], covered, examples: list.slice(0, 4) };
 }).sort((x, y) => y.works - x.works);
 const proposals = patterns.filter(p => p.works >= 2 && !p.covered.length);
+// ---- self-audit: facts that independent verifiers contradicted in earlier entries (the pipeline catching its own mistakes)
+const auditDir = `${WORK_DIR}/audits`;
+const auditRows = existsSync(auditDir) ? readdirSync(auditDir).filter(d => existsSync(`${auditDir}/${d}/results.json`)).flatMap(d => JSON.parse(readFileSync(`${auditDir}/${d}/results.json`, 'utf8'))) : [];
+const checked = auditRows.filter(r => r.verdict && r.verdict !== 'lowered'); const wrong = checked.filter(r => r.verdict === 'contradicted');
+const auditByField = new Map(); for (const r of wrong) auditByField.set(r.field, [...(auditByField.get(r.field) || []), r]);
+for (const [field, list] of auditByField) {
+  if (new Set(list.map(r => r.page)).size < 2) continue;
+  const re = FIELD_WORDS[field]; const covered = re ? rules.filter(r => r.status === 'Active' && /audit|verify|independent/i.test(r.rule + r.enforcedBy) && re.test(r.rule)).map(r => r.rule) : [];
+  if (!covered.length) proposals.push({ field: `${field} (self-audit)`, works: new Set(list.map(r => r.page)).size, count: list.length, sessions: [...new Set(list.map(r => r.session))], covered: [], examples: list.slice(0, 4).map(r => ({ work: r.title, from: r.value, to: r.correct, session: r.session })) });
+}
 
 // ---- report
 const lines = [`# Learning report (${today()})`, '', `Sessions scanned: ${sessions.length} · overrides recorded: ${overrides.length} · rule uses from review flags: ${[...uses.values()].reduce((a, b) => a + b, 0)}`, '',
   '## Override patterns', '', '| Field | Overrides | Works | Sessions | Covered by an Active rule |', '|---|---|---|---|---|',
   ...patterns.map(p => `| ${p.field} | ${p.count} | ${p.works} | ${p.sessions.join(', ')} | ${p.covered.length ? p.covered[0].slice(0, 60) + '…' : '**no**'} |`), '',
   '## Proposed rules', '', ...(proposals.length ? proposals.map(p => `- **${p.field}** corrected in ${p.works} works (sessions ${p.sessions.join(', ')}): ${p.examples.map(e => `${e.work}: ${e.from} → ${e.to}`).join('; ')}`) : ['None: every recurring correction is covered by an Active rule.']), '',
+  '## Self-audit', '', checked.length ? `${checked.length} facts of earlier entries re-verified independently: ${wrong.length} contradicted (${Math.round(100 * wrong.length / checked.length)}%). By field: ${[...auditByField.entries()].map(([f, l]) => `${f} ${l.length}`).join(', ') || 'none'}.` : 'No audits yet.', '',
   '## Rule usage', '', ...rules.filter(r => r.status === 'Active').map(r => `- ${uses.get(r.rule) || 0}× ${r.rule.slice(0, 100)}`)];
 // Retirement candidates: Review rules (the only kind review.mjs cites) that have never fired across 8+ reviewed sessions.
 // Suggestions only; a rule is retired by setting Status = Retired in Notion.

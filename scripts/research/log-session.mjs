@@ -3,7 +3,7 @@
  * log-session.mjs — write the Sessions entry and checkpoint report from promote logs.
  *   node scripts/research/log-session.mjs --session 189 --title "Validation — …" \
  *        --logs reports/research/promote-session189-*.json [--calls calls.txt] [--blockers blockers.txt] [--sources "…"] [--time "~2 hours"]
- *        [--duplicates N] [--cannot-find N] [--dry]
+ *        [--duplicates N] [--cannot-find N] [--audit reports/research/audits/<stamp>] [--dry]
  * Also measures the session (Research Engine design, loop 2): every change review made to an agent's draft
  * (draft-N.agent.json vs draft-N.json in reports/research/session<N>/) is written to overrides.json and
  * counted, with Queue corrections and native-source share from review-N.json, onto the Sessions entry.
@@ -60,6 +60,8 @@ if (existsSync(dir)) writeFileSync(`${dir}/overrides.json`, JSON.stringify(overr
 const nonEng = reviewStats.filter(x => x.nonEnglish);
 const metrics = { overrides: overrides.length, queueCorrections: reviewStats.reduce((n, x) => n + (x.queueDeltas || 0), 0),
   nativeShare: nonEng.length ? nonEng.filter(x => x.native >= 2).length / nonEng.length : null, failures: failed.length + logs.filter(l => l.recovered).length,
+  ...(() => { const ad = opt('--audit'); if (!ad || !existsSync(`${ad}/results.json`)) return {}; const r = JSON.parse(readFileSync(`${ad}/results.json`, 'utf8')).filter(x => x.verdict && x.verdict !== 'lowered');
+    return { auditChecked: r.length, auditErrors: r.filter(x => x.verdict === 'contradicted').length, auditActions: r.filter(x => x.action).map(x => `${x.title}: ${x.field} ${x.action}`) }; })(),
   duplicates: Number(opt('--duplicates') || 0) + logs.flatMap(l => l.films || []).filter(f => f.duplicate).length, cannotFind: Number(opt('--cannot-find') || 0) + logs.flatMap(l => l.films || []).filter(f => f.cannotFind).length };
 
 const methodology = [
@@ -71,6 +73,7 @@ const methodology = [
   watch ? `Watch links added: ${watch} (Unverified).` : '',
   read(opt('--calls')),
   `Measured: ${metrics.overrides} review override(s)${overrides.length ? ` (${[...new Set(overrides.map(o => o.field))].slice(0, 8).join(', ')})` : ''}; ${metrics.queueCorrections} Queue correction(s); native-source share ${metrics.nativeShare == null ? 'n/a' : Math.round(metrics.nativeShare * 100) + '%'}; ${metrics.failures} pipeline failure(s). Details: ${dir}/overrides.json, review-N.md.`,
+  metrics.auditChecked != null ? `Self-audit: ${metrics.auditChecked} facts of earlier entries re-verified independently, ${metrics.auditErrors} contradicted${metrics.auditActions.length ? ` (${metrics.auditActions.join('; ')})` : ''}.` : '',
 ].filter(Boolean).join('\n\n');
 const blockers = [failed.length ? `Failed (re-run promote to resume): ${failed.map(f => `${f.film}: ${f.error}`).join('; ')}` : '', read(opt('--blockers'))].filter(Boolean).join('\n') || 'None.';
 const t = s => ({ rich_text: [{ type: 'text', text: { content: String(s).slice(0, 1990) } }] });
@@ -80,7 +83,7 @@ if (!DRY) await getNotion().pages.create({ parent: { type: 'data_source_id', dat
   'Films Validated': { number: films.length }, 'Films Added': { number: films.length }, 'Queue Items Added': { number: 0 },
   'Time Spent': t(opt('--time') || 'n/a'), 'Methodology Notes': t(methodology), Blockers: t(blockers), 'New Sources Found': t(opt('--sources') || 'None new.'),
   'Review Overrides': { number: metrics.overrides }, 'Queue Corrections': { number: metrics.queueCorrections }, 'Native Source Share': { number: metrics.nativeShare },
-  'Pipeline Failures': { number: metrics.failures }, 'Duplicates Caught': { number: metrics.duplicates }, 'Cannot Find': { number: metrics.cannotFind } } });
+  'Pipeline Failures': { number: metrics.failures }, ...(metrics.auditChecked != null ? { 'Audit Facts Checked': { number: metrics.auditChecked }, 'Audit Errors Found': { number: metrics.auditErrors } } : {}), 'Duplicates Caught': { number: metrics.duplicates }, 'Cannot Find': { number: metrics.cannotFind } } });
 
 // checkpoint report (protocol format)
 const queue = await queryAll(DB.queue);
