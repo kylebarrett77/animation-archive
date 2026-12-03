@@ -50,13 +50,22 @@ const films = JSON.parse(readFileSync('./data/films.json', 'utf-8'));
 //  - Curator's Notes that mostly repeat the Background are hidden.
 (function sanitizeForDisplay() {
   const PLACEHOLDER = /^\s*(n\/?a|none|unknown|tba|tbd|-|—|–)\s*$/i;
+  const PLACEHOLDER_MEMO = /^\s*(n\/?a|none|unknown|tba|tbd)\s*(\(.*\)|[-–—:].*)\s*$/i;
   const fields = ['originalTitle', 'romanizedTitle', 'alternateTitles', 'director', 'studio', 'sourceMaterial', 'keyCredits', 'historicalContext', 'notes', 'synopsis'];
   const INTERNAL = /\b(MAL|AniList|ANN|Kitsu|TMDB|IMDb|Wikidata)\s*(ID)?\s*[:#]\s*\w+|\bNOT the same as\b|\bdisambiguation\b|\bdo not confuse\b/i;
+  // Research bookkeeping that the pattern above misses: database IDs and records ("IMDb tt… is on Wikidata (Q…)",
+  // "so IMDb is left N/A"), placeholder notes, and references to the research Queue.
+  const BOOKKEEPING = /\b(Wikidata|TMDB|IMDb|Letterboxd|Notion|MAL|AniList|Kitsu)\b[^.]*\b(ID|IDs|record|records|entry|entries|item|left (blank|empty|N\/A)|not on|no (match|record|entry|page))\b|\bleft N\/A\b|^N\/A\b|\bQ\d{4,}\b|\btt\d{6,}\b|\bQueue\b|\b(is|was|previously) N\/A\b/i;
   const words = t => new Set(String(t || '').toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || []);
   for (const f of films) {
     for (const k of fields) if (typeof f[k] === 'string' && PLACEHOLDER.test(f[k])) f[k] = '';
+    // A placeholder with a research memo after it ("N/A (co-production)", "Unknown (Studio Gale)",
+    // "Unknown - undocumented") is still a placeholder: it leaked into related-film cards.
+    for (const k of ['originalTitle', 'romanizedTitle', 'director', 'studio']) if (typeof f[k] === 'string' && PLACEHOLDER_MEMO.test(f[k])) f[k] = '';
+    if (typeof f.researchSources === 'string') f.researchSources = f.researchSources.replace(/(^|,\s*)Queue research notes\s*(?=,|$)/g, '$1').replace(/^,\s*|,\s*$/g, '').replace(/,\s*,/g, ',');
+    for (const k of ['historicalContext', 'synopsis']) if (f[k] && /\bQueue\b/.test(f[k])) f[k] = f[k].split(/(?<=[.!?])\s+/).filter(x => !/\bQueue\b/.test(x)).join(' ').trim();
     if (f.notes) {
-      const kept = f.notes.split(/(?<=[.!?])\s+/).filter(s => !INTERNAL.test(s)).join(' ').trim();
+      const kept = f.notes.split(/(?<=[.!?])\s+/).filter(s => !INTERNAL.test(s) && !BOOKKEEPING.test(s)).join(' ').trim();
       f.notes = kept;
       if (f.notes && f.historicalContext) {
         const a = words(f.notes), b = words(f.historicalContext);
@@ -212,6 +221,11 @@ const facetStatClass = (count, baseClass = 'facet-hero-stat-value') =>
 const studios = existsSync('./data/studios.json') ? JSON.parse(readFileSync('./data/studios.json', 'utf-8')) : [];
 const directorsData = existsSync('./data/directors.json') ? JSON.parse(readFileSync('./data/directors.json', 'utf-8')) : [];
 const seriesData = existsSync('./data/series.json') ? JSON.parse(readFileSync('./data/series.json', 'utf-8')) : [];
+// Display hygiene for entity data (as sanitizeForDisplay does for films): exact placeholders ("N/A" awards or
+// native names) become empty, and research-queue memos are cut from series watch orders.
+for (const x of [...directorsData, ...studios, ...seriesData]) for (const [k, v] of Object.entries(x)) if (typeof v === 'string' && /^\s*(n\/?a|none|unknown|-|—)\s*$/i.test(v)) x[k] = '';
+for (const x of directorsData) if (typeof x.awards === 'string') x.awards = x.awards.replace(/^\s*(n\/?a|none)\s*[—–-]\s*/i, '');   // "N/A — Rising talent…"
+for (const x of seriesData) if (typeof x.watchOrder === 'string') x.watchOrder = x.watchOrder.replace(/,?\s*in the Queue, not yet in Films/g, '').replace(/\s*\([^)]*\bQueue\b[^)]*\)/g, '');
 
 // Create lookup maps for entities
 const studioMap = new Map(studios.map(s => [s.id, s]));
@@ -572,6 +586,9 @@ function posterStrip(entityFilms, basePath = '../', limit = 8) {
 // homepage view, the counts it shows, and the default sort. A "Show
 // everything" filter brings them back; search always covers everything.
 const THIS_YEAR = new Date().getFullYear();
+// Table cells and the credits line show the runtime without its research memo ("~22 min/ep (13 episodes S1…)",
+// "Unknown (no running time recorded…)"); the film page's data panel keeps the full value.
+function shortRuntime(r){var s=String(r||'').trim();if(!s)return '';if(/^unknown/i.test(s))return /lost/i.test(s)?'Lost':'';if(/^(tba|tbd)/i.test(s))return 'TBA';var i=s.search(/ ?[(;]/);return i>0?s.slice(0,i).trim():s;}
 function isUnreleased(f) { return (f.year || 0) > THIS_YEAR || /\b(TBA|unreleased|upcoming|in production)\b/i.test(f.runtime || ''); }
 function isMainstreamTV(f) { return f.format === 'Series' && (f.country === 'USA' || f.country === 'Japan'); }
 function isHiddenByDefault(f) { return isUnreleased(f) || isMainstreamTV(f); }
@@ -1850,11 +1867,13 @@ function entityIndexEnhanceScript(totalEntities, entityNoun = 'entries') {
   if (!search || cards.length === 0) return;
   const total = ${totalEntities};
   const noun = '${entityNoun}';
+  // Same folding as the collection search: accents and the shteyn/stein transliteration variants.
+  const fold = s => String(s || '').normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/sh?t(?:ey|ei|ej)n/g, 'stein').trim();
   function applyFilter(){
-    const q = search.value.trim().toLowerCase();
+    const q = fold(search.value);
     let visible = 0;
     for (const card of cards) {
-      const name = (card.querySelector('.director-name, .country-card-name, .entity-card-name, .tag-name') || card).textContent.toLowerCase();
+      const name = fold((card.querySelector('.director-name, .country-card-name, .entity-card-name, .tag-name') || card).textContent);
       const show = !q || name.includes(q);
       card.style.display = show ? '' : 'none';
       if (show) visible++;
@@ -1901,7 +1920,7 @@ function generateTableRows(filmList, opts = '') {
       <td><div class="title-cell"><a href="${getFilmUrl(film, basePath)}" class="row-thumb" tabindex="-1" aria-hidden="true">${posterThumb(film, basePath)}</a><div><a href="${getFilmUrl(film, basePath)}" class="table-title">${escapeHtml(film.titleEnglish) || 'Untitled'}</a>${film.originalTitle ? `<div class="table-original">${renderOriginalTitle(film.originalTitle, film.country)}</div>` : ''}</div></div></td>
       ${metaCell}
       <td class="table-technique hide-mobile">${escapeHtml(film.technique?.[0]) || '—'}</td>
-      <td class="table-runtime hide-mobile">${escapeHtml(film.runtime) || '—'}</td>
+      <td class="table-runtime hide-mobile">${escapeHtml(shortRuntime(film.runtime)) || '—'}</td>
       <td class="hide-mobile"><span class="confidence-pips">${confidenceToPips(film.confidence)}</span></td>
       <td class="watch-cell">${renderWatchCell(film)}</td>
     </tr>`;
@@ -2379,7 +2398,7 @@ ${generateBreadcrumb([
       <div class="detail-technique">${escapeHtml(techniques.toUpperCase())}</div>
       <h1 class="detail-title">${escapeHtml(film.titleEnglish) || 'Untitled'}</h1>
       ${film.originalTitle ? `<div class="detail-original">${renderOriginalTitle(film.originalTitle, film.country)}</div>` : ''}
-      <div class="detail-credits">${getDirectorLink(film, '../') ? `Directed by <strong>${getDirectorLink(film, '../')}</strong><br>` : ''}${getStudioLink(film, '../') ? `Produced by <strong>${getStudioLink(film, '../')}</strong>` : ''}${film.runtime ? ` · ${escapeHtml(film.runtime)}` : ''}</div>
+      <div class="detail-credits">${getDirectorLink(film, '../') ? `Directed by <strong>${getDirectorLink(film, '../')}</strong><br>` : ''}${getStudioLink(film, '../') ? `Produced by <strong>${getStudioLink(film, '../')}</strong>` : ''}${shortRuntime(film.runtime) ? ` · ${escapeHtml(shortRuntime(film.runtime))}` : ''}</div>
     </div>
     <div class="detail-actions">${(() => {
       // Gated-aware CTA: same partitioning as renderRow (build-site.js
@@ -3408,6 +3427,7 @@ function isGated(l){return l&&l.url&&GATED.has(l.status);}
 function getBestLink(wl){if(!wl||!Array.isArray(wl))return null;return wl.find(isWatchable)||wl.find(isGated)||null;}
 function getWatchUrl(wl){const l=getBestLink(wl);return l?l.url:null;}
 function hasWatchLinksClient(wl){return Array.isArray(wl)&&wl.some(l=>isWatchable(l)||isGated(l));}
+function shortRuntime(r){var s=String(r||'').trim();if(!s)return '';if(/^unknown/i.test(s))return /lost/i.test(s)?'Lost':'';if(/^(tba|tbd)/i.test(s))return 'TBA';var i=s.search(/ ?[(;]/);return i>0?s.slice(0,i).trim():s;}
 function paymentTierClient(wl){
   if(!Array.isArray(wl))return '';
   const visible=wl.filter(l=>isWatchable(l)||isGated(l));
@@ -3513,7 +3533,7 @@ function renderRow(f){
     '<td><div class="title-cell"><a href="'+filmHref(f)+'" class="row-thumb" tabindex="-1" aria-hidden="true">'+thumbHtml(f,'48px','initial')+'</a><div><a href="'+filmHref(f)+'" class="table-title">'+(escHtml(f.title)||'Untitled')+'</a>'+(f.original?'<div class="table-original">'+escHtml(f.original)+'</div>':'')+'</div></div></td>'+
     '<td class="table-meta">'+(dirLinks?'<strong>'+dirLinks+'</strong><br>':'')+stuLinks+'</td>'+
     '<td class="table-technique hide-mobile">'+((f.technique&&f.technique[0])?f.technique[0]:'—')+'</td>'+
-    '<td class="table-runtime hide-mobile">'+(escHtml(f.runtime)||'—')+'</td>'+
+    '<td class="table-runtime hide-mobile">'+(escHtml(shortRuntime(f.runtime))||'—')+'</td>'+
     '<td class="hide-mobile" data-confidence="'+(confLevel(f.confidence))+'"><span class="confidence-pips">'+confPips(f.confidence)+'</span></td>'+
     '<td class="watch-cell">'+(function(){
       const link=getBestLink(f.watchLinks);
@@ -4563,7 +4583,7 @@ function generateTechniqueTableRows(filmList) {
       <td><div class="title-cell"><a href="../${getFilmUrl(film)}" class="row-thumb" tabindex="-1" aria-hidden="true">${posterThumb(film, '../')}</a><div><a href="../${getFilmUrl(film)}" class="table-title">${escapeHtml(film.titleEnglish) || 'Untitled'}</a>${film.originalTitle ? `<div class="table-original">${renderOriginalTitle(film.originalTitle, film.country)}</div>` : ''}</div></div></td>
       <td class="table-meta">${directorHtml ? `<strong>${directorHtml}</strong><br>` : ''}${studioHtml}</td>
       <td class="table-country-cell hide-mobile"><span class="table-country-code">${getCountryCode(film.country)}</span><span class="table-country-name">${escapeHtml(film.country) || '—'}</span></td>
-      <td class="table-runtime hide-mobile">${escapeHtml(film.runtime) || '—'}</td>
+      <td class="table-runtime hide-mobile">${escapeHtml(shortRuntime(film.runtime)) || '—'}</td>
       <td class="hide-mobile"><span class="confidence-pips">${confidenceToPips(film.confidence)}</span></td>
       <td class="watch-cell">${renderWatchCell(film)}</td>
     </tr>`;
