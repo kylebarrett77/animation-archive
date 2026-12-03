@@ -29,7 +29,7 @@ const C = {
   Finland: ['Q33', 'fi'], Indonesia: ['Q252', 'id'], 'Hong Kong': ['Q8646', 'zh'], Netherlands: ['Q55', 'nl'], Sweden: ['Q34', 'sv'], Norway: ['Q20', 'no'],
   Denmark: ['Q35', 'da'], Serbia: ['Q403', 'sr'], Croatia: ['Q224', 'hr'], Slovenia: ['Q215', 'sl'], Yugoslavia: ['Q83286', 'sh'], Turkey: ['Q43', 'tr'], Israel: ['Q801', 'he'],
   Philippines: ['Q928', 'tl'], Thailand: ['Q869', 'th'], Colombia: ['Q739', 'es'], Argentina: ['Q414', 'es'], Chile: ['Q298', 'es'], Mexico: ['Q96', 'es'], Peru: ['Q419', 'es'],
-  Iran: ['Q794', 'fa'], Egypt: ['Q79', 'ar'], Greece: ['Q41', 'el'], Austria: ['Q40', 'de'], Switzerland: ['Q39', 'de'], Belgium: ['Q31', 'nl'], Iceland: ['Q189', 'is'],
+  Iran: ['Q794', 'fa'], Egypt: ['Q79', 'ar'], Greece: ['Q41', 'el'], Austria: ['Q40', 'de'], Switzerland: ['Q39', 'de'], Belgium: ['Q31', 'nl'], Iceland: ['Q189', 'is'], Montenegro: ['Q236', 'sr'], Zambia: ['Q953', 'en'],
   Estonia: ['Q191', 'et'], Latvia: ['Q211', 'lv'], Lithuania: ['Q37', 'lt'], Ukraine: ['Q212', 'uk'], Georgia: ['Q230', 'ka'], Armenia: ['Q399', 'hy'], Poland: ['Q36', 'pl'],
   Hungary: ['Q28', 'hu'], Czechoslovakia: ['Q33946', 'cs'], 'Czech Republic': ['Q213', 'cs'], Slovakia: ['Q214', 'sk'], USSR: ['Q15180', 'ru'], Russia: ['Q159', 'ru'],
   China: ['Q148', 'zh'], Taiwan: ['Q865', 'zh'], 'South Korea': ['Q884', 'ko'], 'North Korea': ['Q423', 'ko'], India: ['Q668', 'hi'], Brazil: ['Q155', 'pt'], Italy: ['Q38', 'it'],
