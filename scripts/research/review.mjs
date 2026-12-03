@@ -82,7 +82,7 @@ for (const file of files) {
       const nat = (f.sources || []).filter(s => isNative(s, p.Country));
       if (nat.length < 2) flag(w, 'native-sources', `${nat.length} native-language source(s) beyond Wikipedia (${(f.sources || []).length} total)`, R.native);
     }
-    stats.push({ work: w, nonEnglish: !ENGLISH.has(p.Country), native: (f.sources || []).filter(s => isNative(s, p.Country)).length, sources: (f.sources || []).length, queueDeltas: flags.filter(x => x.work === w && x.check === 'queue-delta').length });
+    stats.push({ work: w, queueTitle: f.queueTitle, nonEnglish: !ENGLISH.has(p.Country), native: (f.sources || []).filter(s => isNative(s, p.Country)).length, sources: (f.sources || []).length, queueDeltas: flags.filter(x => x.work === w && x.check === 'queue-delta').length });
     // Watch-link copyright (US term for restored foreign works: published 1931+ may still be protected)
     for (const l of f.watchLinks || []) {
       const ia = /archive\.org/i.test(l.url || '') || /internet archive/i.test(l.platform || '');

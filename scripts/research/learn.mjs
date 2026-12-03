@@ -53,6 +53,11 @@ const lines = [`# Learning report (${today()})`, '', `Sessions scanned: ${sessio
   ...patterns.map(p => `| ${p.field} | ${p.count} | ${p.works} | ${p.sessions.join(', ')} | ${p.covered.length ? p.covered[0].slice(0, 60) + '…' : '**no**'} |`), '',
   '## Proposed rules', '', ...(proposals.length ? proposals.map(p => `- **${p.field}** corrected in ${p.works} works (sessions ${p.sessions.join(', ')}): ${p.examples.map(e => `${e.work}: ${e.from} → ${e.to}`).join('; ')}`) : ['None: every recurring correction is covered by an Active rule.']), '',
   '## Rule usage', '', ...rules.filter(r => r.status === 'Active').map(r => `- ${uses.get(r.rule) || 0}× ${r.rule.slice(0, 100)}`)];
+// Retirement candidates: Review rules (the only kind review.mjs cites) that have never fired across 8+ reviewed sessions.
+// Suggestions only; a rule is retired by setting Status = Retired in Notion.
+const reviewedSessions = sessions.filter(s => readdirSync(`${WORK_DIR}/${s}`).some(f => /^review-\d+\.json$/.test(f))).length;
+const retire = reviewedSessions >= 8 ? rules.filter(r => r.status === 'Active' && r.kind === 'Review' && !uses.get(r.rule)) : [];
+lines.push('', '## Retirement candidates', '', reviewedSessions < 8 ? `Not yet: ${reviewedSessions} reviewed sessions (needs 8).` : (retire.length ? retire.map(r => `- Never fired in ${reviewedSessions} reviewed sessions: ${r.rule}`).join('\n') : 'None.'));
 const out = `${WORK_DIR}/learn-${stamp()}.md`; writeFileSync(out, lines.join('\n'));
 console.log(lines.slice(0, 40).join('\n')); console.log(`\nReport: ${out}`);
 

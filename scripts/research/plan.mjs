@@ -17,7 +17,7 @@
  */
 import { readdirSync, readFileSync, existsSync } from 'fs';
 import { queryAll } from '../lib/notion.js';
-import { loadEnv, DB, WORK_DIR, plain, filmsIndex, rulesIndex } from './lib.mjs';
+import { loadEnv, DB, WORK_DIR, plain, filmsIndex, rulesIndex, queueReliability, batchOf } from './lib.mjs';
 
 loadEnv();
 const a = process.argv.slice(2); const opt = (k, d) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : d; };
@@ -68,4 +68,8 @@ for (const c of countries) {
 const batch = briefs.flat();
 console.log(`\nSuggested batch (${batch.length}), one country per brief: ${briefs.map((b, i) => `brief ${i + 1} = ${b[0].country} (${b.length})`).join(', ')}`);
 for (const q of batch) console.log(`  ${q.score.toFixed(2)}  ${q.country.padEnd(14)} ${(q.format || '?').padEnd(7)} ${q.title}${Number.isFinite(q.links) ? `  [${q.links} wiki]` : ''}`);
+// Queue reliability per import batch (from past review stats): shown so the lead knows which notes to distrust.
+const rel = queueReliability(); const batches = [...new Set(batch.map(q => batchOf(q.src)))];
+console.log('\nQueue-note reliability for these batches (researched works with a fact overturned):');
+for (const b of batches) { const r = rel.get(b); console.log(`  ${b}: ${r ? `${Math.round(100 * r.overturned / r.works)}% of ${r.works}` : 'no history yet'}`); }
 console.log(`\nRun:\n  node scripts/research/brief.mjs --batch session<N> --groups ${briefs.map(b => b.length).join(',')} ${batch.map(q => JSON.stringify(q.title)).join(' ')}`);
