@@ -15,7 +15,7 @@
  */
 import { writeFileSync, mkdirSync } from 'fs';
 import { queryAll } from '../lib/notion.js';
-import { loadEnv, DB, WORK_DIR, plain, schemaOptions, entityIndex, resolve, filmsIndex, findDuplicates, stamp, sourcesIndex, sourcesFor, rulesIndex, rulesFor } from './lib.mjs';
+import { loadEnv, DB, WORK_DIR, plain, schemaOptions, entityIndex, resolve, filmsIndex, findDuplicates, stamp, sourcesIndex, sourcesFor, rulesIndex, rulesFor, queueReliability, batchOf } from './lib.mjs';
 
 loadEnv();
 const args = process.argv.slice(2);
@@ -88,6 +88,9 @@ const rulesBlock = g => {
     ``, `**Precedents** (decided cases; apply the same way):`,
     ...prec.map(r => `- ${r.rule}${r.example ? ` (e.g. ${r.example})` : ''}`)].join('\n');
 };
+// How often research overturned facts in Queue notes from each import batch.
+const reliability = queueReliability();
+const reliabilityNote = q => { const r = reliability.get(batchOf(q.src)); return r && r.works >= 5 ? ` [Queue notes from "${batchOf(q.src)}" had a fact overturned in ${Math.round(100 * r.overturned / r.works)}% of ${r.works} researched works: verify every field.]` : ''; };
 const nativeLine = g => { const cs = [...new Set(g.map(p => p.queue.country).filter(c => NATIVE[c]))]; return cs.length ? cs.map(c => `  - ${c}: ${NATIVE[c]}`).join('\n') : '  - (no native-language list for these countries; use the national film archive/database and Wikipedia in the original language)'; };
 
 // ---- brief(s)
@@ -102,12 +105,12 @@ groups.forEach((g, gi) => {
   const md = `Research ${g.length} animated works as DRAFT Films entries for a curated animation archive (Notion), following its Validation Protocol. Do NOT write to Notion. Write only the draft JSON, then run the linter (below) and fix every error before you finish. Use WebSearch (load with ToolSearch "select:WebSearch") and WebFetch.
 
 **Works** (use these EXACT strings as "queueTitle"):
-${g.map((p, i) => `${i + 1}. "${p.queue.title}"${queue.filter(x => x.title === p.queue.title).length > 1 ? ` (another Queue item has this title: also set "queueId": "${p.queue.id}")` : ''}. Queue notes: ${p.queue.year || '?'} · ${p.queue.country || '?'} · ${p.queue.format || '?'} · dir. ${p.queue.director || '?'}. ${p.queue.notes.slice(0, 220)}${p.duplicates.length ? ` ⚠ Related Films entry exists: ${p.duplicates.map(d => `${d.title} (${d.year}, ${d.format})`).join('; ')}. Confirm this is a DIFFERENT work and say why in "conflicts".` : ''}`).join('\n')}
+${g.map((p, i) => `${i + 1}. "${p.queue.title}"${queue.filter(x => x.title === p.queue.title).length > 1 ? ` (another Queue item has this title: also set "queueId": "${p.queue.id}")` : ''}. Queue notes: ${p.queue.year || '?'} · ${p.queue.country || '?'} · ${p.queue.format || '?'} · dir. ${p.queue.director || '?'}. ${p.queue.notes.slice(0, 220)}${reliabilityNote(p.queue)}${p.duplicates.length ? ` ⚠ Related Films entry exists: ${p.duplicates.map(d => `${d.title} (${d.year}, ${d.format})`).join('; ')}. Confirm this is a DIFFERENT work and say why in "conflicts".` : ''}`).join('\n')}
 
 **Research rules:**
 - 3+ independent sources per work. Native-language sources first for non-English works, searched in the original script; they outrank English aggregators. Aim for at least 2 native-language sources per work beyond Wikipedia filmographies. For these works:
 ${nativeLine(g)}
-- The archive's Sources DB (curated; reliability in brackets). Check these first and prefer High:\n${curatedLine(g)}\n- English: Wikipedia, BCDB, Letterboxd, Cartoon Research, festival catalogues. Fan wikis support only.
+- The archive's Sources DB (curated; reliability in brackets). Check these first and prefer High:\n${curatedLine(g)}\n- If a source turns out to be wrong on a fact (a false award, wrong year or credit), add a line to that work's "conflicts": "OVERRULED: <source name or URL> — <the claim and what disproved it>". The Sources DB counts these to rate sources.\n- English: Wikipedia, BCDB, Letterboxd, Cartoon Research, festival catalogues. Fan wikis support only.
 - Verify the year, format, episode count, runtime and director across 2+ sources.
 - If a work cannot be verified to exist as described after three levels of research (archive data, native-language web, festival or archive records), keep it in the draft but begin its "conflicts" with "CANNOT FIND: <what you searched>"; promote then routes it to Queue status Cannot Find instead of Films. If the work is already in Films (e.g. as an episode or season of an existing series entry), begin "conflicts" with "DUPLICATE OF: <Films title> (<page id or year>) — <why>"; promote routes it to Queue status Duplicate. If it exists but has not been released yet (announced, in development or production), begin "conflicts" with "IN PRODUCTION: <evidence and expected release>"; promote routes it to Queue status In Production for release tracking.
 - Never invent URLs.

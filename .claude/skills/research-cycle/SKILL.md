@@ -22,6 +22,6 @@ One cycle = one Notion Session of ~10 works. Every step below is code in `script
 6. **Promote:** `promote.mjs <draft> --session N` for each draft. If it fails, fix the cause and re-run: it resumes.
 7. **Queue outcomes:** mark duplicates `Duplicate` and unverifiable items `Cannot Find`, each with a note in house format.
 8. **Log:** run `log-session.mjs --session N --title "…" --logs <promote logs> --calls calls.txt --blockers blockers.txt --duplicates D --cannot-find C`. It records overrides and metrics on the Sessions entry.
-9. **Learn:** run `learn.mjs --write`. Read the Proposed rules it created, rewrite each as a real rule and set it Active (research method), or flag it for the owner (display policy).
-10. **Sources:** run `sources-sync.mjs --sessions N-N`. Review the reliability of new hosts, then `--add reviewed.json`, including the agents' `NEW SOURCE:` lines.
+9. **Learn:** run `learn.mjs --write`. Read the Proposed rules it created, rewrite each as a real rule and set it Active (research method), or flag it for the owner (display policy). Read its retirement candidates too. Retire a rule only if its situation genuinely no longer arises; never just because it rarely fires.
+10. **Sources:** run `sources-sync.mjs --sessions N-N`. Review the reliability of new hosts, then `--add reviewed.json`, including the agents' `NEW SOURCE:` lines. Then run `sources-sync.mjs --stats` to refresh Times Cited, Times Overruled and Last Used; it reads agents' `OVERRULED:` lines and `reports/research/overruled-manual.json`. If a source's Times Overruled keeps climbing, lower its Reliability.
 11. **Report:** give the owner a short summary: films entered, corrections, rules learned, sources added, and anything truly unresolved.

@@ -212,3 +212,30 @@ export const rulesFor = (index, countries, topics = []) => {
   const want = new Set([...ruleScopesFor(countries), ...topics]);
   return index.filter(r => r.status === 'Active' && r.scope.some(s => want.has(s)));
 };
+
+// ---------------------------------------------------------------- Queue reliability per import batch (provenance)
+// A "batch" is the Queue item's Source Found, normalised ("Wikidata discovery (Q123)" → "Wikidata discovery").
+export const batchOf = src => String(src || 'unknown').replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim().slice(0, 60) || 'unknown';
+/** From past sessions: share of researched works whose Queue notes had a fact overturned (review queue-delta), per batch. */
+export function queueReliability() {
+  const { readdirSync, readFileSync, existsSync } = require_fs();
+  const out = new Map();
+  if (!existsSync(WORK_DIR)) return out;
+  for (const d of readdirSync(WORK_DIR).filter(x => /^session\d+$/.test(x))) {
+    const dir = `${WORK_DIR}/${d}`; if (!existsSync(`${dir}/precheck.json`)) continue;
+    const pre = JSON.parse(readFileSync(`${dir}/precheck.json`, 'utf8')); const srcByTitle = new Map(pre.map(p => [p.queue?.title, p.queue?.src]));
+    const titleToQueue = new Map();
+    for (const f of readdirSync(dir).filter(x => /^draft-\d+\.json$/.test(x))) {
+      try { for (const film of JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')).films || []) titleToQueue.set(film.properties?.['Title (English)'] || film.queueTitle, film.queueTitle); } catch {}
+    }
+    for (const f of readdirSync(dir).filter(x => /^review-\d+\.json$/.test(x))) {
+      for (const st of JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')).stats || []) {
+        const qt = st.queueTitle || titleToQueue.get(st.work) || st.work; const b = batchOf(srcByTitle.get(qt));
+        const r = out.get(b) || { works: 0, overturned: 0, deltas: 0 }; r.works++; r.deltas += st.queueDeltas || 0; if (st.queueDeltas) r.overturned++; out.set(b, r);
+      }
+    }
+  }
+  return out;
+}
+import { createRequire } from 'module';
+const require_fs = () => createRequire(import.meta.url)('fs');

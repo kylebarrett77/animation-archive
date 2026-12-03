@@ -5,13 +5,14 @@
  *   node scripts/research/sources-sync.mjs                      # propose: hosts cited in drafts but not in the Sources DB
  *   node scripts/research/sources-sync.mjs --sessions 190-195   # limit to those session folders
  *   node scripts/research/sources-sync.mjs --add reviewed.json  # create the reviewed entries
+ *   node scripts/research/sources-sync.mjs --stats               # recompute Times Cited / Times Overruled / Last Used on every source
  *
  * The proposal lists each new host with how often and in which sessions it was cited, so a
  * human (or the session lead) can judge reliability before anything is written. --add takes a
  * JSON array of { Name, URL, Type, Reliability, "Region Focus": [], Language: [], Specialty, Notes }
  * and validates every select value against the live schema; existing hosts are skipped.
  */
-import { readdirSync, readFileSync, existsSync, writeFileSync } from 'fs';
+import { readdirSync, readFileSync, existsSync, writeFileSync, statSync } from 'fs';
 import { getNotion } from '../lib/notion.js';
 import { loadEnv, DS, WORK_DIR, schemaOptions, sourcesIndex, hostOf, today, stamp } from './lib.mjs';
 
@@ -42,6 +43,36 @@ if (opt('--add')) {
   const out = `${WORK_DIR}/sources-sync-${stamp()}.json`; writeFileSync(out, JSON.stringify(log, null, 1));
   for (const l of log) console.log(l.created ? `added   ${l.name} → ${l.created}` : `skip    ${l.name}: ${l.skipped}`);
   console.log(`Log: ${out}`);
+  process.exit(0);
+}
+
+// ---- usage stats: recomputed from every session's drafts, so the numbers are idempotent
+if (a.includes('--stats')) {
+  const sessDirs = existsSync(WORK_DIR) ? readdirSync(WORK_DIR).filter(d => /^session\d+$/.test(d)) : [];
+  const cited = new Map(), overruled = new Map(), last = new Map();
+  const bump = (m, h) => m.set(h, (m.get(h) || 0) + 1);
+  for (const d of sessDirs) for (const f of readdirSync(`${WORK_DIR}/${d}`).filter(f => /^draft-\d+\.json$/.test(f))) {
+    let draft; try { draft = JSON.parse(readFileSync(`${WORK_DIR}/${d}/${f}`, 'utf8')); } catch { continue; }
+    const day = statSync(`${WORK_DIR}/${d}/${f}`).mtime.toISOString().slice(0, 10);
+    const all = [...(draft.films || []).flatMap(x => x.sources || []), ...['directors', 'studios'].flatMap(k => (draft.entities?.[k] || []).flatMap(e => e.sources || []))];
+    for (const s of all) { const h = hostOf(String(s.url || '').replace(/^https?:\/\/web\.archive\.org\/web\/[^/]+\//, '')); if (!h) continue; bump(cited, h); if (!last.has(h) || last.get(h) < day) last.set(h, day); }
+    // OVERRULED: <source name or URL> — <claim>   (briefs ask agents to record sources whose claims proved false)
+    for (const x of draft.films || []) for (const m of String(x.conflicts || '').matchAll(/OVERRULED:\s*([^\n—|]+)/gi)) {
+      const ref = m[1].trim(); const hit = index.find(s => (hostOf(s.url) && ref.includes(hostOf(s.url))) || ref.toLowerCase().startsWith(s.name.toLowerCase().split(' — ')[0].split(' (')[0].toLowerCase()));
+      if (hit) bump(overruled, hostOf(hit.url) || hit.name);
+    }
+  }
+  // Overrules recorded by hand (before the OVERRULED convention, or found outside a draft).
+  const manualPath = `${WORK_DIR}/overruled-manual.json`;
+  if (existsSync(manualPath)) for (const m of JSON.parse(readFileSync(manualPath, 'utf8'))) {
+    const hit = index.find(s => hostOf(s.url) && (hostOf(s.url) === m.source || hostOf(s.url).endsWith('.' + m.source) || m.source.endsWith(hostOf(s.url))));
+    if (hit) bump(overruled, hostOf(hit.url)); else console.log(`manual overrule: no Sources DB entry for ${m.source}`);
+  }
+  const n = getNotion(); let updated = 0;
+  for (const s of index) { const h = hostOf(s.url); const c = cited.get(h) || 0, o = overruled.get(h || s.name) || 0;
+    if (!c && !o) continue;
+    await n.pages.update({ page_id: s.id, properties: { 'Times Cited': { number: c }, 'Times Overruled': { number: o }, ...(last.get(h) ? { 'Last Used': { date: { start: last.get(h) } } } : {}) } }); updated++; }
+  console.log(`Usage stats written to ${updated} sources (${sessDirs.length} sessions scanned; ${[...overruled.values()].reduce((a, b) => a + b, 0)} OVERRULED mentions).`);
   process.exit(0);
 }
 

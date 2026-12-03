@@ -141,6 +141,12 @@ jobs:
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
         run: npm run fetch:links
 
+      - name: Check Research Rules against the code (report only)
+        continue-on-error: true
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: node scripts/research/rules-check.mjs
+
       - name: Sanity-check snapshot
         run: npm run check:data
 

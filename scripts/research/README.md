@@ -72,3 +72,9 @@ node scripts/research/review.mjs reports/research/session197/draft-*.json   # af
 `review.mjs` freezes each agent draft as `draft-N.agent.json` (first run only), then flags Queue deltas, studio-as-director, unattributed superlatives, native-source depth, watch-link copyright (URAA), unexplained country changes, season duplicates and confidence. Resolve every flag (edit, or accept with a reason) before promote. `log-session.mjs` then diffs agent vs final drafts into `session<N>/overrides.json` and writes Review Overrides, Queue Corrections, Native Source Share, Pipeline Failures, Duplicates Caught and Cannot Find onto the Sessions entry (`--duplicates N --cannot-find N`).
 
 Order per session: brief → agents (lint until clean) → **review** → promote → log-session → sources-sync.
+
+## Engine loops (Research Engine, phase 2 completion)
+
+- **Source usage:** `sources-sync.mjs --stats` recomputes Times Cited, Times Overruled and Last Used on every Sources DB entry from all session drafts. Agents record false claims as `OVERRULED: <source> — <claim>` in a work's conflicts; earlier finds are in `reports/research/overruled-manual.json`.
+- **Queue reliability:** `lib.queueReliability()` measures, per Queue import batch (Source Found), how often research overturned a fact in its notes. `plan.mjs` prints it; briefs add a per-work warning once a batch has 5+ researched works.
+- **Rule hygiene:** `learn.mjs` lists Review rules that never fired across 8+ reviewed sessions as retirement candidates (suggestions only). `rules-check.mjs` checks that every Active Lint/Review rule names a script that exists, flags rules with no Why, and flags Proposed rules older than 14 days. It runs nightly in fetch-data, report only.
