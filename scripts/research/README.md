@@ -90,3 +90,16 @@ node scripts/research/discover-sources.mjs --from reports/research/discovery/vie
 ```
 
 Filmography candidates get Short/Feature from TMDB runtime. Titles that extend an existing Films title by the same director (*Elpidio Valdés and the rifle*, *Quinoscopio 3*) are listed as likely episodes and never offered, because the archive keeps one entry per series. First runs: Cuba 5 new (+17 episodes set aside), against Wikidata's 7; Bulgaria 19 new.
+
+## Discovery yield (feedback into planning)
+
+What each Queue source batch turned into once researched (Validated vs Duplicate / Discarded / Cannot Find) is
+measured by `discoveryYield()` in lib.mjs, from Queue Status and Source Found (`batchOf` strips the trailing
+parenthesis, so "Wikidata discovery (Q…)", "Filmography discovery (TMDB, …)" and "List discovery (…)" group by strategy).
+
+- **plan.mjs** multiplies a work's score by 0.7–1.0 according to its batch's validated share (once 10+ are decided),
+  prints each automated strategy's yield, and for countries whose Queue is short recommends the next discovery step:
+  an unreviewed candidates list first, then strategies by yield there (or overall, or a neutral 50% for untried ones),
+  skipping any that ran dry there within 120 days (`discoveryRuns()` reads `reports/research/discovery/`).
+- **learn.mjs** reports discovery yield and proposes a Process rule when an automated strategy has 10+ decided
+  items with more than 25% duplicates or under 50% validated.

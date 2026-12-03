@@ -14,8 +14,8 @@
  * owner's call (Decided By: Kyle).
  */
 import { readdirSync, readFileSync, existsSync, writeFileSync, statSync } from 'fs';
-import { getNotion } from '../lib/notion.js';
-import { loadEnv, DS, WORK_DIR, rulesIndex, stamp, today } from './lib.mjs';
+import { getNotion, queryAll } from '../lib/notion.js';
+import { loadEnv, DB, DS, WORK_DIR, rulesIndex, stamp, today, plain, discoveryYield, AUTOMATED } from './lib.mjs';
 
 loadEnv();
 const WRITE = process.argv.includes('--write');
@@ -57,12 +57,19 @@ for (const [field, list] of auditByField) {
   if (!covered.length) proposals.push({ field: `${field} (self-audit)`, works: new Set(list.map(r => r.page)).size, count: list.length, sessions: [...new Set(list.map(r => r.session))], covered: [], examples: list.slice(0, 4).map(r => ({ work: r.title, from: r.value, to: r.correct, session: r.session })) });
 }
 
+// ---- discovery yield: an automated strategy whose researched items keep ending as duplicates or discards is
+// wasting research time; once it has 10+ decided items below the bar, propose a Process rule to fix it.
+const yields = discoveryYield((await queryAll(DB.queue)).map(p => ({ src: plain(p.properties['Source Found']), status: p.properties.Status?.select?.name, country: p.properties.Country?.select?.name })));
+const discoveryProposals = AUTOMATED.map(name => yields.get(name)).filter(y => y && y.decided >= 10 && (y.dup > 0.25 || y.yield < 0.5));
+
 // ---- report
 const lines = [`# Learning report (${today()})`, '', `Sessions scanned: ${sessions.length} · overrides recorded: ${overrides.length} · rule uses from review flags: ${[...uses.values()].reduce((a, b) => a + b, 0)}`, '',
   '## Override patterns', '', '| Field | Overrides | Works | Sessions | Covered by an Active rule |', '|---|---|---|---|---|',
   ...patterns.map(p => `| ${p.field} | ${p.count} | ${p.works} | ${p.sessions.join(', ')} | ${p.covered.length ? p.covered[0].slice(0, 60) + '…' : '**no**'} |`), '',
   '## Proposed rules', '', ...(proposals.length ? proposals.map(p => `- **${p.field}** corrected in ${p.works} works (sessions ${p.sessions.join(', ')}): ${p.examples.map(e => `${e.work}: ${e.from} → ${e.to}`).join('; ')}`) : ['None: every recurring correction is covered by an Active rule.']), '',
   '## Self-audit', '', checked.length ? `${checked.length} facts of earlier entries re-verified independently: ${wrong.length} contradicted (${Math.round(100 * wrong.length / checked.length)}%). By field: ${[...auditByField.entries()].map(([f, l]) => `${f} ${l.length}`).join(', ') || 'none'}.` : 'No audits yet.', '',
+  '## Discovery yield', '', ...AUTOMATED.map(name => { const y = yields.get(name); return `- ${name}: ${y?.decided ? `${y.decided} researched, ${Math.round(100 * y.yield)}% validated, ${Math.round(100 * y.dup)}% duplicates` : 'nothing researched yet'}${y?.open ? `, ${y.open} still open` : ''}`; }),
+  ...(discoveryProposals.length ? ['', ...discoveryProposals.map(y => `- **Proposed:** fix ${y.batch} (yield ${Math.round(100 * y.yield)}%, duplicates ${Math.round(100 * y.dup)}%)`)] : []), '',
   '## Rule usage', '', ...rules.filter(r => r.status === 'Active').map(r => `- ${uses.get(r.rule) || 0}× ${r.rule.slice(0, 100)}`)];
 // Retirement candidates: Review rules (the only kind review.mjs cites) that have never fired across 8+ reviewed sessions.
 // Suggestions only; a rule is retired by setting Status = Retired in Notion.
@@ -86,6 +93,15 @@ for (const p of proposals) {
     Rule: { title: [{ type: 'text', text: { content: title } }] }, Kind: { select: { name: 'Review' } }, Status: { select: { name: 'Proposed' } }, Scope: { multi_select: [{ name: 'All' }] },
     Why: t(`learn.mjs found ${p.count} overrides of ${p.field} across sessions ${p.sessions.join(', ')} with no Active rule covering it.`),
     Example: t(p.examples.map(e => `${e.work} (S${e.session}): ${e.from} → ${e.to}`).join('; ')), 'Enforced By': t('none yet') } });
+  console.log(`proposed: ${title}`);
+}
+for (const y of discoveryProposals) {
+  const title = `Discovery: "${y.batch}" ends in duplicates or discards too often: find why and fix the strategy or its de-duplication.`;
+  if (existing.has(title.toLowerCase())) continue;
+  await n.pages.create({ parent: { type: 'data_source_id', data_source_id: DS.rules }, properties: {
+    Rule: { title: [{ type: 'text', text: { content: title } }] }, Kind: { select: { name: 'Process' } }, Status: { select: { name: 'Proposed' } }, Scope: { multi_select: [{ name: 'Discovery' }] },
+    Why: t(`learn.mjs: of ${y.decided} researched Queue items from ${y.batch}, ${y.validated} validated, ${y.duplicate} duplicates, ${y.discarded} discarded, ${y.cannotFind} cannot find.`),
+    Example: t(`yield ${Math.round(100 * y.yield)}%, duplicates ${Math.round(100 * y.dup)}%`), 'Enforced By': t('none yet') } });
   console.log(`proposed: ${title}`);
 }
 console.log('Research Rules updated.');
