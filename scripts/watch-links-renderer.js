@@ -17,6 +17,8 @@
  *     ${generateWatchLinksHTML(film.watchLinks, film.watchLinksLegacy)}
  */
 
+import { explainLink } from './lib/link-explainer.js';
+
 // Platform icons/emojis for display
 const PLATFORM_ICONS = {
   'YouTube': '▶️',
@@ -175,62 +177,37 @@ function renderLinkGroup(groupLabel, links) {
 }
 
 function renderSingleLink(link) {
-  const icon = PLATFORM_ICONS[link.platform] || '🔗';
-  const badge = ACCESS_BADGES[link.accessType] || ACCESS_BADGES['FREE'];
-  const status = STATUS_ICONS[link.status] || '';
+  // Link clarity (Dec 2026): every card says, in words, what the platform is (never "Other"), what it costs,
+  // where it plays, subtitles, and which site opens. Notion's link Notes are research notes, so they are not shown.
+  const x = explainLink(link);
+  const badge = ACCESS_BADGES[link.accessType];
   const gated = isLinkGated(link);
-  // Gated links get a distinct CSS modifier so the stylesheet can dim
-  // them and surface the lock icon, without losing the platform badge.
   const cardClass = gated ? 'watch-link-card watch-link-card-gated' : 'watch-link-card';
-  const ariaSuffix = gated
-    ? ' — sign-in or subscription may be required'
-    : '';
-  const ariaLabel = `Open on ${link.platform || 'platform'}${ariaSuffix} (opens in new tab)`;
+  const ariaLabel = `${x.title}${gated ? ' Sign-in or subscription may be required.' : ''}`;
 
-  // Build metadata chips
   const chips = [];
-  if (link.videoQuality) chips.push(link.videoQuality);
-  if (link.audio && link.audio !== 'Original') chips.push(link.audio);
-  if (link.subtitles && link.subtitles.length > 0 && !link.subtitles.includes('None')) {
-    chips.push(`Subs: ${link.subtitles.join(', ')}`);
-  }
-  if (link.completeness && link.completeness !== 'Complete') {
-    chips.push(link.completeness);
-  }
-  if (link.region && link.region.length > 0 && !link.region.includes('Global')) {
-    chips.push(`🌐 ${link.region.join(', ')}`);
-  }
+  chips.push(`<span class="chip chip-where${x.whereKnown ? '' : ' chip-typical'}">${escapeHtml(x.where)}</span>`);
+  if (x.subs) chips.push(`<span class="chip">${escapeHtml(x.subs)}</span>`);
+  if (x.quality) chips.push(`<span class="chip">${escapeHtml(x.quality)}</span>`);
+  if (link.audio && link.audio !== 'Original') chips.push(`<span class="chip">${escapeHtml(link.audio)}</span>`);
+  if (link.completeness && link.completeness !== 'Complete') chips.push(`<span class="chip">${escapeHtml(link.completeness)}</span>`);
+  const chipsHTML = `<span class="link-chips">${chips.join('')}</span>`;
+  const costLabel = x.cost || (badge && badge.label) || '';
+  const badgeHTML = costLabel ? `<span class="link-badge ${badge ? badge.class : 'badge-free'}">${escapeHtml(costLabel)}</span>` : '';
+  const opensHTML = `<span class="link-opens">Opens ${escapeHtml(x.host || 'external site')} ↗</span>`;
 
-  const chipsHTML = chips.length > 0
-    ? `<span class="link-chips">${chips.map(c => `<span class="chip">${c}</span>`).join('')}</span>`
-    : '';
-
-  const notesHTML = link.notes
-    ? `<span class="link-notes">${escapeHtml(link.notes)}</span>`
-    : '';
-
-  // Round 11 #1: was a binary ✅/⚠️ glyph in .verified-date with the
-  // actual date hidden in a `title` tooltip. Users couldn't tell what
-  // ⚠️ meant without hovering, and the title attr isn't reliably announced
-  // by screen readers. Now the date renders as text — "verified Feb 2026" —
-  // and stale links (>9 months old) get a `.verified-date-stale` modifier
-  // class for a muted color treatment. No vocabulary to learn.
+  // Round 11 #1: the verified date renders as text; stale links (>9 months) get a muted modifier.
   const verifiedHTML = link.lastVerified
     ? `<span class="verified-date${isVerifiedStale(link.lastVerified) ? ' verified-date-stale' : ''}">verified ${formatVerifiedDate(link.lastVerified)}</span>`
     : (link.status && link.status !== 'Verified' ? `<span class="verified-date verified-date-unverified">${escapeHtml(link.status.toLowerCase())}</span>` : '');
 
-  // Round 11 #2: dropped <span class="link-icon">${icon}</span> — the
-  // platform name is sufficient identifier, and the per-platform emoji
-  // (▶️ for YouTube, 🏛️ for Internet Archive, etc) rendered inconsistently
-  // across macOS/Windows/Linux. Same Round 7 reasoning that converted the
-  // lock glyph to inline SVG. The .link-icon CSS rule is also removed.
   return `
       <a href="${escapeHtml(link.url)}" class="${cardClass}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(ariaLabel)}">
         <span class="link-info">
-          <span class="link-platform">${escapeHtml(link.platform)}${gated ? ' <svg class="link-gate-icon" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="6" width="7" height="5" rx="0.5"/><path d="M4 6V4a2 2 0 014 0v2"/></svg>' : ''}</span>
-          <span class="link-badge ${badge.class}">${badge.label}</span>
+          <span class="link-platform">${escapeHtml(x.name)}${gated ? ' <svg class="link-gate-icon" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="6" width="7" height="5" rx="0.5"/><path d="M4 6V4a2 2 0 014 0v2"/></svg>' : ''}</span>
+          ${badgeHTML}
           ${chipsHTML}
-          ${notesHTML}
+          ${opensHTML}
         </span>
         ${verifiedHTML}
       </a>`;
@@ -422,10 +399,14 @@ const WATCH_LINKS_CSS = `
   color: #5a5548;
 }
 
-.link-notes {
-  font-size: 0.75rem;
+.chip-typical {
+  background: transparent;
+  border: 1px dashed #c9c3b5;
+}
+
+.link-opens {
+  font-size: 0.72rem;
   color: #8a8578;
-  font-style: italic;
   width: 100%;
 }
 
