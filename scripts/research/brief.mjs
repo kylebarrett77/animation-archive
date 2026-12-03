@@ -126,7 +126,13 @@ ${rulesBlock(g)}\n\n**Allowed values.** Anything else is rejected.
 - Format: ${opts('Format')}. A multi-episode series or OVA is Series; a single OVA or TV special under ~60 min is Short; a feature-length film, OVA or TV movie is Feature.
 - Color: ${opts('Color')}
 - Sound: ${opts('Sound')}
-- Confidence: ${opts('Confidence')}. Use ★★★★ normally; ★★★★★ only with scholarly sources; ★★★ if the director or year rests on thin sourcing.
+- Confidence: ${opts('Confidence')}. Set it from the evidence, never from how famous the work is:
+  - ★★★★★: a scholarly or archival source, plus 3+ independent sources (2+ in the work's own language) agreeing on year, director, format and country.
+  - ★★★★: 3+ independent sources (2+ native-language for non-English works); core facts agree, or the conflicts are resolved and recorded.
+  - ★★★: a core fact (year, director, format, country) rests on one or two sources, or one conflict stays unresolved (record it).
+  - ★★: lost or thinly documented work; the attribution is uncertain (mark the director "(attributed)").
+  - ★: existence is attested but little else.
+- Unresolved questions: never leave a work for someone else to decide. Escalate methods first: other-language searches (native script, a neighbouring language, the coproducer's language), national archives and film databases, festival catalogues, contemporary press archives (Wayback), books in Google Books. Then decide: enter the work at the confidence the evidence supports, word disputed claims as attributed, and put each open conflict in "conflicts" and Notes.
 - Technique: ${opts('Technique')}
 - Genre: ${opts('Genre')}
 - Keywords (at most 5): ${opts('Keywords')}

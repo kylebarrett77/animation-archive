@@ -90,10 +90,13 @@ for (const file of files) {
     }
     // Season policy
     if (p.Format === 'Series' && /(\bseason\b|\bS\d\b|\s\d$|\(\d\)$|\b(II|2)\b)/i.test(f.queueTitle || '')) flag(w, 'season', `Queue title "${f.queueTitle}" may be a later season of an existing series`, R.season);
-    // Confidence vs sourcing
-    const n = (f.sources || []).length;
-    if (p.Confidence === '★★★★★' && !/scholar|journal|university|encyclop|archive/i.test(JSON.stringify(f.sources || []))) flag(w, 'confidence', '★★★★★ without a scholarly or archival source', null);
-    if (p.Confidence === '★★★★' && n < 4) flag(w, 'confidence', `★★★★ on ${n} sources`, null);
+    // Confidence ceiling from the evidence (Research Rules: "Confidence follows the evidence"): lower, never hold.
+    const srcs = f.sources || []; const nSrc = new Set(srcs.map(x => hostOf(String(x.url || '')) || x.name)).size;
+    const nNat = srcs.filter(x => isNative(x, p.Country)).length; const english = ENGLISH.has(p.Country);
+    const scholarly = /scholar|journal|university|encyclop|archiv|filmotec|cinematec|kinemathek|\bpaper\b|book/i.test(JSON.stringify(srcs));
+    const ceiling = nSrc >= 3 && (english || nNat >= 2) ? (scholarly ? '★★★★★' : '★★★★') : nSrc >= 2 ? '★★★' : '★★';
+    const order = ['★', '★★', '★★★', '★★★★', '★★★★★'];
+    if (order.indexOf(p.Confidence) > order.indexOf(ceiling)) flag(w, 'confidence', `${p.Confidence} exceeds what the evidence supports (${ceiling}: ${nSrc} independent sources, ${english ? 'English-language work' : `${nNat} native-language`}${scholarly ? ', scholarly/archival' : ''}); lower it`, ruleRef(/Confidence follows the evidence/));
   }
   const out = file.replace(/draft-(\d+)\.json$/, 'review-$1');
   writeFileSync(`${out}.json`, JSON.stringify({ draft: file, frozen, flags, stats }, null, 1));
