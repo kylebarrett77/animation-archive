@@ -14,7 +14,11 @@ One cycle = one Notion Session of ~10 works. Every step below is code in `script
 - Escalate to the owner only what three research levels couldn't settle (internal data → Notion pages and Sessions → native-language web), each with its evidence. Display-policy questions are the owner's call.
 
 ## Steps
-1. **Plan:** `plan.mjs` picks the batch (documentation gaps first, one country per brief). If a top country's Queue is nearly empty, run `discover.mjs --country X`, review the candidates, and `--add` the strongest.
+1. **Plan:** `plan.mjs` picks the batch (documentation gaps first, one country per brief). If a top country's Queue is nearly empty, discover more, climbing this ladder until there are enough strong candidates:
+   - a. `discover.mjs --country X` (Wikidata, including predecessor states).
+   - b. `discover-sources.mjs --filmography --country X` (TMDB directing credits of the archive's own directors from X). Its "likely episodes" belong under an existing series entry: never add them one by one. If a whole short-film series is missing, add one Queue item for the series.
+   - c. `discovery-brief.mjs --country X`, then a discovery agent with that brief (festival and archive sources in the country's language). Its candidates file goes through `discover-sources.mjs --from <file> --country X`.
+   Review every list yourself and `--add` only the strongest: awards, landmarks, under-documented works.
 2. **Brief:** run the `brief.mjs --batch session<N> "<titles>"` command that plan printed. Check the pre-check: held duplicates, entity variants, and Queue items that are season or series duplicates (mark those Duplicate rather than researching them).
 3. **Research:** launch two agents in parallel, one per brief. Give each the brief path, the draft path and the lint command, plus native-language search instructions and any NEW SOURCE requests. Agents write drafts only.
 4. **Lint:** agents iterate until `LINT PASSED`. Read the warnings yourself.

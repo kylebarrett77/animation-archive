@@ -78,3 +78,15 @@ Order per session: brief → agents (lint until clean) → **review** → promot
 - **Source usage:** `sources-sync.mjs --stats` recomputes Times Cited, Times Overruled and Last Used on every Sources DB entry from all session drafts. Agents record false claims as `OVERRULED: <source> — <claim>` in a work's conflicts; earlier finds are in `reports/research/overruled-manual.json`.
 - **Queue reliability:** `lib.queueReliability()` measures, per Queue import batch (Source Found), how often research overturned a fact in its notes. `plan.mjs` prints it; briefs add a per-work warning once a batch has 5+ researched works.
 - **Rule hygiene:** `learn.mjs` lists Review rules that never fired across 8+ reviewed sessions as retirement candidates (suggestions only). `rules-check.mjs` checks that every Active Lint/Review rule names a script that exists, flags rules with no Why, and flags Proposed rules older than 14 days. It runs nightly in fetch-data, report only.
+
+## Discovery beyond Wikidata (Research Engine, phase 3)
+
+```bash
+node scripts/research/discover-sources.mjs --filmography --country Cuba          # TMDB directing credits (Animation) of the archive's own Cuban directors
+node scripts/research/discover-sources.mjs --filmography --director "Todor Dinov"
+node scripts/research/discovery-brief.mjs --country Vietnam                        # brief for a festival/archive discovery agent
+node scripts/research/discover-sources.mjs --from reports/research/discovery/vietnam-candidates-….json --country Vietnam
+# then --add 1,3,5 | --add all   (Queue items, Status New, Source Found names the origin)
+```
+
+Filmography candidates get Short/Feature from TMDB runtime. Titles that extend an existing Films title by the same director (*Elpidio Valdés and the rifle*, *Quinoscopio 3*) are listed as likely episodes and never offered, because the archive keeps one entry per series. First runs: Cuba 5 new (+17 episodes set aside), against Wikidata's 7; Bulgaria 19 new.
