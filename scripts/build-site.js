@@ -2111,38 +2111,38 @@ ${/* Rec #2 (2026-05-03): featured-picks panel moved here from inside main-
          and click handlers — same data, less density. */ ''}
     <div class="sidebar-group">
       <div class="sidebar-group-header">Access</div>
-      <div class="sidebar-section"><div class="sidebar-header">Cost</div><div class="filter-list" role="listbox" aria-label="Filter by cost to watch">
+      <div class="sidebar-section"><div class="sidebar-header">Cost</div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by cost to watch">
         <div class="filter-item" data-filter-type="payment-tier" data-filter-value="free" role="option" title="At least one watch link is free (no subscription, no rental)"><span class="name">Free to watch</span><span class="count">${stats.byPaymentTier.free}</span></div>
         <div class="filter-item" data-filter-type="payment-tier" data-filter-value="paid" role="option" title="Available only via subscription, rental, or purchase"><span class="name">Paid only</span><span class="count">${stats.byPaymentTier.paid}</span></div>
         ${stats.byPaymentTier.region > 0 ? `<div class="filter-item" data-filter-type="payment-tier" data-filter-value="region" role="option" title="Region-locked — availability depends on where you watch from"><span class="name">Region-locked</span><span class="count">${stats.byPaymentTier.region}</span></div>` : ''}
       </div></div>
-      <div class="sidebar-section"><div class="sidebar-header">Status</div><div class="filter-list" role="listbox" aria-label="Filter by watch status">
+      <div class="sidebar-section"><div class="sidebar-header">Status</div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by watch status">
         <div class="filter-item" data-filter-type="watchable" data-filter-value="true" role="option" title="Films where we surface a watch button — verified or auth-gated"><span class="name">Has Watch Link</span><span class="count">${stats.accessible}</span></div>
         <div class="filter-item" data-filter-type="everything" data-filter-value="true" role="option" title="Also show unreleased titles and mainstream US/Japanese TV series, hidden by default"><span class="name">Show everything</span><span class="count">+${hiddenCount}</span></div>
         <div class="filter-item" data-filter-type="verified" data-filter-value="true" role="option" title="Films with at least one verified, streamable link"><span class="name">Verified Watchable</span><span class="count">${stats.watchable}</span></div>
         <div class="filter-item" data-filter-type="subtitles" data-filter-value="true" role="option"><span class="name">EN Subtitles</span><span class="count">${stats.withSubtitles}</span></div>
       </div></div>
-      <div class="sidebar-section"><div class="sidebar-header">Your Library</div><div class="filter-list" role="listbox" aria-label="Filter by your saved or watched films">
+      <div class="sidebar-section"><div class="sidebar-header">Your Library</div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by your saved or watched films">
         <div class="filter-item" data-filter-type="library" data-filter-value="saved" role="option" title="Films you've saved to your library (stored in this browser)"><span class="name">★ Saved</span><span class="count">0</span></div>
         <div class="filter-item" data-filter-type="library" data-filter-value="watched" role="option" title="Films you've marked as watched (stored in this browser)"><span class="name">✓ Watched</span><span class="count">0</span></div>
       </div></div>
-      ${stats.platformsSorted && stats.platformsSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="false" role="button" tabindex="0" aria-expanded="true" aria-controls="filter-platform-list">Platform <span class="count">${stats.platformsSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▼</span></div><div id="filter-platform-list" class="filter-list collapsible-content" role="listbox" aria-label="Filter by streaming platform">${generateFilterItems(stats.platformsSorted, 'platform')}</div></div>` : ''}
+      ${stats.platformsSorted && stats.platformsSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="false" role="button" tabindex="0" aria-expanded="true" aria-controls="filter-platform-list">Platform <span class="count">${stats.platformsSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▼</span></div><div id="filter-platform-list" class="filter-list collapsible-content" role="listbox" aria-multiselectable="true" aria-label="Filter by streaming platform">${generateFilterItems(stats.platformsSorted, 'platform')}</div></div>` : ''}
     </div>
     <div class="sidebar-group">
       <div class="sidebar-group-header">Catalog</div>
-      <div class="sidebar-section"><div class="sidebar-header">Format</div><div class="filter-list" role="listbox" aria-label="Filter by format">
+      <div class="sidebar-section"><div class="sidebar-header">Format</div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by format">
         <div class="filter-item" data-filter-type="format" data-filter-value="Feature" role="option"><span class="name">Feature</span><span class="count">${stats.formats.Feature || 0}</span></div>
         <div class="filter-item" data-filter-type="format" data-filter-value="Short" role="option"><span class="name">Short</span><span class="count">${stats.formats.Short || 0}</span></div>
         <div class="filter-item" data-filter-type="format" data-filter-value="Series" role="option"><span class="name">Series</span><span class="count">${stats.formats.Series || 0}</span></div>
       </div></div>
-      <div class="sidebar-section"><div class="sidebar-header">Country <span class="count">${Object.keys(stats.countries).length}</span></div><div class="filter-list" role="listbox" aria-label="Filter by country">${generateFilterItems(stats.countriesSorted, 'country')}</div></div>
-      <div class="sidebar-section"><div class="sidebar-header">Technique <span class="count">${Object.keys(stats.techniques).length}</span></div><div class="filter-list" role="listbox" aria-label="Filter by technique">${generateFilterItems(stats.techniquesSorted, 'technique')}</div></div>
-      <div class="sidebar-section"><div class="sidebar-header">Era</div><div class="filter-list" role="listbox" aria-label="Filter by decade">${generateFilterItems(stats.decadesSorted.map(d => ({ name: `${d.decade}–${d.decade + 9}`, count: d.count, decade: d.decade })), 'decade')}</div></div>
+      <div class="sidebar-section"><div class="sidebar-header">Country <span class="count">${Object.keys(stats.countries).length}</span></div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by country">${generateFilterItems(stats.countriesSorted, 'country')}</div></div>
+      <div class="sidebar-section"><div class="sidebar-header">Technique <span class="count">${Object.keys(stats.techniques).length}</span></div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by technique">${generateFilterItems(stats.techniquesSorted, 'technique')}</div></div>
+      <div class="sidebar-section"><div class="sidebar-header">Era</div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by decade">${generateFilterItems(stats.decadesSorted.map(d => ({ name: `${d.decade}–${d.decade + 9}`, count: d.count, decade: d.decade })), 'decade')}</div></div>
     </div>
     ${(stats.genresSorted?.length > 0 || stats.keywordsSorted?.length > 0) ? `<div class="sidebar-group">
       <div class="sidebar-group-header">Tags</div>
-      ${stats.genresSorted && stats.genresSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="false" role="button" tabindex="0" aria-expanded="true" aria-controls="filter-genre-list">Genre <span class="count">${stats.genresSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▼</span></div><div id="filter-genre-list" class="filter-list collapsible-content" role="listbox" aria-label="Filter by genre">${generateFilterItems(stats.genresSorted, 'genre')}</div></div>` : ''}
-      ${stats.keywordsSorted && stats.keywordsSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="true" role="button" tabindex="0" aria-expanded="false" aria-controls="filter-keyword-list">Keywords <span class="count">${stats.keywordsSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▶</span></div><div id="filter-keyword-list" class="filter-list collapsible-content collapsed" role="listbox" aria-label="Filter by keyword">${generateFilterItems(stats.keywordsSorted.slice(0, 50), 'keyword')}</div></div>` : ''}
+      ${stats.genresSorted && stats.genresSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="false" role="button" tabindex="0" aria-expanded="true" aria-controls="filter-genre-list">Genre <span class="count">${stats.genresSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▼</span></div><div id="filter-genre-list" class="filter-list collapsible-content" role="listbox" aria-multiselectable="true" aria-label="Filter by genre">${generateFilterItems(stats.genresSorted, 'genre')}</div></div>` : ''}
+      ${stats.keywordsSorted && stats.keywordsSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="true" role="button" tabindex="0" aria-expanded="false" aria-controls="filter-keyword-list">Keywords <span class="count">${stats.keywordsSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▶</span></div><div id="filter-keyword-list" class="filter-list collapsible-content collapsed" role="listbox" aria-multiselectable="true" aria-label="Filter by keyword">${generateFilterItems(stats.keywordsSorted.slice(0, 50), 'keyword')}</div></div>` : ''}
     </div>` : ''}
   </aside>
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
@@ -2581,7 +2581,7 @@ html{scroll-behavior:smooth}body{font-family:var(--font-prose);background:var(--
 /* #4 (additional): mobile-filter-toggle as pill FAB also gets compressed text */
 .mobile-filter-toggle{padding:var(--space-3) 18px}
 }
-@media(max-width:900px){.main-layout{grid-template-columns:1fr}.sidebar{display:block;position:fixed;bottom:0;left:0;right:0;max-height:70vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s ease;z-index:200;border-right:none;border-top:2px solid var(--ink);box-shadow:0 -4px 20px rgba(0,0,0,.15)}.sidebar.open{transform:translateY(0)}.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199}.sidebar-overlay.visible{display:block}.stats-bar{flex-wrap:wrap}.stat-block{flex:1 1 50%}.detail-header{grid-template-columns:1fr}.detail-body{grid-template-columns:1fr}.about-inner{grid-template-columns:1fr}/* Round 8 #1: kill the Round 2 sticky data panel when the layout collapses to single-column. Sticky on a stacked block traps scroll. */.detail-data-panel{position:static;max-height:none;overflow-y:visible}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}.back-to-top{position:fixed;bottom:2rem;right:2rem;width:44px;height:44px;background:var(--ink);color:var(--cream);border:none;border-radius:50%;font-size:1.25rem;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;z-index:100}.back-to-top.visible{opacity:.8;visibility:visible}.back-to-top:hover{opacity:1}.keyboard-hints{font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);margin-top:var(--space-2);text-align:right}.keyboard-hints kbd{display:inline-block;background:var(--data-bg);border:1px solid var(--rule);border-radius:3px;padding:2px 6px;font-size:var(--type-data-xs);margin:0 2px}
+@media(max-width:900px){.main-layout{grid-template-columns:1fr}.sidebar{display:block;position:fixed;bottom:0;left:0;right:0;max-height:70vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s ease;z-index:200;border-right:none;border-top:2px solid var(--ink);box-shadow:0 -4px 20px rgba(0,0,0,.15)}.sidebar.open{transform:translateY(0)}.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199}.sidebar-overlay.visible{display:block}.stats-bar{flex-wrap:wrap}.stat-block{flex:1 1 50%}.detail-header{grid-template-columns:1fr}.detail-body{grid-template-columns:1fr}.about-inner{grid-template-columns:1fr}/* Round 8 #1: kill the Round 2 sticky data panel when the layout collapses to single-column. Sticky on a stacked block traps scroll. */.detail-data-panel{position:static;max-height:none;overflow-y:visible}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}.back-to-top{position:fixed;bottom:2rem;right:2rem;width:44px;height:44px;background:var(--ink);color:var(--cream);border:none;border-radius:50%;font-size:1.25rem;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;z-index:100}.back-to-top.visible{opacity:.8;visibility:visible}.back-to-top:hover{opacity:1}@media(max-width:900px){body:has(.mobile-filter-toggle) .back-to-top{bottom:84px;right:22px}}.keyboard-hints{font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);margin-top:var(--space-2);text-align:right}.keyboard-hints kbd{display:inline-block;background:var(--data-bg);border:1px solid var(--rule);border-radius:3px;padding:2px 6px;font-size:var(--type-data-xs);margin:0 2px}
 /* Country Pages */
 .country-page{padding:var(--space-7) var(--space-6);max-width:1400px;margin:0 auto}
 .country-header{display:grid;grid-template-columns:auto 1fr auto;gap:var(--space-6);align-items:center;padding-bottom:var(--space-6);border-bottom:2px solid var(--ink);margin-bottom:40px}
@@ -3588,26 +3588,48 @@ function haystack(f){
 }
 // One predicate for the result list and the facet counts. skip names a filter type to ignore, so a
 // facet's counts say how many films clicking each of its options would show.
+// Filters: activeFilters[type] is a list of values. A film passes a group when it
+// matches ANY of that group's values, and must pass EVERY active group.
 function filmPasses(f,words,skip){
   const af=skip?Object.assign({},activeFilters,{[skip]:undefined}):activeFilters;
+  const on=t=>af[t]&&af[t].length?af[t]:null;
+  const any=(t,test)=>{const v=on(t);return !v||v.some(test);};
     if(words.length){const h=haystack(f);if(!words.every(w=>h.includes(w)))return false;}
     // K1: unreleased + mainstream US/JP TV hidden unless searched for or "Show everything" is on
-    else if(!af.everything&&(f.u||f.m))return false;
-    if(af.format&&f.format!==af.format)return false;
-    if(af.country&&f.country!==af.country)return false;
-    if(af.decade){const dec=f.year?Math.floor(f.year/10)*10:0;if(dec!=af.decade)return false;}
-    if(af.technique&&!(f.technique||[]).includes(af.technique))return false;
-    if(af.watchable&&!hasWatchLinksClient(f.watchLinks))return false;
-    if(af.verified&&!(f.watchLinks||[]).some(isWatchable))return false;
-    if(af['payment-tier']&&paymentTierClient(f.watchLinks)!==af['payment-tier'])return false;
-    if(af.library==='saved'&&!Watchlist.isSaved(f.id))return false;
-    if(af.library==='watched'&&!Watchlist.isWatched(f.id))return false;
-    if(af.subtitles&&!f.hasSubtitles)return false;
-    if(af.director){const dirs=(f.director||'').split(',').map(d=>d.trim());if(!dirs.includes(af.director))return false;}
-    if(af.genre&&!(f.genres||[]).includes(af.genre))return false;
-    if(af.keyword&&!(keywordsCache[f.id]||[]).includes(af.keyword))return false;
-    if(af.platform){var pf=af.platform;var wl=f.watchLinks||[];if(!wl.some(function(l){return l&&l.platform===pf&&(isWatchable(l)||isGated(l));}))return false;}
+    else if(!on('everything')&&(f.u||f.m))return false;
+    if(!any('format',v=>f.format===v))return false;
+    if(!any('country',v=>f.country===v))return false;
+    if(on('decade')){const dec=String(f.year?Math.floor(f.year/10)*10:0);if(!any('decade',v=>v===dec))return false;}
+    if(!any('technique',v=>(f.technique||[]).includes(v)))return false;
+    if(on('watchable')&&!hasWatchLinksClient(f.watchLinks))return false;
+    if(on('verified')&&!(f.watchLinks||[]).some(isWatchable))return false;
+    if(on('payment-tier')){const tier=paymentTierClient(f.watchLinks);if(!any('payment-tier',v=>v===tier))return false;}
+    if(!any('library',v=>v==='saved'?Watchlist.isSaved(f.id):v==='watched'?Watchlist.isWatched(f.id):false))return false;
+    if(on('subtitles')&&!f.hasSubtitles)return false;
+    if(on('director')){const dirs=(f.director||'').split(',').map(d=>d.trim());if(!any('director',v=>dirs.includes(v)))return false;}
+    if(!any('genre',v=>(f.genres||[]).includes(v)))return false;
+    if(on('keyword')){const kw=keywordsCache[f.id]||[];if(!any('keyword',v=>kw.includes(v)))return false;}
+    if(on('platform')){const wl=(f.watchLinks||[]).filter(l=>l&&(isWatchable(l)||isGated(l)));if(!any('platform',v=>wl.some(l=>l.platform===v)))return false;}
     return true;
+}
+// Filter-state helpers (one list of values per group).
+function filterHas(t,v){return !!(activeFilters[t]&&activeFilters[t].includes(String(v)));}
+function toggleFilterValue(t,v){v=String(v);const a=activeFilters[t]||[];const i=a.indexOf(v);
+  if(i>=0)a.splice(i,1);else a.push(v);
+  if(a.length)activeFilters[t]=a;else delete activeFilters[t];return i<0;}
+function filterCount(){return Object.values(activeFilters).reduce((n,a)=>n+a.length,0);}
+function filterItemValue(el){const t=el.dataset.filterType,v=el.dataset.filterValue;return t==='decade'?String(parseInt(v)):v;}
+function syncFilterItems(){document.querySelectorAll('.filter-item[data-filter-type]').forEach(function(fi){
+  const on=filterHas(fi.dataset.filterType,filterItemValue(fi));fi.classList.toggle('active',on);fi.setAttribute('aria-selected',on?'true':'false');});}
+function filterLabel(t,v){
+  const FLAG={verified:'Verified watchable',watchable:'Has watch link',everything:'Showing everything',subtitles:'EN subtitles'};
+  const TIER={free:'Free to watch',paid:'Paid only',region:'Region-locked'};
+  const LIB={saved:'Saved',watched:'Watched'};
+  if(FLAG[t]&&v==='true')return FLAG[t];
+  if(t==='payment-tier')return TIER[v]||v;
+  if(t==='library')return LIB[v]||v;
+  if(t==='decade')return v+'s';
+  return v;
 }
 function getFilteredFilms(){
   const words=foldText(searchInput.value).split(/[^\\p{L}\\p{N}']+/u).filter(Boolean);
@@ -3638,7 +3660,7 @@ function updateFacetCounts(){
     const c=counts[t]={};
     if(t==='everything'){
       c.true=0;
-      if(!words.length){const on=Object.assign({},activeFilters,{everything:'true'});const save=activeFilters;activeFilters=on;
+      if(!words.length){const on=Object.assign({},activeFilters,{everything:['true']});const save=activeFilters;activeFilters=on;
         try{for(const f of allFilms)if((f.u||f.m)&&filmPasses(f,words))c.true++;}finally{activeFilters=save;}}
       continue;
     }
@@ -3647,7 +3669,7 @@ function updateFacetCounts(){
   }
   items.forEach(e=>{
     const c=counts[e.dataset.filterType];if(!c)return;
-    const v=e.dataset.filterType==='decade'?parseInt(e.dataset.filterValue.split('–')[0]):e.dataset.filterValue;
+    const v=filterItemValue(e);
     const n=c[v]||0;const el=e.querySelector('.count');if(!el)return;
     el.textContent=(e.dataset.filterType==='everything'?'+':'')+n.toLocaleString();
     e.classList.toggle('is-zero',n===0&&!e.classList.contains('active'));
@@ -3667,7 +3689,7 @@ function writeUrlState(){
   try{
     const p=new URLSearchParams();
     if(searchInput.value)p.set('q',searchInput.value);
-    const f=Object.keys(activeFilters).map(function(k){return k+':'+activeFilters[k];}).join('|');
+    const f=Object.keys(activeFilters).flatMap(function(k){return activeFilters[k].map(function(v){return k+':'+v;});}).join('|');
     if(f)p.set('f',f);
     if(currentSort.column!=='recommended')p.set('sort',currentSort.column+':'+currentSort.direction);
     const qs=p.toString();
@@ -3689,7 +3711,7 @@ function updateDisplay(resetPagination){
         // Build detailed message about active filters
         const parts=[];
         if(searchInput.value)parts.push('search "'+searchInput.value+'"');
-        Object.entries(activeFilters).forEach(([type,val])=>parts.push(type+': '+val));
+        Object.entries(activeFilters).forEach(([type,vals])=>parts.push(vals.map(v=>filterLabel(type,v)).join(' or ')));
         if(noResultsDetail){
           noResultsDetail.textContent=parts.length>0?'No films match '+parts.join(' + ')+'. Try removing some filters or broadening your search.':'Try adjusting your search or filters.';
         }
@@ -3756,15 +3778,13 @@ filterItems.forEach(item=>{
   item.setAttribute('role','option');
   const handler=function(){
     const type=this.dataset.filterType;
-    let value=this.dataset.filterValue;
-    if(type==='decade')value=parseInt(value.split('–')[0]);
+    const value=filterItemValue(this);
     // Filtering needs the full catalog. The visual selected state
     // toggles immediately (instant feedback) but the row filtering
     // waits for ensureCatalog to resolve.
     ensureCatalog().then(updateDisplay);
     if(type==='keyword')loadKeywords().then(updateDisplay);
-    if(activeFilters[type]===value){delete activeFilters[type];this.classList.remove('active');this.setAttribute('aria-selected','false');}
-    else{filterItems.forEach(fi=>{if(fi.dataset.filterType===type){fi.classList.remove('active');fi.setAttribute('aria-selected','false');}});activeFilters[type]=value;this.classList.add('active');this.setAttribute('aria-selected','true');}
+    const on=toggleFilterValue(type,value);this.classList.toggle('active',on);this.setAttribute('aria-selected',on?'true':'false');
     if(catalogReady)updateDisplay(true);
   };
   item.addEventListener('click',handler);
@@ -3805,7 +3825,7 @@ if(clearAllBtn){
 const urlParams=new URLSearchParams(window.location.search);
 const directorParam=urlParams.get('director');
 if(directorParam){
-  activeFilters.director=directorParam;
+  activeFilters.director=[directorParam];
   updateDisplay();
 }
 
@@ -3917,6 +3937,7 @@ document.addEventListener('keydown',(e)=>{
       goToRandomFilm();
       break;
     case 'Escape':
+      if(drawerOpen()){closeDrawer();break;}
       if(searchInput){searchInput.value='';searchInput.dispatchEvent(new Event('input'));}
       document.querySelectorAll('.filter-item.active').forEach(f=>f.click());
       break;
@@ -3944,8 +3965,22 @@ const sidebar=document.querySelector('.sidebar');
 const sidebarOverlay=document.getElementById('sidebar-overlay');
 const filterToggle=document.getElementById('mobile-filter-toggle');
 const drawerClose=document.getElementById('drawer-close');
-function openDrawer(){if(sidebar){sidebar.classList.add('open');if(sidebarOverlay)sidebarOverlay.classList.add('visible');document.body.style.overflow='hidden';}}
-function closeDrawer(){if(sidebar){sidebar.classList.remove('open');if(sidebarOverlay)sidebarOverlay.classList.remove('visible');document.body.style.overflow='';}}
+// Mobile drawer behaves as a modal dialog: focus moves in, Tab stays inside, Escape closes, focus returns.
+function drawerOpen(){return !!(sidebar&&sidebar.classList.contains('open'));}
+function openDrawer(){if(!sidebar)return;sidebar.classList.add('open');if(sidebarOverlay)sidebarOverlay.classList.add('visible');document.body.style.overflow='hidden';
+  sidebar.setAttribute('role','dialog');sidebar.setAttribute('aria-modal','true');if(filterToggle)filterToggle.setAttribute('aria-expanded','true');
+  setTimeout(function(){(drawerClose||sidebar).focus();},0);}
+function closeDrawer(){if(!sidebar)return;const had=sidebar.contains(document.activeElement);sidebar.classList.remove('open');if(sidebarOverlay)sidebarOverlay.classList.remove('visible');document.body.style.overflow='';
+  sidebar.setAttribute('role','complementary');sidebar.removeAttribute('aria-modal');if(filterToggle){filterToggle.setAttribute('aria-expanded','false');if(had)filterToggle.focus();}}
+if(sidebar)sidebar.addEventListener('keydown',function(e){
+  if(!drawerOpen())return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDrawer();return;}
+  if(e.key!=='Tab')return;
+  const els=[...sidebar.querySelectorAll('button,a[href],input,select,[tabindex="0"]')].filter(function(el){return el.offsetParent!==null;});
+  if(!els.length)return;const first=els[0],last=els[els.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 if(filterToggle)filterToggle.addEventListener('click',openDrawer);
 if(drawerClose)drawerClose.addEventListener('click',closeDrawer);
 if(sidebarOverlay)sidebarOverlay.addEventListener('click',closeDrawer);
@@ -3958,21 +3993,21 @@ function updateActiveFiltersBar(){
   if(keys.length===0){activeFiltersBar.classList.remove('has-filters');return;}
   activeFiltersBar.classList.add('has-filters');
   let html='<span class="active-filters-label">Filtered:</span>';
-  // Boolean filters get a readable label instead of their raw "true" value.
-  const FLAG_LABELS={verified:'Verified watchable',watchable:'Has watch link',everything:'Showing everything',subtitles:'EN subtitles'};
-  keys.forEach(type=>{
-    const label=FLAG_LABELS[type]&&activeFilters[type]==='true'?FLAG_LABELS[type]:(type==='decade'?activeFilters[type]+'s':activeFilters[type]);
-    html+='<span class="active-filter-tag">'+escHtml(String(label))+' <span class="remove" data-type="'+type+'" tabindex="0" role="button" aria-label="Remove filter: '+escHtml(String(label))+'">×</span></span>';
-  });
+  keys.forEach(type=>{activeFilters[type].forEach(v=>{
+    const label=filterLabel(type,v);
+    html+='<span class="active-filter-tag">'+escHtml(String(label))+' <span class="remove" data-type="'+escHtml(type)+'" data-value="'+escHtml(String(v))+'" tabindex="0" role="button" aria-label="Remove filter: '+escHtml(String(label))+'">×</span></span>';
+  });});
   html+='<button class="clear-filters-btn" id="clear-filters-btn2">Clear all</button>';
   activeFiltersBar.innerHTML=html;
   activeFiltersBar.querySelectorAll('.remove').forEach(btn=>{
-    btn.addEventListener('click',function(){delete activeFilters[this.dataset.type];document.querySelectorAll('.filter-item.active').forEach(item=>{if(item.dataset.filterType===this.dataset.type)item.classList.remove('active')});updateDisplay();});
+    const remove=function(){if(filterHas(btn.dataset.type,btn.dataset.value))toggleFilterValue(btn.dataset.type,btn.dataset.value);syncFilterItems();updateDisplay(true);};
+    btn.addEventListener('click',remove);
+    btn.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();remove();}});
   });
   const clearBtn2=document.getElementById('clear-filters-btn2');
   if(clearBtn2)clearBtn2.addEventListener('click',function(){activeFilters={};document.querySelectorAll('.filter-item.active').forEach(item=>{item.classList.remove('active');item.setAttribute('aria-selected','false')});updateDisplay();});
   // Update filter toggle badge
-  if(filterToggle){filterToggle.innerHTML='FILTERS'+(keys.length>0?'<span class="filter-badge">'+keys.length+'</span>':'');}
+  if(filterToggle){const n=filterCount();filterToggle.innerHTML='FILTERS'+(n>0?'<span class="filter-badge">'+n+'</span>':'');}
 }
 updateActiveFiltersBar();
 
@@ -4094,11 +4129,12 @@ document.querySelectorAll('.sidebar .filter-list').forEach(function(list){
   if(q)searchInput.value=q;
   if(f)f.split('|').forEach(function(pair){
     const i=pair.indexOf(':');if(i<1)return;
-    const t=pair.slice(0,i),v=pair.slice(i+1);activeFilters[t]=v;
-    filterItems.forEach(function(fi){if(fi.dataset.filterType===t&&fi.dataset.filterValue===v){fi.classList.add('active');fi.setAttribute('aria-selected','true');}});
+    const t=pair.slice(0,i);let v=pair.slice(i+1);if(t==='decade')v=String(parseInt(v));
+    if(v&&!filterHas(t,v))toggleFilterValue(t,v);
   });
+  syncFilterItems();
   if(so){const parts=so.split(':');currentSort={column:parts[0],direction:parts[1]||'desc'};if(gridSort)gridSort.value=currentSort.column+':'+currentSort.direction;}
-  ensureCatalog().then(function(){updateDisplay(true);updateActiveFiltersBar();if(q)loadKeywords().then(function(){updateDisplay(true);});
+  ensureCatalog().then(function(){updateDisplay(true);updateActiveFiltersBar();if(q||activeFilters.keyword)loadKeywords().then(function(){updateDisplay(true);});
     const bar=document.querySelector('.catalog-bar');if(bar)bar.scrollIntoView({block:'start'});});
 })();
 });`;
