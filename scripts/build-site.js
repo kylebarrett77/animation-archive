@@ -747,6 +747,40 @@ directorsData.forEach(d => {
   if (d.name) directorsByName.set(d.name.toLowerCase().trim(), d);
 });
 
+// Director credits: the free-text Director field mixes names with notes ("Jean Chalopin (creator)",
+// "A; B", "Brothers Quay (Stephen Quay, Timothy Quay)"). Split only outside brackets, drop the notes,
+// and match names to Directors pages ignoring accents, ō/ou spellings and name order.
+// These are plain functions so the client script can reuse their source verbatim.
+function splitCredits(s) {
+  const out = []; let depth = 0, cur = '';
+  for (const ch of String(s || '').replace(/&amp;/g, '&')) {
+    if (ch === '(' || ch === '[') depth++;
+    else if ((ch === ')' || ch === ']') && depth > 0) depth--;
+    if (depth === 0 && (ch === ',' || ch === ';')) { out.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  const names = [];
+  for (const part of out) {
+    const clean = part.replace(/\s*[(\[][^)\]]*([)\]]|$)/g, '').replace(/[)\]]+/g, '').replace(/\s+/g, ' ').trim();
+    for (const n of clean.split(/\s+(?:&|and)\s+/)) {
+      const t = n.trim();
+      if (t.length > 1 && !/^(various\b.*|unknown|uncredited|anonymous|n\/?a|none|tba|tbd)$/i.test(t)) names.push(t);
+    }
+  }
+  return names;
+}
+function nameKey(s) {
+  return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[’'`.]/g, '').replace(/-/g, ' ').replace(/ou/g, 'o').replace(/oo/g, 'o').replace(/uu/g, 'u')
+    .split(/\s+/).filter(Boolean).sort().join(' ');
+}
+const directorsByKey = new Map();
+directorsData.forEach(d => { const k = nameKey(d.name); if (k && !directorsByKey.has(k)) directorsByKey.set(k, d); });
+function resolveDirector(name) {
+  return directorsByName.get(String(name).toLowerCase().trim()) || directorsByKey.get(nameKey(name)) || null;
+}
+
 // Helper to get linked studio HTML (uses entities, falls back to name matching, then plain text)
 function getStudioLink(film, basePath = '') {
   // First try entity relations
@@ -785,9 +819,9 @@ function getDirectorLink(film, basePath = '') {
   }
   // Fall back to text field with name matching (handle comma-separated directors)
   if (film.director) {
-    const directorNames = film.director.split(',').map(d => d.trim()).filter(d => d.length > 0);
+    const directorNames = splitCredits(film.director);
     return directorNames.map(name => {
-      const matchedDirector = directorsByName.get(name.toLowerCase());
+      const matchedDirector = resolveDirector(name);
       if (matchedDirector) {
         return `<a href="${basePath}${getDirectorUrl(matchedDirector)}">${escapeHtml(name)}</a>`;
       }
@@ -1737,16 +1771,20 @@ function entityTableEnhanceScript(filmCount) {
   const rows = Array.from(tbody.querySelectorAll('tr'));
   const total = ${filmCount};
   const noun = total === 1 ? 'film' : 'films';
+  // Same matching as the homepage: accents ignored, every word must appear (any order).
+  const fold = t => String(t||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+  const rowText = new Map(rows.map(r => [r, fold(r.textContent)]));
   function applyFilters(){
-    const q = (search && search.value || '').trim().toLowerCase();
+    const words = fold(search && search.value).split(/\\s+/).filter(Boolean);
+    const q = words.length > 0;
     const wantW = !!(watchableT && watchableT.checked);
     const wantS = !!(subsT && subsT.checked);
     let visible = 0;
     for (const row of rows){
       let show = true;
       if (q){
-        const text = (row.textContent || '').toLowerCase();
-        if (!text.includes(q)) show = false;
+        const text = rowText.get(row);
+        if (!words.every(w => text.includes(w))) show = false;
       }
       if (show && wantW && row.dataset.watchable !== 'true') show = false;
       if (show && wantS && row.dataset.subs !== 'true') show = false;
@@ -3233,6 +3271,13 @@ let studioMap=new Map((window.STUDIOS_DATA||[]).map(s=>[s.id,s]));
 let directorMap=new Map((window.DIRECTORS_DATA||[]).map(d=>[d.id,d]));
 let studiosByName=new Map((window.STUDIOS_DATA||[]).map(s=>[s.name.toLowerCase().trim(),s]));
 let directorsByName=new Map((window.DIRECTORS_DATA||[]).map(d=>[d.name.toLowerCase().trim(),d]));
+// Director-credit parsing shared with the build (same source).
+${splitCredits}
+${nameKey}
+let directorsByKey=new Map((window.DIRECTORS_DATA||[]).map(d=>[nameKey(d.name),d]));
+function resolveDirectorClient(n){return directorsByName.get(String(n).toLowerCase().trim())||directorsByKey.get(nameKey(n))||null;}
+const creditKeyCache=new Map();
+function creditKeys(f){let k=creditKeyCache.get(f.id);if(!k){k=splitCredits(f.director).map(nameKey);creditKeyCache.set(f.id,k);}return k;}
 let activeFilters={};
 
 // ===== Watchlist (localStorage) =====
@@ -3341,6 +3386,7 @@ function ensureCatalog(){
       directorMap=new Map((window.DIRECTORS_DATA||[]).map(d=>[d.id,d]));
       studiosByName=new Map((window.STUDIOS_DATA||[]).map(s=>[s.name.toLowerCase().trim(),s]));
       directorsByName=new Map((window.DIRECTORS_DATA||[]).map(d=>[d.name.toLowerCase().trim(),d]));
+      directorsByKey=new Map((window.DIRECTORS_DATA||[]).map(d=>[nameKey(d.name),d]));
       catalogReady=true;
       Watchlist.migrate(allFilms);
       setTimeout(updateFacetCounts,0);
@@ -3457,8 +3503,8 @@ function getDirectorLinks(f){
     }).join(', ');
   }
   if(f.director){
-    return f.director.split(',').map(n=>n.trim()).filter(n=>n).map(name=>{
-      const dir=directorsByName.get(name.toLowerCase());
+    return splitCredits(f.director).map(name=>{
+      const dir=resolveDirectorClient(name);
       return dir?'<a href="directors/'+dir.slug+'.html">'+escHtml(name)+'</a>':escHtml(name);
     }).join(', ');
   }
@@ -3596,7 +3642,8 @@ function filmPasses(f,words,skip){
   const any=(t,test)=>{const v=on(t);return !v||v.some(test);};
     if(words.length){const h=haystack(f);if(!words.every(w=>h.includes(w)))return false;}
     // K1: unreleased + mainstream US/JP TV hidden unless searched for or "Show everything" is on
-    else if(!on('everything')&&(f.u||f.m))return false;
+    // A director link is an explicit request, like a search: show their hidden titles too.
+    else if(!on('everything')&&!on('director')&&(f.u||f.m))return false;
     if(!any('format',v=>f.format===v))return false;
     if(!any('country',v=>f.country===v))return false;
     if(on('decade')){const dec=String(f.year?Math.floor(f.year/10)*10:0);if(!any('decade',v=>v===dec))return false;}
@@ -3606,7 +3653,7 @@ function filmPasses(f,words,skip){
     if(on('payment-tier')){const tier=paymentTierClient(f.watchLinks);if(!any('payment-tier',v=>v===tier))return false;}
     if(!any('library',v=>v==='saved'?Watchlist.isSaved(f.id):v==='watched'?Watchlist.isWatched(f.id):false))return false;
     if(on('subtitles')&&!f.hasSubtitles)return false;
-    if(on('director')){const dirs=(f.director||'').split(',').map(d=>d.trim());if(!any('director',v=>dirs.includes(v)))return false;}
+    if(on('director')){const ks=creditKeys(f);if(!any('director',v=>ks.includes(nameKey(v))))return false;}
     if(!any('genre',v=>(f.genres||[]).includes(v)))return false;
     if(on('keyword')){const kw=keywordsCache[f.id]||[];if(!any('keyword',v=>kw.includes(v)))return false;}
     if(on('platform')){const wl=(f.watchLinks||[]).filter(l=>l&&(isWatchable(l)||isGated(l)));if(!any('platform',v=>wl.some(l=>l.platform===v)))return false;}
@@ -3826,7 +3873,8 @@ const urlParams=new URLSearchParams(window.location.search);
 const directorParam=urlParams.get('director');
 if(directorParam){
   activeFilters.director=[directorParam];
-  updateDisplay();
+  // Wait for the catalogue (and for the rest of this script to initialise) before rendering.
+  ensureCatalog().then(function(){updateDisplay(true);});
 }
 
 // Random film function - respects active filters
@@ -4833,7 +4881,7 @@ ${generateBreadcrumb([
   ${entityIndexTopChips(
     [...sortedDirectors].sort((a, b) => b.films.length - a.films.length),
     d => {
-      const matched = directorsByName.get(d.name.toLowerCase().trim());
+      const matched = d.page;
       return matched ? `${slugify(matched.name)}-${matched.id.slice(0,8)}.html` : `../index.html?director=${encodeURIComponent(d.name)}`;
     },
     d => d.films.length,
@@ -4856,7 +4904,7 @@ ${generateBreadcrumb([
         ${byLetter[letter].map(director => {
           const countryCodes = [...director.countries].slice(0, 3).map(c => getCountryCode(c)).join(', ');
           // Check if there's a director detail page for this name
-          const matchedDirector = directorsByName.get(director.name.toLowerCase().trim());
+          const matchedDirector = director.page;
           // Use just filename since we're already in /directors/
           const href = matchedDirector
             ? `${slugify(matchedDirector.name)}-${matchedDirector.id.slice(0,8)}.html`
@@ -4885,19 +4933,27 @@ function generateDirectorPages() {
   for (const film of films) {
     if (!film.director) continue;
 
-    // Split by comma and normalize each name
-    const directorNames = film.director.split(',').map(d => d.trim()).filter(d => d.length > 0);
-
-    for (const name of directorNames) {
-      if (!directorsMap.has(name)) {
-        directorsMap.set(name, { name, films: [], countries: new Set() });
-      }
-      const directorData = directorsMap.get(name);
-      directorData.films.push(film);
-      if (film.country) {
-        directorData.countries.add(film.country);
-      }
+    // One card per person: credits resolve to their Directors page where one exists
+    // (relations first, then the text field); other names group by spelling-insensitive key.
+    const seen = new Set();
+    const add = (key, name, page) => {
+      if (seen.has(key)) return; seen.add(key);
+      if (!directorsMap.has(key)) directorsMap.set(key, { name, page, films: [], countries: new Set(), variants: new Map() });
+      const e = directorsMap.get(key);
+      e.films.push(film);
+      if (film.country) e.countries.add(film.country);
+      if (!page) e.variants.set(name, (e.variants.get(name) || 0) + 1);
+    };
+    for (const rel of film.directorEntities || []) { const d = directorMap.get(rel.id); if (d) add('id:' + d.id, d.name, d); }
+    for (const name of splitCredits(film.director)) {
+      const d = resolveDirector(name);
+      if (d) add('id:' + d.id, d.name, d); else add('name:' + nameKey(name), name, null);
     }
+  }
+  // Name-only cards show the most used spelling, preferring the one with diacritics on a tie.
+  const marks = n => (n.normalize('NFKD').match(/[\u0300-\u036f]/g) || []).length;
+  for (const e of directorsMap.values()) if (!e.page && e.variants.size) {
+    e.name = [...e.variants.entries()].sort((a, b) => b[1] - a[1] || marks(b[0]) - marks(a[0]))[0][0];
   }
 
   const directorsData = Array.from(directorsMap.values());
@@ -6037,7 +6093,7 @@ function generateDirectorDetailPage(director) {
   const directorNameLower = director.name.toLowerCase();
   const directorFilms = films.filter(f =>
     (f.directorEntities && f.directorEntities.some(d => d.id === director.id)) ||
-    (f.director && f.director.split(',').map(d => d.trim().toLowerCase()).includes(directorNameLower))
+    (f.director && splitCredits(f.director).some(n => n.toLowerCase() === directorNameLower || resolveDirector(n) === director))
   ).sort((a, b) => (a.year || 0) - (b.year || 0));
 
   const filmCount = directorFilms.length;
