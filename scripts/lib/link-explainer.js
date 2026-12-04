@@ -101,7 +101,7 @@ export function explainLink(link = {}) {
   else if (s.includes('None')) subs = 'No subtitles';
   else if (s.length && !s.includes('Other')) subs = `${s.join(', ')} subtitles`;
 
-  const quality = link.videoQuality || '';
+  const quality = /^(unknown|n\/?a|none)$/i.test(link.videoQuality || '') ? '' : (link.videoQuality || '');   // "Unknown" says nothing to a visitor
   const parts = [cost, where, subs].filter(Boolean);
   const summary = parts.join(' · ');
   const title = `${name}${summary ? ` — ${summary}` : ''}. Opens ${host || 'an external site'} in a new tab.`;

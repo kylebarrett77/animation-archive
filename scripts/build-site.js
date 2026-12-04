@@ -62,10 +62,15 @@ const films = JSON.parse(readFileSync('./data/films.json', 'utf-8'));
     // A placeholder with a research memo after it ("N/A (co-production)", "Unknown (Studio Gale)",
     // "Unknown - undocumented") is still a placeholder: it leaked into related-film cards.
     for (const k of ['originalTitle', 'romanizedTitle', 'director', 'studio']) if (typeof f[k] === 'string' && PLACEHOLDER_MEMO.test(f[k])) f[k] = '';
-    if (typeof f.researchSources === 'string') f.researchSources = f.researchSources.replace(/(^|,\s*)Queue research notes\s*(?=,|$)/g, '$1').replace(/^,\s*|,\s*$/g, '').replace(/,\s*,/g, ',');
+    if (typeof f.researchSources === 'string') f.researchSources = f.researchSources.replace(/(^|,\s*)(Queue research notes|Session\s*\d+(\s+(research|validation|review))?)\s*(?=,|$)/gi, '$1').replace(/^,\s*|,\s*$/g, '').replace(/,\s*,/g, ',');
     for (const k of ['historicalContext', 'synopsis']) if (f[k] && /\bQueue\b/.test(f[k])) f[k] = f[k].split(/(?<=[.!?])\s+/).filter(x => !/\bQueue\b/.test(x)).join(' ').trim();
     if (f.notes) {
-      const kept = f.notes.split(/(?<=[.!?])\s+/).filter(s => !INTERNAL.test(s) && !BOOKKEEPING.test(s)).join(' ').trim();
+      // Research-session bookkeeping: "Session 31: <fact>" keeps the fact; "Session 68 validation." and
+      // "Converted from studio entry per skill rules." / "Country set to … in review (Session 192)" go.
+      const kept = f.notes.split(/(?<=[.!?])\s+/)
+        .map(s => s.replace(/^Session\s*\d+\s*[:.–—-]\s*/i, ''))
+        .filter(s => s && !/^Session\s*\d+(\s+\w+)?\.?$/i.test(s) && !/\bSession\s*\d+\b|\bper skill rules\b/i.test(s))
+        .filter(s => !INTERNAL.test(s) && !BOOKKEEPING.test(s)).join(' ').trim();
       f.notes = kept;
       if (f.notes && f.historicalContext) {
         const a = words(f.notes), b = words(f.historicalContext);

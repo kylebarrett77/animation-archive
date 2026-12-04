@@ -189,7 +189,7 @@ function renderSingleLink(link) {
   chips.push(`<span class="chip chip-where${x.whereKnown ? '' : ' chip-typical'}">${escapeHtml(x.where)}</span>`);
   if (x.subs) chips.push(`<span class="chip">${escapeHtml(x.subs)}</span>`);
   if (x.quality) chips.push(`<span class="chip">${escapeHtml(x.quality)}</span>`);
-  if (link.audio && link.audio !== 'Original') chips.push(`<span class="chip">${escapeHtml(link.audio)}</span>`);
+  if (link.audio && link.audio !== 'Original') chips.push(`<span class="chip">${escapeHtml(link.audio === 'Multiple' ? 'Multiple audio tracks' : link.audio)}</span>`);
   if (link.completeness && link.completeness !== 'Complete') chips.push(`<span class="chip">${escapeHtml(link.completeness)}</span>`);
   const chipsHTML = `<span class="link-chips">${chips.join('')}</span>`;
   const costLabel = x.cost || (badge && badge.label) || '';
