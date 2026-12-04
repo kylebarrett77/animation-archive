@@ -606,20 +606,27 @@ function renderCatalogCard(film, basePath = '') {
 
 // A row of up to `limit` posters for facet and entity heroes: highest
 // confidence first, then newest. Returns '' when fewer than 3 films have art.
+// Titles the default view hides (K1: unreleased, mainstream US/JP TV) rank last, so they
+// only fill the strip on pages that have little else (a US TV studio, say).
 function posterStrip(entityFilms, basePath = '../', limit = 8) {
   const conf = f => (f.confidence || '').length;
+  const outside = f => (f.country !== 'USA' && f.country !== 'Japan' ? 1 : 0);   // as recommendScore()
   const ranked = entityFilms.filter(f => f.poster && f.poster.file)
-    .sort((a, b) => conf(b) - conf(a) || (b.year || 0) - (a.year || 0));
+    .sort((a, b) => (isHiddenByDefault(a) - isHiddenByDefault(b)) || conf(b) - conf(a) || (outside(b) - outside(a)) || (b.year || 0) - (a.year || 0));
   if (ranked.length < 3) return '';
   // Round-robin across decades so a long history isn't all recent titles:
   // the best film of each decade first, then the next best, and so on.
+  // Within a single decade (a decade page, a short-lived studio) spread across years instead.
+  const oneDecade = new Set(ranked.map(f => f.year ? Math.floor(f.year / 10) : -1)).size === 1;
   const byDecade = new Map();
   for (const f of ranked) {
-    const d = f.year ? Math.floor(f.year / 10) : -1;
+    const d = f.year ? (oneDecade ? f.year : Math.floor(f.year / 10)) : -1;
     if (!byDecade.has(d)) byDecade.set(d, []);
     byDecade.get(d).push(f);
   }
-  const buckets = [...byDecade.entries()].sort((a, b) => a[0] - b[0]).map(([, list]) => list);
+  let buckets = [...byDecade.entries()].sort((a, b) => a[0] - b[0]).map(([, list]) => list);
+  // More periods than slots: take evenly spaced ones so the strip runs from the earliest to the latest.
+  if (buckets.length > limit) buckets = Array.from({ length: limit }, (_, i) => buckets[Math.round(i * (buckets.length - 1) / (limit - 1))]);
   const picked = [];
   for (let round = 0; picked.length < limit && buckets.some(b => b.length > round); round++) {
     for (const b of buckets) if (b[round] && picked.length < limit) picked.push(b[round]);
