@@ -298,6 +298,26 @@ const LICENSE = {
 const FILMS_PER_PAGE = 50;
 const FAVICON = `<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎞️</text></svg>">`;
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
+// Social preview tags for entity pages: the best poster among the page's films (visible by default,
+// highest confidence), else the site card. Directors and series had no og:image at all.
+function socialTags({ title, description, url, list = [], fallbackAlt = 'Global Animation Archive' }) {
+  const pick = list.filter(f => f.poster && f.poster.file)
+    .sort((a, b) => (isHiddenByDefault(a) - isHiddenByDefault(b)) || ((b.confidence || 0) - (a.confidence || 0)) || ((a.year || 9999) - (b.year || 9999)))[0];
+  const img = pick ? `${SITE_URL}/posters/${pick.poster.file}` : OG_IMAGE;
+  const alt = pick ? `${pick.titleEnglish || 'Film'} poster` : fallbackAlt;
+  const dims = pick ? `<meta property="og:image:type" content="image/webp">\n<meta property="og:image:width" content="${POSTER_CARD_W}">\n<meta property="og:image:height" content="${POSTER_CARD_H}">`
+    : `<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">`;
+  return `<meta property="og:url" content="${url}">
+<meta property="og:site_name" content="Global Animation Archive">
+<meta property="og:image" content="${img}">
+${dims}
+<meta property="og:image:alt" content="${escapeHtml(alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(String(description || '').slice(0, 200))}">
+<meta name="twitter:image" content="${img}">
+<meta name="twitter:image:alt" content="${escapeHtml(alt)}">`;
+}
 
 /**
  * Self-hosted font block — replaces the Google Fonts <link> on every
@@ -2179,6 +2199,8 @@ ${FAVICON}
 <meta property="og:locale" content="en_US">
 <script>try{if(localStorage.getItem('gaa-view')==='list')document.documentElement.dataset.view='list'}catch(e){}</script>
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Global Animation Archive &mdash; ${stats.watchable.toLocaleString()} films you can watch, from ${Object.keys(stats.countries).length} countries">
 
 <!-- Twitter Card -->
@@ -2489,7 +2511,7 @@ ${film.poster && film.poster.file
 <meta property="og:image:width" content="${POSTER_CARD_W}">
 <meta property="og:image:height" content="${POSTER_CARD_H}">
 <meta property="og:image:alt" content="${escapeHtml(film.titleEnglish || 'Untitled')} poster">`
-  : `<meta property="og:image" content="${OG_IMAGE}">`}
+  : `<meta property="og:image" content="${OG_IMAGE}">\n<meta property="og:image:alt" content="Global Animation Archive">`}
 ${film.year ? `<meta property="video:release_date" content="${film.year}">` : ''}
 
 <!-- Twitter Card -->
@@ -4371,6 +4393,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -4518,6 +4543,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -4701,6 +4729,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -4801,6 +4832,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -4932,6 +4966,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -5198,6 +5235,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -5478,6 +5518,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -5908,9 +5951,7 @@ ${FAVICON}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(studio.name)} — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:url" content="${SITE_URL}/${getStudioUrl(studio)}">
-<meta property="og:site_name" content="Global Animation Archive">
-<meta property="og:image" content="${OG_IMAGE}">
+${socialTags({ title: `${studio.name} — Global Animation Archive`, description, url: `${SITE_URL}/${getStudioUrl(studio)}`, list: studioFilms })}
 ${fontHead('../')}
 <link rel="stylesheet" href="../${ASSET_URLS.css}">
 </head>
@@ -6061,6 +6102,7 @@ ${FAVICON}
 <meta property="og:type" content="website">
 <meta property="og:title" content="Studios — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
+${socialTags({ title: 'Studios — Global Animation Archive', description, url: `${SITE_URL}/studios/` })}
 ${fontHead('../')}
 <link rel="stylesheet" href="../${ASSET_URLS.css}">
 </head>
@@ -6216,6 +6258,7 @@ ${FAVICON}
 <meta property="og:type" content="profile">
 <meta property="og:title" content="${escapeHtml(director.name)} — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
+${socialTags({ title: `${director.name} — Global Animation Archive`, description, url: `${SITE_URL}/${getDirectorUrl(director)}`, list: directorFilms })}
 ${fontHead('../')}
 <link rel="stylesheet" href="../${ASSET_URLS.css}">
 </head>
@@ -6431,6 +6474,7 @@ ${FAVICON}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(series.name)} — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
+${socialTags({ title: `${series.name} — Global Animation Archive`, description, url: `${SITE_URL}/${getSeriesUrl(series)}`, list: seriesFilms })}
 ${fontHead('../')}
 <link rel="stylesheet" href="../${ASSET_URLS.css}">
 </head>
@@ -6511,6 +6555,7 @@ ${FAVICON}
 <meta property="og:type" content="website">
 <meta property="og:title" content="Series & Universes — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
+${socialTags({ title: 'Series & Universes — Global Animation Archive', description, url: `${SITE_URL}/series/` })}
 ${fontHead('../')}
 <link rel="stylesheet" href="../${ASSET_URLS.css}">
 </head>
@@ -7008,6 +7053,9 @@ function generateAboutPage() {
 <meta name="description" content="Why the Global Animation Archive exists, how entries are researched and verified, and what the confidence ratings mean.">
 <link rel="canonical" href="${SITE_URL}/about.html">
 <meta property="og:title" content="About — Global Animation Archive"><meta property="og:url" content="${SITE_URL}/about.html"><meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 <meta name="twitter:card" content="summary_large_image">
 ${FAVICON}
 ${fontHead('')}
@@ -7239,6 +7287,10 @@ function generateLicensePage() {
 <meta name="description" content="Catalog data licensed under ${LICENSE.shortName}. Free to reuse with attribution. Films are © their respective rights-holders.">
 <link rel="canonical" href="${SITE_URL}/license.html">
 ${FAVICON}
+<meta property="og:type" content="website">
+<meta property="og:title" content="License &amp; Usage — Global Animation Archive">
+<meta property="og:description" content="Catalog data licensed under ${LICENSE.shortName}. Free to reuse with attribution.">
+${socialTags({ title: 'License & Usage — Global Animation Archive', description: `Catalog data licensed under ${LICENSE.shortName}. Free to reuse with attribution.`, url: `${SITE_URL}/license.html` })}
 ${FONT_HEAD}
 <link rel="stylesheet" href="${ASSET_URLS.css}">
 </head>
