@@ -780,6 +780,49 @@ directorsData.forEach(d => { const k = nameKey(d.name); if (k && !directorsByKey
 function resolveDirector(name) {
   return directorsByName.get(String(name).toLowerCase().trim()) || directorsByKey.get(nameKey(name)) || null;
 }
+// Studio credits: same idea, but studio names keep "and" and unspaced "/" (Halas and Batchelor,
+// Rankin/Bass). Splits on , ; and spaced " / "; drops " — description" tails and bracketed notes
+// such as "(Indo-French-German co-production)" for display and matching.
+function splitStudioCredits(s) {
+  const out = []; let depth = 0, cur = '';
+  const src = String(s || '').replace(/&amp;/g, '&').replace(/\s+\/\s+/g, ';');
+  for (const ch of src) {
+    if (ch === '(' || ch === '[') depth++;
+    else if ((ch === ')' || ch === ']') && depth > 0) depth--;
+    if (depth === 0 && (ch === ',' || ch === ';')) { out.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out.map(x => x.replace(/\s+[—–]\s.*$/, '').replace(/\s*[(\[][^)\]]*([)\]]|$)/g, '').replace(/[)\]]+/g, '').replace(/\s+/g, ' ').trim())
+    .filter(t => t.length > 1 && !/^(various|unknown|independent|self-produced|n\/?a|none|tba|tbd)$/i.test(t));
+}
+const studiosByKey = new Map();
+studios.forEach(st => { const k = nameKey(st.name); if (k && !studiosByKey.has(k)) studiosByKey.set(k, st); });
+function resolveStudio(name) {
+  return studiosByName.get(String(name).toLowerCase().trim()) || studiosByKey.get(nameKey(name)) || null;
+}
+// [{ name, studio }] for a film: relations first, else the parsed text field.
+function studioCredits(film) {
+  if (film.studioEntities && film.studioEntities.length) return film.studioEntities.map(e => ({ name: e.name, studio: studioMap.get(e.id) || null }));
+  const raw = String(film.studio || '');
+  const whole = studiosByName.get(raw.toLowerCase().trim());
+  if (whole) return [{ name: raw.trim(), studio: whole }];
+  return splitStudioCredits(raw).map(n => { const st = resolveStudio(n); return { name: st ? st.name : n, studio: st }; });
+}
+// Studio ids each film credits in its text field (parsed once per film).
+const textStudioIds = new WeakMap();
+function filmTextStudioIds(f) {
+  let ids = textStudioIds.get(f);
+  if (!ids) {
+    ids = new Set(f.studio ? studioCredits(Object.assign({}, f, { studioEntities: null })).filter(c => c.studio).map(c => c.studio.id) : []);
+    textStudioIds.set(f, ids);
+  }
+  return ids;
+}
+function filmMatchesStudio(f, studio) {
+  if (f.studioEntities && f.studioEntities.some(e => e.id === studio.id)) return true;
+  return filmTextStudioIds(f).has(studio.id);
+}
 
 // Helper to get linked studio HTML (uses entities, falls back to name matching, then plain text)
 function getStudioLink(film, basePath = '') {
@@ -795,12 +838,9 @@ function getStudioLink(film, basePath = '') {
   }
   // Fall back to text field with name matching
   if (film.studio) {
-    const studioName = film.studio.trim();
-    const matchedStudio = studiosByName.get(studioName.toLowerCase());
-    if (matchedStudio) {
-      return `<a href="${basePath}${getStudioUrl(matchedStudio)}">${escapeHtml(studioName)}</a>`;
-    }
-    return escapeHtml(studioName);
+    return studioCredits(film).map(c => c.studio
+      ? `<a href="${basePath}${getStudioUrl(c.studio)}">${escapeHtml(c.name)}</a>`
+      : escapeHtml(c.name)).join(', ');
   }
   return '';
 }
@@ -1249,7 +1289,7 @@ function generateLinkedEntities(film) {
     }).join(', ');
     parts.push(`<div class="meta-row"><span class="label">Studio:</span> ${studioLinks}</div>`);
   } else if (film.studio) {
-    parts.push(`<div class="meta-row"><span class="label">Studio:</span> ${escapeHtml(film.studio)}</div>`);
+    parts.push(`<div class="meta-row"><span class="label">Studio:</span> ${studioCredits(film).map(c => c.studio ? `<a href="../${getStudioUrl(c.studio)}">${escapeHtml(c.name)}</a>` : escapeHtml(c.name)).join(', ')}</div>`);
   }
 
   // Director link (from relation or text field)
@@ -2007,8 +2047,10 @@ function generateFilmJsonLd(film) {
     "description": film.synopsis || `${film.titleEnglish || 'Animated film'} (${film.year || 'Year unknown'}) from ${film.country || 'Unknown country'}`,
     "genre": "Animation"
   };
-  if (film.director) data.director = { "@type": "Person", "name": film.director };
-  if (film.studio) data.productionCompany = { "@type": "Organization", "name": film.studio };
+  const ldDirectors = film.directorEntities && film.directorEntities.length ? film.directorEntities.map(d => d.name) : splitCredits(film.director);
+  if (ldDirectors.length) data.director = ldDirectors.map(name => ({ "@type": "Person", "name": name }));
+  const ldStudios = studioCredits(film).map(c => c.name);
+  if (ldStudios.length) data.productionCompany = ldStudios.map(name => ({ "@type": "Organization", "name": name }));
   if (film.runtime) data.duration = film.runtime;
   if (film.originalTitle) data.alternateName = film.originalTitle;
   if (film.poster && film.poster.file) data.image = `${SITE_URL}/posters/${film.poster.file}`;
@@ -2241,6 +2283,7 @@ ${generateEmailSignupSection()}
  * Kept as window globals so app.js needs no compat shim.
  */
 function buildFilmsIndexJs(sortedFilms, studios, directorsData) {
+  const studioIndex = new Map(studios.map((st, i) => [st.id, i]));
   const slimFilms = sortedFilms.map(f => ({
     // Full page id. It was truncated to 8 chars (2026-04-26 perf trim), but Notion ids created in one
     // batch share their first 8 chars (484 films across 10 prefixes), and the library stores the full id
@@ -2252,7 +2295,9 @@ function buildFilmsIndexJs(sortedFilms, studios, directorsData) {
     year: f.year,
     country: f.country,
     director: f.director,
-    studio: f.studio,
+    // Clean studio credits: a plain name, or the studio's index in STUDIOS_DATA when it has a page
+    // ([name, index] when the credit is spelled differently from the page).
+    studios: studioCredits(f).map(c => !c.studio ? c.name : c.name === c.studio.name ? studioIndex.get(c.studio.id) : [c.name, studioIndex.get(c.studio.id)]),
     technique: f.technique,
     format: f.format,
     runtime: f.runtime,
@@ -3518,9 +3563,10 @@ function getStudioLinks(f){
       return stu?'<a href="studios/'+stu.slug+'.html">'+escHtml(s.name)+'</a>':escHtml(s.name);
     }).join(', ');
   }
-  if(f.studio){
-    const stu=studiosByName.get(f.studio.toLowerCase().trim());
-    return stu?'<a href="studios/'+stu.slug+'.html">'+escHtml(f.studio)+'</a>':escHtml(f.studio);
+  if(f.studios&&f.studios.length){
+    const SD=window.STUDIOS_DATA||[];
+    return f.studios.map(c=>{const st=typeof c==='number'?SD[c]:Array.isArray(c)?SD[c[1]]:null;const name=Array.isArray(c)?c[0]:st?st.name:c;
+      return st?'<a href="studios/'+st.slug+'.html">'+escHtml(name)+'</a>':escHtml(name);}).join(', ');
   }
   return '';
 }
@@ -3629,7 +3675,7 @@ function foldText(s){return String(s||'').normalize('NFKD').replace(/[\\u0300-\\
 function haystack(f){
   const fk=keywordsCache[f.id]||[];
   if(f._h&&f._hk===fk.length)return f._h;
-  f._h=foldText([f.title,f.original,f.director,f.studio,f.country,(f.technique||[]).join(' '),(f.genres||[]).join(' '),fk.join(' ')].join(' | '));f._hk=fk.length;
+  f._h=foldText([f.title,f.original,f.director,(f.studios||[]).map(c=>Array.isArray(c)?c[0]:typeof c==='number'?((window.STUDIOS_DATA||[])[c]||{}).name:c).join(', '),f.country,(f.technique||[]).join(' '),(f.genres||[]).join(' '),fk.join(' ')].join(' | '));f._hk=fk.length;
   return f._h;
 }
 // One predicate for the result list and the facet counts. skip names a filter type to ignore, so a
@@ -5781,7 +5827,7 @@ function generateStudioPage(studio) {
   const studioNameLower = studio.name.toLowerCase();
   const studioFilms = films.filter(f =>
     (f.studioEntities && f.studioEntities.some(s => s.id === studio.id)) ||
-    (f.studio && f.studio.split(',').map(s => s.trim().toLowerCase()).includes(studioNameLower))
+    filmMatchesStudio(f, studio)
   ).sort((a, b) => (a.year || 0) - (b.year || 0));
 
   const filmCount = studioFilms.length;
@@ -5937,12 +5983,10 @@ function generateStudioIndexPage() {
   // match (same logic as generateStudioPage), then exclude entries with
   // zero films from the index. Keeps the data file untouched but stops
   // the index from advertising entries with no destination content.
+  const countCache = new Map();
   const studioFilmCount = (studio) => {
-    const lower = studio.name.toLowerCase();
-    return films.filter(f =>
-      (f.studioEntities && f.studioEntities.some(s => s.id === studio.id)) ||
-      (f.studio && f.studio.split(',').map(x => x.trim().toLowerCase()).includes(lower))
-    ).length;
+    if (!countCache.has(studio.id)) countCache.set(studio.id, films.filter(f => filmMatchesStudio(f, studio)).length);
+    return countCache.get(studio.id);
   };
   const livingStudios = studios.filter(s => studioFilmCount(s) > 0);
   const sortedStudios = [...livingStudios].sort((a, b) => studioFilmCount(b) - studioFilmCount(a));
@@ -5988,7 +6032,7 @@ ${generateBreadcrumb([
   )}
 
   ${/* Round 12 #1: search filters .entity-card by name. */ ''}
-  ${entityIndexControls(studios.length, 'studios')}
+  ${entityIndexControls(livingStudios.length, 'studios')}
 
   ${(() => {
     // A–Z sections with a sticky letter bar (site audit #14); the biggest
@@ -6024,7 +6068,7 @@ ${generateBreadcrumb([
   </div>
 </main>
 ${generateFooter('../')}
-${entityIndexEnhanceScript(studios.length, 'studios')}
+${entityIndexEnhanceScript(livingStudios.length, 'studios')}
 </body></html>`;
 }
 
@@ -6059,10 +6103,7 @@ function generateStudioPages() {
       }
     }
     if (f.studio) {
-      for (const name of f.studio.split(',')) {
-        const t = name.trim().toLowerCase();
-        if (t) linkedStudioNames.add(t);
-      }
+      for (const id of filmTextStudioIds(f)) linkedStudioIds.add(id);
     }
   }
   const isOrphanStudio = (studio) =>
@@ -6177,11 +6218,9 @@ ${generateBreadcrumb([
           }
         });
       } else if (film.studio) {
-        const matchedStudio = studiosByName.get(film.studio.toLowerCase().trim());
-        if (matchedStudio && !workedWithStudios.has(matchedStudio.id)) {
-          workedWithStudios.set(matchedStudio.id, { studio: matchedStudio, count: 0 });
-        }
-        if (matchedStudio && workedWithStudios.has(matchedStudio.id)) {
+        for (const { studio: matchedStudio } of studioCredits(film)) {
+          if (!matchedStudio) continue;
+          if (!workedWithStudios.has(matchedStudio.id)) workedWithStudios.set(matchedStudio.id, { studio: matchedStudio, count: 0 });
           workedWithStudios.get(matchedStudio.id).count++;
         }
       }
