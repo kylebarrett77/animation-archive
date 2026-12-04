@@ -2017,7 +2017,8 @@ function generateTableRows(filmList, opts = '') {
 }
 
 function generateFilterItems(items, type) {
-  return items.slice(0, 25).map(item => {
+  // Every value is listed (the header shows the full count); long lists collapse behind "+ N more".
+  return items.map(item => {
     const value = escapeHtml(item.name || item.decade?.toString());
     const displayName = escapeHtml(item.name || `${item.decade}s`);
     return `
@@ -2233,7 +2234,7 @@ ${/* Rec #2 (2026-05-03): featured-picks panel moved here from inside main-
     ${(stats.genresSorted?.length > 0 || stats.keywordsSorted?.length > 0) ? `<div class="sidebar-group">
       <div class="sidebar-group-header">Tags</div>
       ${stats.genresSorted && stats.genresSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="false" role="button" tabindex="0" aria-expanded="true" aria-controls="filter-genre-list">Genre <span class="count">${stats.genresSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▼</span></div><div id="filter-genre-list" class="filter-list collapsible-content" role="listbox" aria-multiselectable="true" aria-label="Filter by genre">${generateFilterItems(stats.genresSorted, 'genre')}</div></div>` : ''}
-      ${stats.keywordsSorted && stats.keywordsSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="true" role="button" tabindex="0" aria-expanded="false" aria-controls="filter-keyword-list">Keywords <span class="count">${stats.keywordsSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▶</span></div><div id="filter-keyword-list" class="filter-list collapsible-content collapsed" role="listbox" aria-multiselectable="true" aria-label="Filter by keyword">${generateFilterItems(stats.keywordsSorted.slice(0, 50), 'keyword')}</div></div>` : ''}
+      ${stats.keywordsSorted && stats.keywordsSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="true" role="button" tabindex="0" aria-expanded="false" aria-controls="filter-keyword-list">Keywords <span class="count">${stats.keywordsSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▶</span></div><div id="filter-keyword-list" class="filter-list collapsible-content collapsed" role="listbox" aria-multiselectable="true" aria-label="Filter by keyword">${generateFilterItems(stats.keywordsSorted, 'keyword')}</div></div>` : ''}
     </div>` : ''}
   </aside>
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
@@ -6406,7 +6407,8 @@ ${generateBreadcrumb([
     tagline: series.yearsActive ? `Years active: ${series.yearsActive}` : '',
     intro: series.description || '',
     list: seriesFilms,
-    countLabel: `${series.totalEntries && series.totalEntries > filmCount ? `of ${series.totalEntries} entries` : (filmCount === 1 ? 'entry' : 'entries')} in the archive`,
+    // "10 of 15 entries catalogued": the franchise has 15 entries, 10 of them are in the archive.
+    countLabel: series.totalEntries && series.totalEntries > filmCount ? `of ${series.totalEntries} entries catalogued` : `${filmCount === 1 ? 'entry' : 'entries'} in the archive`,
   })}
   ${facetStatsRow(seriesFilms, [
     ...(studioInfo ? [{ label: 'Studio', html: studioInfo }] : []),
