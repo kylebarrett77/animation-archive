@@ -1,0 +1,158 @@
+[
+  {
+    "kind": "films",
+    "from": {
+      "id": "ede78849-5cca-4dc1-8eb1-63372cd63d7c",
+      "name": "Wonderful Days"
+    },
+    "to": {
+      "id": "0e0092b2-f05f-4859-a383-28561dc0e5a6",
+      "name": "Sky Blue"
+    },
+    "date": "2026-12-03",
+    "why": "same film (IMDb tt0353014)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "33a9fae4-b254-81c0-81e8-fe770efae16f",
+      "name": "Li Keruo"
+    },
+    "to": {
+      "id": "4259286f-3b0a-4745-9412-902bf5ac222b",
+      "name": "Li Keruo"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "36da2403-607c-4c18-b419-7809b14bcfdc",
+      "name": "Ichiro Itano"
+    },
+    "to": {
+      "id": "b56755d0-5f26-450e-87e4-bd3fa72875a1",
+      "name": "Ichirō Itano"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "a9b739cc-139f-4ea9-9677-5d8b69183d54",
+      "name": "Hiroaki Ando"
+    },
+    "to": {
+      "id": "a82d5135-2266-4ef3-9943-56e8d517edb4",
+      "name": "Hiroaki Andō"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "c45b5903-91c4-4c7c-9ec6-64a5eaf298b2",
+      "name": "Shin'ichirō Watanabe"
+    },
+    "to": {
+      "id": "1959e7dd-c8ea-44b7-bb73-5a9c94b4af2d",
+      "name": "Shinichirō Watanabe"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "9001feae-b8b8-46a5-959b-207cc602ecb9",
+      "name": "Shukō Murase"
+    },
+    "to": {
+      "id": "925ff2f2-9bf7-4e9d-bebb-f9e928003f3c",
+      "name": "Shūkō Murase"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "fa2a90ad-ccd9-496e-89c5-dbb36bd52188",
+      "name": "Ryousuke Takahashi"
+    },
+    "to": {
+      "id": "69dedb6e-8d9e-45cd-8b84-cccf5835017c",
+      "name": "Ryōsuke Takahashi"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "e8bd2a64-6817-4d68-afc7-b92cc8d56123",
+      "name": "Goro Taniguchi"
+    },
+    "to": {
+      "id": "8e00d127-ebb1-4cc5-8c12-d54785321434",
+      "name": "Gorō Taniguchi"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "b3347003-758c-4a7c-bc96-a8007cf63815",
+      "name": "Obari Masami (大張正己)"
+    },
+    "to": {
+      "id": "fe35c191-46e0-4aad-96f7-e28e3af81a8f",
+      "name": "Masami Ōbari"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "dfffdedd-540f-45a2-9598-f884657bd0a5",
+      "name": "Ono Katsumi (小野勝巳)"
+    },
+    "to": {
+      "id": "04f83af4-ec24-4174-8832-568b22ff0fc6",
+      "name": "Ono Katsumi"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "5212bb40-83fc-428a-8ee6-a4ddcce18161",
+      "name": "Xu Jingda"
+    },
+    "to": {
+      "id": "b6b559b9-6165-4c39-84a9-e654b1d2f781",
+      "name": "A Da"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  },
+  {
+    "kind": "directors",
+    "from": {
+      "id": "1f507316-a8da-43ba-97e1-9bcb4823387e",
+      "name": "Wang Bairong"
+    },
+    "to": {
+      "id": "2caefb31-fbc1-47a8-ade1-9ce15b74f359",
+      "name": "Wang Borong"
+    },
+    "date": "2026-12-03",
+    "why": "duplicate entity (merge-entities.mjs)"
+  }
+]
