@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, unlink
 import * as fs from 'fs';
 import { createHash } from 'crypto';
 import { generateWatchLinksHTML, WATCH_LINKS_CSS } from './watch-links-renderer.js';
+import { explainLink } from './lib/link-explainer.js';
 import { generateTagFacetPages } from './lib/facet-builder.js';
 
 /**
@@ -49,13 +50,27 @@ const films = JSON.parse(readFileSync('./data/films.json', 'utf-8'));
 //  - Curator's Notes that mostly repeat the Background are hidden.
 (function sanitizeForDisplay() {
   const PLACEHOLDER = /^\s*(n\/?a|none|unknown|tba|tbd|-|—|–)\s*$/i;
+  const PLACEHOLDER_MEMO = /^\s*(n\/?a|none|unknown|tba|tbd)\s*(\(.*\)|[-–—:].*)\s*$/i;
   const fields = ['originalTitle', 'romanizedTitle', 'alternateTitles', 'director', 'studio', 'sourceMaterial', 'keyCredits', 'historicalContext', 'notes', 'synopsis'];
   const INTERNAL = /\b(MAL|AniList|ANN|Kitsu|TMDB|IMDb|Wikidata)\s*(ID)?\s*[:#]\s*\w+|\bNOT the same as\b|\bdisambiguation\b|\bdo not confuse\b/i;
+  // Research bookkeeping that the pattern above misses: database IDs and records ("IMDb tt… is on Wikidata (Q…)",
+  // "so IMDb is left N/A"), placeholder notes, and references to the research Queue.
+  const BOOKKEEPING = /\b(Wikidata|TMDB|IMDb|Letterboxd|Notion|MAL|AniList|Kitsu)\b[^.]*\b(ID|IDs|record|records|entry|entries|item|left (blank|empty|N\/A)|not on|no (match|record|entry|page))\b|\bleft N\/A\b|^N\/A\b|\bQ\d{4,}\b|\btt\d{6,}\b|\bQueue\b|\b(is|was|previously) N\/A\b/i;
   const words = t => new Set(String(t || '').toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || []);
   for (const f of films) {
     for (const k of fields) if (typeof f[k] === 'string' && PLACEHOLDER.test(f[k])) f[k] = '';
+    // A placeholder with a research memo after it ("N/A (co-production)", "Unknown (Studio Gale)",
+    // "Unknown - undocumented") is still a placeholder: it leaked into related-film cards.
+    for (const k of ['originalTitle', 'romanizedTitle', 'director', 'studio']) if (typeof f[k] === 'string' && PLACEHOLDER_MEMO.test(f[k])) f[k] = '';
+    if (typeof f.researchSources === 'string') f.researchSources = f.researchSources.replace(/(^|,\s*)(Queue research notes|Session\s*\d+(\s+(research|validation|review))?)\s*(?=,|$)/gi, '$1').replace(/^,\s*|,\s*$/g, '').replace(/,\s*,/g, ',');
+    for (const k of ['historicalContext', 'synopsis']) if (f[k] && /\bQueue\b/.test(f[k])) f[k] = f[k].split(/(?<=[.!?])\s+/).filter(x => !/\bQueue\b/.test(x)).join(' ').trim();
     if (f.notes) {
-      const kept = f.notes.split(/(?<=[.!?])\s+/).filter(s => !INTERNAL.test(s)).join(' ').trim();
+      // Research-session bookkeeping: "Session 31: <fact>" keeps the fact; "Session 68 validation." and
+      // "Converted from studio entry per skill rules." / "Country set to … in review (Session 192)" go.
+      const kept = f.notes.split(/(?<=[.!?])\s+/)
+        .map(s => s.replace(/^Session\s*\d+\s*[:.–—-]\s*/i, ''))
+        .filter(s => s && !/^Session\s*\d+(\s+\w+)?\.?$/i.test(s) && !/\bSession\s*\d+\b|\bper skill rules\b/i.test(s))
+        .filter(s => !INTERNAL.test(s) && !BOOKKEEPING.test(s)).join(' ').trim();
       f.notes = kept;
       if (f.notes && f.historicalContext) {
         const a = words(f.notes), b = words(f.historicalContext);
@@ -211,6 +226,33 @@ const facetStatClass = (count, baseClass = 'facet-hero-stat-value') =>
 const studios = existsSync('./data/studios.json') ? JSON.parse(readFileSync('./data/studios.json', 'utf-8')) : [];
 const directorsData = existsSync('./data/directors.json') ? JSON.parse(readFileSync('./data/directors.json', 'utf-8')) : [];
 const seriesData = existsSync('./data/series.json') ? JSON.parse(readFileSync('./data/series.json', 'utf-8')) : [];
+// Display hygiene for entity data (as sanitizeForDisplay does for films): exact placeholders ("N/A" awards or
+// native names) become empty, and research-queue memos are cut from series watch orders.
+for (const x of [...directorsData, ...studios, ...seriesData]) for (const [k, v] of Object.entries(x)) if (typeof v === 'string' && /^\s*(n\/?a|none|unknown|-|—)\s*$/i.test(v)) x[k] = '';
+for (const x of directorsData) if (typeof x.awards === 'string') x.awards = x.awards.replace(/^\s*(n\/?a|none)\s*[—–-]\s*/i, '');   // "N/A — Rising talent…"
+// Research memos never reach visitors: a "⚠️ LOW ANIMATION RELEVANCE / Research inconclusive / OVERLAPPING ENTRY …"
+// note is cut to the end of the field, and a trailing "(Sources: …)" list moves out of the prose into
+// x.sourcesNote (shown as a small sources line), minus fetch notes like "(via search snippet; page blocked…)".
+for (const x of [...directorsData, ...studios, ...seriesData]) for (const [k, v] of Object.entries(x)) {
+  if (typeof v !== 'string') continue;
+  let t = v;
+  const warn = t.indexOf('\u26A0');
+  if (warn >= 0) t = t.slice(0, warn);
+  const src = t.search(/\(Sources?:/i);
+  if (src >= 0) {
+    let depth = 0, end = src;
+    for (; end < t.length; end++) { if (t[end] === '(') depth++; else if (t[end] === ')' && --depth === 0) break; }
+    if (!t.slice(end + 1).replace(/[\s.;]/g, '')) {
+      const list = t.slice(src + 1, end).replace(/^Sources?:\s*/i, '')
+        .replace(/\s*\([^()]*\b(via search|snippet|blocked|automated|summary|not fetched|inaccessible)\b[^()]*\)/gi, '')
+        .replace(/\s+/g, ' ').trim();
+      if (list && !x.sourcesNote) x.sourcesNote = list;
+      t = t.slice(0, src);
+    }
+  }
+  if (t !== v) x[k] = t.replace(/\s+$/, '').replace(/[\s,;:—–-]+$/, '');
+}
+for (const x of seriesData) if (typeof x.watchOrder === 'string') x.watchOrder = x.watchOrder.replace(/,?\s*in the Queue, not yet in Films/g, '').replace(/\s*\([^)]*\bQueue\b[^)]*\)/g, '');
 
 // Create lookup maps for entities
 const studioMap = new Map(studios.map(s => [s.id, s]));
@@ -278,6 +320,26 @@ const LICENSE = {
 const FILMS_PER_PAGE = 50;
 const FAVICON = `<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎞️</text></svg>">`;
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
+// Social preview tags for entity pages: the best poster among the page's films (visible by default,
+// highest confidence), else the site card. Directors and series had no og:image at all.
+function socialTags({ title, description, url, list = [], fallbackAlt = 'Global Animation Archive' }) {
+  const pick = list.filter(f => f.poster && f.poster.file)
+    .sort((a, b) => (isHiddenByDefault(a) - isHiddenByDefault(b)) || ((b.confidence || 0) - (a.confidence || 0)) || ((a.year || 9999) - (b.year || 9999)))[0];
+  const img = pick ? `${SITE_URL}/posters/${pick.poster.file}` : OG_IMAGE;
+  const alt = pick ? `${pick.titleEnglish || 'Film'} poster` : fallbackAlt;
+  const dims = pick ? `<meta property="og:image:type" content="image/webp">\n<meta property="og:image:width" content="${POSTER_CARD_W}">\n<meta property="og:image:height" content="${POSTER_CARD_H}">`
+    : `<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">`;
+  return `<meta property="og:url" content="${url}">
+<meta property="og:site_name" content="Global Animation Archive">
+<meta property="og:image" content="${img}">
+${dims}
+<meta property="og:image:alt" content="${escapeHtml(alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(String(description || '').slice(0, 200))}">
+<meta name="twitter:image" content="${img}">
+<meta name="twitter:image:alt" content="${escapeHtml(alt)}">`;
+}
 
 /**
  * Self-hosted font block — replaces the Google Fonts <link> on every
@@ -485,6 +547,19 @@ function slugify(str) {
   if (old !== s && old) slugChanges.set(old, s);
   return s;
 }
+// Facet links only when the facet page exists: countries and techniques get pages only when a film has them,
+// so a director's nationality or a studio's notable technique can name one with no page (that was a 404).
+const NATION_ALIASES = { Japanese: 'Japan', American: 'USA', British: 'UK', French: 'France', Russian: 'Russia', Chinese: 'China', Canadian: 'Canada' };
+const normCountry = c => NATION_ALIASES[c] || c;
+const COUNTRY_PAGES = new Set(films.map(f => f.country).filter(Boolean));
+const TECHNIQUE_PAGES = new Set(films.flatMap(f => f.technique || []));
+function countryLink(c, cls = 'entity-meta-link', base = '../') {
+  const n = normCountry(c);
+  return COUNTRY_PAGES.has(n) ? `<a href="${base}countries/${slugify(n)}.html" class="${cls}">${escapeHtml(n)}</a>` : `<span class="${cls} is-static">${escapeHtml(n)}</span>`;
+}
+function techniqueLink(t, cls = 'meta-tag', base = '../') {
+  return TECHNIQUE_PAGES.has(t) ? `<a href="${base}techniques/${slugify(t)}.html" class="${cls}">${escapeHtml(t)}</a>` : `<span class="${cls} is-static">${escapeHtml(t)}</span>`;
+}
 // Helper to filter out N/A values from URLs
 function getValidUrl(url) { return (url && url !== 'N/A' && url.toLowerCase() !== 'n/a' && url.startsWith('http')) ? url : null; }
 function getFilmUrl(film, basePath = '') { return `${basePath}films/${slugify(film.titleEnglish)}-${film.id.slice(0,8)}.html`; }
@@ -531,20 +606,27 @@ function renderCatalogCard(film, basePath = '') {
 
 // A row of up to `limit` posters for facet and entity heroes: highest
 // confidence first, then newest. Returns '' when fewer than 3 films have art.
+// Titles the default view hides (K1: unreleased, mainstream US/JP TV) rank last, so they
+// only fill the strip on pages that have little else (a US TV studio, say).
 function posterStrip(entityFilms, basePath = '../', limit = 8) {
   const conf = f => (f.confidence || '').length;
+  const outside = f => (f.country !== 'USA' && f.country !== 'Japan' ? 1 : 0);   // as recommendScore()
   const ranked = entityFilms.filter(f => f.poster && f.poster.file)
-    .sort((a, b) => conf(b) - conf(a) || (b.year || 0) - (a.year || 0));
+    .sort((a, b) => (isHiddenByDefault(a) - isHiddenByDefault(b)) || conf(b) - conf(a) || (outside(b) - outside(a)) || (b.year || 0) - (a.year || 0));
   if (ranked.length < 3) return '';
   // Round-robin across decades so a long history isn't all recent titles:
   // the best film of each decade first, then the next best, and so on.
+  // Within a single decade (a decade page, a short-lived studio) spread across years instead.
+  const oneDecade = new Set(ranked.map(f => f.year ? Math.floor(f.year / 10) : -1)).size === 1;
   const byDecade = new Map();
   for (const f of ranked) {
-    const d = f.year ? Math.floor(f.year / 10) : -1;
+    const d = f.year ? (oneDecade ? f.year : Math.floor(f.year / 10)) : -1;
     if (!byDecade.has(d)) byDecade.set(d, []);
     byDecade.get(d).push(f);
   }
-  const buckets = [...byDecade.entries()].sort((a, b) => a[0] - b[0]).map(([, list]) => list);
+  let buckets = [...byDecade.entries()].sort((a, b) => a[0] - b[0]).map(([, list]) => list);
+  // More periods than slots: take evenly spaced ones so the strip runs from the earliest to the latest.
+  if (buckets.length > limit) buckets = Array.from({ length: limit }, (_, i) => buckets[Math.round(i * (buckets.length - 1) / (limit - 1))]);
   const picked = [];
   for (let round = 0; picked.length < limit && buckets.some(b => b.length > round); round++) {
     for (const b of buckets) if (b[round] && picked.length < limit) picked.push(b[round]);
@@ -558,6 +640,9 @@ function posterStrip(entityFilms, basePath = '../', limit = 8) {
 // homepage view, the counts it shows, and the default sort. A "Show
 // everything" filter brings them back; search always covers everything.
 const THIS_YEAR = new Date().getFullYear();
+// Table cells and the credits line show the runtime without its research memo ("~22 min/ep (13 episodes S1…)",
+// "Unknown (no running time recorded…)"); the film page's data panel keeps the full value.
+function shortRuntime(r){var s=String(r||'').trim();if(!s)return '';if(/^unknown/i.test(s))return /lost/i.test(s)?'Lost':'';if(/^(tba|tbd)/i.test(s))return 'TBA';var i=s.search(/ ?[(;]/);return i>0?s.slice(0,i).trim():s;}
 function isUnreleased(f) { return (f.year || 0) > THIS_YEAR || /\b(TBA|unreleased|upcoming|in production)\b/i.test(f.runtime || ''); }
 function isMainstreamTV(f) { return f.format === 'Series' && (f.country === 'USA' || f.country === 'Japan'); }
 function isHiddenByDefault(f) { return isUnreleased(f) || isMainstreamTV(f); }
@@ -716,6 +801,104 @@ directorsData.forEach(d => {
   if (d.name) directorsByName.set(d.name.toLowerCase().trim(), d);
 });
 
+// Director credits: the free-text Director field mixes names with notes ("Jean Chalopin (creator)",
+// "A; B", "Brothers Quay (Stephen Quay, Timothy Quay)"). Split only outside brackets, drop the notes,
+// and match names to Directors pages ignoring accents, ō/ou spellings and name order.
+// These are plain functions so the client script can reuse their source verbatim.
+function splitCredits(s) {
+  const out = []; let depth = 0, cur = '';
+  for (const ch of String(s || '').replace(/&amp;/g, '&')) {
+    if (ch === '(' || ch === '[') depth++;
+    else if ((ch === ')' || ch === ']') && depth > 0) depth--;
+    if (depth === 0 && (ch === ',' || ch === ';')) { out.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  const names = [];
+  for (const part of out) {
+    const clean = part.replace(/\s*[(\[][^)\]]*([)\]]|$)/g, '').replace(/[)\]]+/g, '').replace(/\s+/g, ' ').trim();
+    for (const n of clean.split(/\s+(?:&|and)\s+/)) {
+      const t = n.trim();
+      if (t.length > 1 && !/^(various\b.*|unknown|uncredited|anonymous|n\/?a|none|tba|tbd)$/i.test(t)) names.push(t);
+    }
+  }
+  return names;
+}
+function nameKey(s) {
+  return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[’'`.]/g, '').replace(/-/g, ' ').replace(/ou/g, 'o').replace(/oo/g, 'o').replace(/uu/g, 'u')
+    .split(/\s+/).filter(Boolean).sort().join(' ');
+}
+const directorsByKey = new Map();
+directorsData.forEach(d => { const k = nameKey(d.name); if (k && !directorsByKey.has(k)) directorsByKey.set(k, d); });
+// Does a film credit this director (relation or text credit), ignoring spelling variants?
+const directorKeyCache = new WeakMap();
+function filmDirectorKeys(f) {
+  let ks = directorKeyCache.get(f);
+  if (!ks) {
+    ks = new Set([...(f.directorEntities || []).map(d => nameKey(d.name)), ...splitCredits(f.director).map(nameKey)]);
+    directorKeyCache.set(f, ks);
+  }
+  return ks;
+}
+const textDirectorIds = new WeakMap();
+function filmTextDirectorIds(f) {
+  let ids = textDirectorIds.get(f);
+  if (!ids) { ids = new Set(splitCredits(f.director).map(resolveDirector).filter(Boolean).map(d => d.id)); textDirectorIds.set(f, ids); }
+  return ids;
+}
+const nameKeyMemo = new Map();
+function nameKeyCached(n) { let k = nameKeyMemo.get(n); if (k === undefined) { k = nameKey(n); nameKeyMemo.set(n, k); } return k; }
+function filmHasDirector(f, name) {
+  return filmDirectorKeys(f).has(nameKeyCached(name));
+}
+function resolveDirector(name) {
+  return directorsByName.get(String(name).toLowerCase().trim()) || directorsByKey.get(nameKey(name)) || null;
+}
+// Studio credits: same idea, but studio names keep "and" and unspaced "/" (Halas and Batchelor,
+// Rankin/Bass). Splits on , ; and spaced " / "; drops " — description" tails and bracketed notes
+// such as "(Indo-French-German co-production)" for display and matching.
+function splitStudioCredits(s) {
+  const out = []; let depth = 0, cur = '';
+  const src = String(s || '').replace(/&amp;/g, '&').replace(/\s+\/\s+/g, ';');
+  for (const ch of src) {
+    if (ch === '(' || ch === '[') depth++;
+    else if ((ch === ')' || ch === ']') && depth > 0) depth--;
+    if (depth === 0 && (ch === ',' || ch === ';')) { out.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out.map(x => x.replace(/\s+[—–]\s.*$/, '').replace(/\s*[(\[][^)\]]*([)\]]|$)/g, '').replace(/[)\]]+/g, '').replace(/\s+/g, ' ').trim())
+    .filter(t => t.length > 1 && !/^(various|unknown|independent|self-produced|n\/?a|none|tba|tbd)$/i.test(t));
+}
+const studiosByKey = new Map();
+studios.forEach(st => { const k = nameKey(st.name); if (k && !studiosByKey.has(k)) studiosByKey.set(k, st); });
+function resolveStudio(name) {
+  return studiosByName.get(String(name).toLowerCase().trim()) || studiosByKey.get(nameKey(name)) || null;
+}
+// [{ name, studio }] for a film: relations first, else the parsed text field.
+function studioCredits(film) {
+  if (film.studioEntities && film.studioEntities.length) return film.studioEntities.map(e => ({ name: e.name, studio: studioMap.get(e.id) || null }));
+  const raw = String(film.studio || '');
+  const whole = studiosByName.get(raw.toLowerCase().trim());
+  if (whole) return [{ name: raw.trim(), studio: whole }];
+  return splitStudioCredits(raw).map(n => { const st = resolveStudio(n); return { name: st ? st.name : n, studio: st }; });
+}
+// Studio ids each film credits in its text field (parsed once per film).
+const textStudioIds = new WeakMap();
+function filmTextStudioIds(f) {
+  let ids = textStudioIds.get(f);
+  if (!ids) {
+    ids = new Set(f.studio ? studioCredits(Object.assign({}, f, { studioEntities: null })).filter(c => c.studio).map(c => c.studio.id) : []);
+    textStudioIds.set(f, ids);
+  }
+  return ids;
+}
+function filmMatchesStudio(f, studio) {
+  if (f.studioEntities && f.studioEntities.some(e => e.id === studio.id)) return true;
+  return filmTextStudioIds(f).has(studio.id);
+}
+
 // Helper to get linked studio HTML (uses entities, falls back to name matching, then plain text)
 function getStudioLink(film, basePath = '') {
   // First try entity relations
@@ -730,12 +913,9 @@ function getStudioLink(film, basePath = '') {
   }
   // Fall back to text field with name matching
   if (film.studio) {
-    const studioName = film.studio.trim();
-    const matchedStudio = studiosByName.get(studioName.toLowerCase());
-    if (matchedStudio) {
-      return `<a href="${basePath}${getStudioUrl(matchedStudio)}">${escapeHtml(studioName)}</a>`;
-    }
-    return escapeHtml(studioName);
+    return studioCredits(film).map(c => c.studio
+      ? `<a href="${basePath}${getStudioUrl(c.studio)}">${escapeHtml(c.name)}</a>`
+      : escapeHtml(c.name)).join(', ');
   }
   return '';
 }
@@ -754,9 +934,9 @@ function getDirectorLink(film, basePath = '') {
   }
   // Fall back to text field with name matching (handle comma-separated directors)
   if (film.director) {
-    const directorNames = film.director.split(',').map(d => d.trim()).filter(d => d.length > 0);
+    const directorNames = splitCredits(film.director);
     return directorNames.map(name => {
-      const matchedDirector = directorsByName.get(name.toLowerCase());
+      const matchedDirector = resolveDirector(name);
       if (matchedDirector) {
         return `<a href="${basePath}${getDirectorUrl(matchedDirector)}">${escapeHtml(name)}</a>`;
       }
@@ -1110,14 +1290,13 @@ function renderWatchCell(film, { compact = false } = {}) {
     // YouTube). The non-gated label switches from "▶ WATCH" to "▶ Watch"
     // so the table doesn't shout at the reader from every row.
     label = gated
-      ? `${lockSvg}<span class="watch-btn-platform">${escapeHtml(link.platform || 'Open')}</span>`
+      ? `${lockSvg}<span class="watch-btn-platform">${escapeHtml(explainLink(link).name)}</span>`
       : '▶ Watch';
   }
-  const aria = gated
-    ? `Open ${escapeHtml(film.titleEnglish || 'this film')} on ${escapeHtml(link.platform || 'platform')} — sign-in or subscription may be required (opens in new tab)`
-    : `Watch ${escapeHtml(film.titleEnglish || 'this film')} (opens in new tab)`;
+  const x = explainLink(link);
+  const aria = `${gated ? 'Open' : 'Watch'} ${escapeHtml(film.titleEnglish || 'this film')} on ${escapeHtml(x.title)}${gated ? ' Sign-in or subscription may be required.' : ''}`;
   const subs = (!compact && !gated && film.hasSubtitles) ? '<span class="subs-badge">EN subs</span>' : '';
-  return `<a href="${escapeHtml(link.url)}" class="${cls}" target="_blank" rel="noopener" aria-label="${aria}">${label}</a>${lib}${subs}`;
+  return `<a href="${escapeHtml(link.url)}" class="${cls}" target="_blank" rel="noopener" aria-label="${aria}" title="${escapeHtml(x.title)}">${label}</a>${lib}${subs}`;
 }
 
 /**
@@ -1185,7 +1364,7 @@ function generateLinkedEntities(film) {
     }).join(', ');
     parts.push(`<div class="meta-row"><span class="label">Studio:</span> ${studioLinks}</div>`);
   } else if (film.studio) {
-    parts.push(`<div class="meta-row"><span class="label">Studio:</span> ${escapeHtml(film.studio)}</div>`);
+    parts.push(`<div class="meta-row"><span class="label">Studio:</span> ${studioCredits(film).map(c => c.studio ? `<a href="../${getStudioUrl(c.studio)}">${escapeHtml(c.name)}</a>` : escapeHtml(c.name)).join(', ')}</div>`);
   }
 
   // Director link (from relation or text field)
@@ -1403,7 +1582,7 @@ function generateFeaturedPicksPanel(filmsByIdMap) {
     const country = escapeHtml(film.country || '');
     const year = film.year || '';
     const cc = getCountryCode(film.country);
-    const director = film.director ? escapeHtml(film.director.split(',')[0].trim()) : '';
+    const director = film.director ? escapeHtml(splitCredits(film.director)[0] || '') : '';
     const platform = escapeHtml(link.platform || 'a free archive');
     return `
     <article class="pick-card pick-card--poster">
@@ -1476,14 +1655,7 @@ function getRelatedFilms(currentFilm, allFilms, category, value, count = 5) {
     const directorName = value.toLowerCase().trim();
     matches = allFilms.filter(f => {
       if (f.id === currentFilm.id) return false;
-      // Check directorEntities
-      if (f.directorEntities && f.directorEntities.some(d => d.name.toLowerCase().trim() === directorName)) return true;
-      // Check director text field (comma-separated)
-      if (f.director) {
-        const directors = f.director.split(',').map(d => d.trim().toLowerCase());
-        if (directors.includes(directorName)) return true;
-      }
-      return false;
+      return filmHasDirector(f, value);
     });
   } else {
     return [];
@@ -1567,19 +1739,16 @@ function generateRelatedFilmsSection(film) {
   }
 
   // More by Director
-  const primaryDirector = film.directorEntities?.[0]?.name || (film.director ? film.director.split(',')[0].trim() : null);
+  const primaryDirector = film.directorEntities?.[0]?.name || splitCredits(film.director)[0] || null;
   if (primaryDirector) {
     const directorFilms = getRelatedFilms(film, films, 'director', primaryDirector, 5);
     if (directorFilms.length >= 2) {
       // Get total films by this director
       const directorNameLower = primaryDirector.toLowerCase();
-      const totalDirector = films.filter(f =>
-        (f.directorEntities && f.directorEntities.some(d => d.name.toLowerCase() === directorNameLower)) ||
-        (f.director && f.director.split(',').map(d => d.trim().toLowerCase()).includes(directorNameLower))
-      ).length;
+      const totalDirector = films.filter(f => filmHasDirector(f, primaryDirector)).length;
 
       // Try to get director entity for linking
-      const directorEntity = film.directorEntities?.[0] ? directorMap.get(film.directorEntities[0].id) : directorsByName.get(directorNameLower);
+      const directorEntity = film.directorEntities?.[0] ? directorMap.get(film.directorEntities[0].id) : resolveDirector(primaryDirector);
       const directorLink = directorEntity ? `../${getDirectorUrl(directorEntity)}` : `../directors/index.html`;
 
       sections.unshift({ // Add near beginning since it's highly relevant
@@ -1623,7 +1792,7 @@ function generateRelatedFilmsSection(film) {
         <a href="${getFilmFilename(f)}" class="related-card">
           ${posterThumb(f, '../', { sizes: '(max-width:768px) 30vw, 150px', label: 'title' })}
           <span class="related-title">${escapeHtml(f.titleEnglish) || 'Untitled'}</span>
-          <span class="related-meta">${f.year || '?'}${f.director ? ` · ${escapeHtml(f.director.split(',')[0].trim())}` : ''}</span>
+          <span class="related-meta">${f.year || '?'}${f.director ? ` · ${escapeHtml(splitCredits(f.director)[0] || '')}` : ''}</span>
           ${indicator}
         </a>`;
         }).join('')}
@@ -1707,16 +1876,20 @@ function entityTableEnhanceScript(filmCount) {
   const rows = Array.from(tbody.querySelectorAll('tr'));
   const total = ${filmCount};
   const noun = total === 1 ? 'film' : 'films';
+  // Same matching as the homepage: accents ignored, every word must appear (any order).
+  const fold = t => String(t||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+  const rowText = new Map(rows.map(r => [r, fold(r.textContent)]));
   function applyFilters(){
-    const q = (search && search.value || '').trim().toLowerCase();
+    const words = fold(search && search.value).split(/\\s+/).filter(Boolean);
+    const q = words.length > 0;
     const wantW = !!(watchableT && watchableT.checked);
     const wantS = !!(subsT && subsT.checked);
     let visible = 0;
     for (const row of rows){
       let show = true;
       if (q){
-        const text = (row.textContent || '').toLowerCase();
-        if (!text.includes(q)) show = false;
+        const text = rowText.get(row);
+        if (!words.every(w => text.includes(w))) show = false;
       }
       if (show && wantW && row.dataset.watchable !== 'true') show = false;
       if (show && wantS && row.dataset.subs !== 'true') show = false;
@@ -1837,11 +2010,13 @@ function entityIndexEnhanceScript(totalEntities, entityNoun = 'entries') {
   if (!search || cards.length === 0) return;
   const total = ${totalEntities};
   const noun = '${entityNoun}';
+  // Same folding as the collection search: accents and the shteyn/stein transliteration variants.
+  const fold = s => String(s || '').normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/sh?t(?:ey|ei|ej)n/g, 'stein').trim();
   function applyFilter(){
-    const q = search.value.trim().toLowerCase();
+    const q = fold(search.value);
     let visible = 0;
     for (const card of cards) {
-      const name = (card.querySelector('.director-name, .country-card-name, .entity-card-name, .tag-name') || card).textContent.toLowerCase();
+      const name = fold((card.querySelector('.director-name, .country-card-name, .entity-card-name, .tag-name') || card).textContent);
       const show = !q || name.includes(q);
       card.style.display = show ? '' : 'none';
       if (show) visible++;
@@ -1888,15 +2063,41 @@ function generateTableRows(filmList, opts = '') {
       <td><div class="title-cell"><a href="${getFilmUrl(film, basePath)}" class="row-thumb" tabindex="-1" aria-hidden="true">${posterThumb(film, basePath)}</a><div><a href="${getFilmUrl(film, basePath)}" class="table-title">${escapeHtml(film.titleEnglish) || 'Untitled'}</a>${film.originalTitle ? `<div class="table-original">${renderOriginalTitle(film.originalTitle, film.country)}</div>` : ''}</div></div></td>
       ${metaCell}
       <td class="table-technique hide-mobile">${escapeHtml(film.technique?.[0]) || '—'}</td>
-      <td class="table-runtime hide-mobile">${escapeHtml(film.runtime) || '—'}</td>
+      <td class="table-runtime hide-mobile">${escapeHtml(shortRuntime(film.runtime)) || '—'}</td>
       <td class="hide-mobile"><span class="confidence-pips">${confidenceToPips(film.confidence)}</span></td>
       <td class="watch-cell">${renderWatchCell(film)}</td>
     </tr>`;
   }).join('\n');
 }
 
+// The sidebar's server-rendered counts must match what a click shows before the catalogue loads
+// (it loads after 2 s, then updateFacetCounts takes over). The default view hides unreleased titles and
+// mainstream US/Japanese TV (K1), so count only the films visible by default, by the client's rules.
+function applyDefaultFacetCounts(html) {
+  const shown = films.filter(f => !isHiddenByDefault(f));
+  const values = {
+    format: f => [f.format], country: f => [f.country], technique: f => f.technique || [], genre: f => f.genres || [],
+    decade: f => [String(f.year ? Math.floor(f.year / 10) * 10 : 0)], keyword: f => f.keywords || [],
+    platform: f => [...new Set((f.watchLinks || []).filter(l => l && l.platform && isVisible(l)).map(l => l.platform))],
+    'payment-tier': f => [paymentTierForFilm(f)], watchable: f => hasWatchLinks(f) ? ['true'] : [],
+    verified: f => (f.watchLinks || []).some(l => l && l.url && isWatchable(l)) ? ['true'] : [],
+    subtitles: f => f.hasSubtitles ? ['true'] : [],
+  };
+  const counts = {};
+  for (const [t, fn] of Object.entries(values)) { const c = counts[t] = {}; for (const f of shown) for (const v of fn(f)) if (v != null) c[v] = (c[v] || 0) + 1; }
+  counts.everything = { true: films.length - shown.length };
+  return html.replace(/(<div class="filter-item[^"]*" data-filter-type="([a-z-]+)" data-filter-value="([^"]*)"[^>]*>[\s\S]*?<span class="count">)([^<]*)(<\/span>)/g,
+    (m, pre, type, value, old, post) => {
+      const c = counts[type]; if (!c) return m;
+      const v = type === 'decade' ? String(parseInt(value)) : value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+      const n = c[v] || 0;
+      return pre + (type === 'everything' ? '+' : '') + n.toLocaleString('en-US') + post;
+    });
+}
+
 function generateFilterItems(items, type) {
-  return items.slice(0, 25).map(item => {
+  // Every value is listed (the header shows the full count); long lists collapse behind "+ N more".
+  return items.map(item => {
     const value = escapeHtml(item.name || item.decade?.toString());
     const displayName = escapeHtml(item.name || `${item.decade}s`);
     return `
@@ -1937,8 +2138,10 @@ function generateFilmJsonLd(film) {
     "description": film.synopsis || `${film.titleEnglish || 'Animated film'} (${film.year || 'Year unknown'}) from ${film.country || 'Unknown country'}`,
     "genre": "Animation"
   };
-  if (film.director) data.director = { "@type": "Person", "name": film.director };
-  if (film.studio) data.productionCompany = { "@type": "Organization", "name": film.studio };
+  const ldDirectors = film.directorEntities && film.directorEntities.length ? film.directorEntities.map(d => d.name) : splitCredits(film.director);
+  if (ldDirectors.length) data.director = ldDirectors.map(name => ({ "@type": "Person", "name": name }));
+  const ldStudios = studioCredits(film).map(c => c.name);
+  if (ldStudios.length) data.productionCompany = ldStudios.map(name => ({ "@type": "Organization", "name": name }));
   if (film.runtime) data.duration = film.runtime;
   if (film.originalTitle) data.alternateName = film.originalTitle;
   if (film.poster && film.poster.file) data.image = `${SITE_URL}/posters/${film.poster.file}`;
@@ -2025,6 +2228,8 @@ ${FAVICON}
 <meta property="og:locale" content="en_US">
 <script>try{if(localStorage.getItem('gaa-view')==='list')document.documentElement.dataset.view='list'}catch(e){}</script>
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Global Animation Archive &mdash; ${stats.watchable.toLocaleString()} films you can watch, from ${Object.keys(stats.countries).length} countries">
 
 <!-- Twitter Card -->
@@ -2079,38 +2284,38 @@ ${/* Rec #2 (2026-05-03): featured-picks panel moved here from inside main-
          and click handlers — same data, less density. */ ''}
     <div class="sidebar-group">
       <div class="sidebar-group-header">Access</div>
-      <div class="sidebar-section"><div class="sidebar-header">Cost</div><div class="filter-list" role="listbox" aria-label="Filter by cost to watch">
+      <div class="sidebar-section"><div class="sidebar-header">Cost</div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by cost to watch">
         <div class="filter-item" data-filter-type="payment-tier" data-filter-value="free" role="option" title="At least one watch link is free (no subscription, no rental)"><span class="name">Free to watch</span><span class="count">${stats.byPaymentTier.free}</span></div>
         <div class="filter-item" data-filter-type="payment-tier" data-filter-value="paid" role="option" title="Available only via subscription, rental, or purchase"><span class="name">Paid only</span><span class="count">${stats.byPaymentTier.paid}</span></div>
         ${stats.byPaymentTier.region > 0 ? `<div class="filter-item" data-filter-type="payment-tier" data-filter-value="region" role="option" title="Region-locked — availability depends on where you watch from"><span class="name">Region-locked</span><span class="count">${stats.byPaymentTier.region}</span></div>` : ''}
       </div></div>
-      <div class="sidebar-section"><div class="sidebar-header">Status</div><div class="filter-list" role="listbox" aria-label="Filter by watch status">
+      <div class="sidebar-section"><div class="sidebar-header">Status</div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by watch status">
         <div class="filter-item" data-filter-type="watchable" data-filter-value="true" role="option" title="Films where we surface a watch button — verified or auth-gated"><span class="name">Has Watch Link</span><span class="count">${stats.accessible}</span></div>
         <div class="filter-item" data-filter-type="everything" data-filter-value="true" role="option" title="Also show unreleased titles and mainstream US/Japanese TV series, hidden by default"><span class="name">Show everything</span><span class="count">+${hiddenCount}</span></div>
         <div class="filter-item" data-filter-type="verified" data-filter-value="true" role="option" title="Films with at least one verified, streamable link"><span class="name">Verified Watchable</span><span class="count">${stats.watchable}</span></div>
         <div class="filter-item" data-filter-type="subtitles" data-filter-value="true" role="option"><span class="name">EN Subtitles</span><span class="count">${stats.withSubtitles}</span></div>
       </div></div>
-      <div class="sidebar-section"><div class="sidebar-header">Your Library</div><div class="filter-list" role="listbox" aria-label="Filter by your saved or watched films">
+      <div class="sidebar-section"><div class="sidebar-header">Your Library</div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by your saved or watched films">
         <div class="filter-item" data-filter-type="library" data-filter-value="saved" role="option" title="Films you've saved to your library (stored in this browser)"><span class="name">★ Saved</span><span class="count">0</span></div>
         <div class="filter-item" data-filter-type="library" data-filter-value="watched" role="option" title="Films you've marked as watched (stored in this browser)"><span class="name">✓ Watched</span><span class="count">0</span></div>
       </div></div>
-      ${stats.platformsSorted && stats.platformsSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="false" role="button" tabindex="0" aria-expanded="true" aria-controls="filter-platform-list">Platform <span class="count">${stats.platformsSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▼</span></div><div id="filter-platform-list" class="filter-list collapsible-content" role="listbox" aria-label="Filter by streaming platform">${generateFilterItems(stats.platformsSorted, 'platform')}</div></div>` : ''}
+      ${stats.platformsSorted && stats.platformsSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="false" role="button" tabindex="0" aria-expanded="true" aria-controls="filter-platform-list">Platform <span class="count">${stats.platformsSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▼</span></div><div id="filter-platform-list" class="filter-list collapsible-content" role="listbox" aria-multiselectable="true" aria-label="Filter by streaming platform">${generateFilterItems(stats.platformsSorted, 'platform')}</div></div>` : ''}
     </div>
     <div class="sidebar-group">
       <div class="sidebar-group-header">Catalog</div>
-      <div class="sidebar-section"><div class="sidebar-header">Format</div><div class="filter-list" role="listbox" aria-label="Filter by format">
+      <div class="sidebar-section"><div class="sidebar-header">Format</div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by format">
         <div class="filter-item" data-filter-type="format" data-filter-value="Feature" role="option"><span class="name">Feature</span><span class="count">${stats.formats.Feature || 0}</span></div>
         <div class="filter-item" data-filter-type="format" data-filter-value="Short" role="option"><span class="name">Short</span><span class="count">${stats.formats.Short || 0}</span></div>
         <div class="filter-item" data-filter-type="format" data-filter-value="Series" role="option"><span class="name">Series</span><span class="count">${stats.formats.Series || 0}</span></div>
       </div></div>
-      <div class="sidebar-section"><div class="sidebar-header">Country <span class="count">${Object.keys(stats.countries).length}</span></div><div class="filter-list" role="listbox" aria-label="Filter by country">${generateFilterItems(stats.countriesSorted, 'country')}</div></div>
-      <div class="sidebar-section"><div class="sidebar-header">Technique <span class="count">${Object.keys(stats.techniques).length}</span></div><div class="filter-list" role="listbox" aria-label="Filter by technique">${generateFilterItems(stats.techniquesSorted, 'technique')}</div></div>
-      <div class="sidebar-section"><div class="sidebar-header">Era</div><div class="filter-list" role="listbox" aria-label="Filter by decade">${generateFilterItems(stats.decadesSorted.map(d => ({ name: `${d.decade}–${d.decade + 9}`, count: d.count, decade: d.decade })), 'decade')}</div></div>
+      <div class="sidebar-section"><div class="sidebar-header">Country <span class="count">${Object.keys(stats.countries).length}</span></div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by country">${generateFilterItems(stats.countriesSorted, 'country')}</div></div>
+      <div class="sidebar-section"><div class="sidebar-header">Technique <span class="count">${Object.keys(stats.techniques).length}</span></div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by technique">${generateFilterItems(stats.techniquesSorted, 'technique')}</div></div>
+      <div class="sidebar-section"><div class="sidebar-header">Era</div><div class="filter-list" role="listbox" aria-multiselectable="true" aria-label="Filter by decade">${generateFilterItems(stats.decadesSorted.map(d => ({ name: `${d.decade}–${d.decade + 9}`, count: d.count, decade: d.decade })), 'decade')}</div></div>
     </div>
     ${(stats.genresSorted?.length > 0 || stats.keywordsSorted?.length > 0) ? `<div class="sidebar-group">
       <div class="sidebar-group-header">Tags</div>
-      ${stats.genresSorted && stats.genresSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="false" role="button" tabindex="0" aria-expanded="true" aria-controls="filter-genre-list">Genre <span class="count">${stats.genresSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▼</span></div><div id="filter-genre-list" class="filter-list collapsible-content" role="listbox" aria-label="Filter by genre">${generateFilterItems(stats.genresSorted, 'genre')}</div></div>` : ''}
-      ${stats.keywordsSorted && stats.keywordsSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="true" role="button" tabindex="0" aria-expanded="false" aria-controls="filter-keyword-list">Keywords <span class="count">${stats.keywordsSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▶</span></div><div id="filter-keyword-list" class="filter-list collapsible-content collapsed" role="listbox" aria-label="Filter by keyword">${generateFilterItems(stats.keywordsSorted.slice(0, 50), 'keyword')}</div></div>` : ''}
+      ${stats.genresSorted && stats.genresSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="false" role="button" tabindex="0" aria-expanded="true" aria-controls="filter-genre-list">Genre <span class="count">${stats.genresSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▼</span></div><div id="filter-genre-list" class="filter-list collapsible-content" role="listbox" aria-multiselectable="true" aria-label="Filter by genre">${generateFilterItems(stats.genresSorted, 'genre')}</div></div>` : ''}
+      ${stats.keywordsSorted && stats.keywordsSorted.length > 0 ? `<div class="sidebar-section collapsible"><div class="sidebar-header collapsible-header" data-collapsed="true" role="button" tabindex="0" aria-expanded="false" aria-controls="filter-keyword-list">Keywords <span class="count">${stats.keywordsSorted.length}</span> <span class="collapse-icon" aria-hidden="true">▶</span></div><div id="filter-keyword-list" class="filter-list collapsible-content collapsed" role="listbox" aria-multiselectable="true" aria-label="Filter by keyword">${generateFilterItems(stats.keywordsSorted, 'keyword')}</div></div>` : ''}
     </div>` : ''}
   </aside>
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
@@ -2171,19 +2376,21 @@ ${generateEmailSignupSection()}
  * Kept as window globals so app.js needs no compat shim.
  */
 function buildFilmsIndexJs(sortedFilms, studios, directorsData) {
+  const studioIndex = new Map(studios.map((st, i) => [st.id, i]));
   const slimFilms = sortedFilms.map(f => ({
-    // Truncated to 8 chars (2026-04-26 perf trim): the only consumer of
-    // this id on the client is URL construction (`films/{slug}-{id8}.html`),
-    // and inequality dedup checks like `f.id !== currentFilm.id` work as
-    // long as both sides come from the slim catalog (both 8 chars).
-    // Saves ~63 KB raw / ~16 KB gzipped vs full UUIDs.
-    id: f.id.slice(0, 8),
+    // Full page id. It was truncated to 8 chars (2026-04-26 perf trim), but Notion ids created in one
+    // batch share their first 8 chars (484 films across 10 prefixes), and the library stores the full id
+    // from server-rendered pages: saving a film marked dozens of others, and the Saved filter missed
+    // films saved on their own page. URLs still use the first 8 chars (filmHref slices).
+    id: f.id,
     title: f.titleEnglish,
     original: f.originalTitle,
     year: f.year,
     country: f.country,
     director: f.director,
-    studio: f.studio,
+    // Clean studio credits: a plain name, or the studio's index in STUDIOS_DATA when it has a page
+    // ([name, index] when the credit is spelled differently from the page).
+    studios: studioCredits(f).map(c => !c.studio ? c.name : c.name === c.studio.name ? studioIndex.get(c.studio.id) : [c.name, studioIndex.get(c.studio.id)]),
     technique: f.technique,
     format: f.format,
     runtime: f.runtime,
@@ -2192,7 +2399,7 @@ function buildFilmsIndexJs(sortedFilms, studios, directorsData) {
     // {url, platform, status} shape so renderRow / platform filter /
     // watchable filter / watch button all keep working unchanged.
     watchLinks: Array.isArray(f.watchLinks)
-      ? f.watchLinks.map(l => ({ url: l.url, platform: l.platform, status: l.status }))
+      ? f.watchLinks.map(l => ({ url: l.url, platform: l.platform, status: l.status, accessType: l.accessType || undefined }))   // accessType drives the Free / Paid / Region filter
       : [],
     hasSubtitles: f.hasSubtitles,
     // Poster file stem + dominant colour, only for films with art
@@ -2333,7 +2540,7 @@ ${film.poster && film.poster.file
 <meta property="og:image:width" content="${POSTER_CARD_W}">
 <meta property="og:image:height" content="${POSTER_CARD_H}">
 <meta property="og:image:alt" content="${escapeHtml(film.titleEnglish || 'Untitled')} poster">`
-  : `<meta property="og:image" content="${OG_IMAGE}">`}
+  : `<meta property="og:image" content="${OG_IMAGE}">\n<meta property="og:image:alt" content="Global Animation Archive">`}
 ${film.year ? `<meta property="video:release_date" content="${film.year}">` : ''}
 
 <!-- Twitter Card -->
@@ -2357,7 +2564,7 @@ ${fontHead('../')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Films', url: 'index.html' },
-  { label: escapeHtml(film.titleEnglish || 'Untitled') }
+  { label: film.titleEnglish || 'Untitled' }
 ], '../')}
 <main class="detail-page" id="main-content">
   <article>
@@ -2367,7 +2574,7 @@ ${generateBreadcrumb([
       <div class="detail-technique">${escapeHtml(techniques.toUpperCase())}</div>
       <h1 class="detail-title">${escapeHtml(film.titleEnglish) || 'Untitled'}</h1>
       ${film.originalTitle ? `<div class="detail-original">${renderOriginalTitle(film.originalTitle, film.country)}</div>` : ''}
-      <div class="detail-credits">${getDirectorLink(film, '../') ? `Directed by <strong>${getDirectorLink(film, '../')}</strong><br>` : ''}${getStudioLink(film, '../') ? `Produced by <strong>${getStudioLink(film, '../')}</strong>` : ''}${film.runtime ? ` · ${escapeHtml(film.runtime)}` : ''}</div>
+      <div class="detail-credits">${getDirectorLink(film, '../') ? `Directed by <strong>${getDirectorLink(film, '../')}</strong><br>` : ''}${getStudioLink(film, '../') ? `Produced by <strong>${getStudioLink(film, '../')}</strong>` : ''}${shortRuntime(film.runtime) ? ` · ${escapeHtml(shortRuntime(film.runtime))}` : ''}</div>
     </div>
     <div class="detail-actions">${(() => {
       // Gated-aware CTA: same partitioning as renderRow (build-site.js
@@ -2394,14 +2601,15 @@ ${generateBreadcrumb([
       // Rec #3 (2026-05-03): drop forced uppercase; preserve source casing
       // of platform names. "Watch on Crunchyroll" / "Open on Internet Archive"
       // reads as a sentence; the previous "WATCH ON CRUNCHYROLL" shouted.
+      // Link clarity (Dec 2026): the platform's real name (never "Other"), and one plain line under the
+      // button: cost · where it plays · subtitles · which site opens.
+      const x = explainLink(link);
       const label = gated
-        ? `${lockSvg}<span class="detail-watch-prefix">Open on</span> <span class="detail-watch-platform">${escapeHtml(link.platform || 'platform')}</span>`
-        : `<span class="detail-watch-prefix">▶ Watch on</span> <span class="detail-watch-platform">${escapeHtml(link.platform || 'platform')}</span>`;
-      const aria = gated
-        ? `Open ${escapeHtml(film.titleEnglish || 'this film')} on ${escapeHtml(link.platform || 'platform')} — sign-in or subscription may be required (opens in new tab)`
-        : `Watch ${escapeHtml(film.titleEnglish || 'this film')} (opens in new tab)`;
-      const subs = (!gated && film.hasSubtitles) ? '<span class="detail-subs">EN SUBTITLES AVAILABLE</span>' : '';
-      return `<a href="${escapeHtml(link.url)}" class="${cls}" target="_blank" rel="noopener" aria-label="${aria}">${label}</a>${subs}`;
+        ? `${lockSvg}<span class="detail-watch-prefix">Open on</span> <span class="detail-watch-platform">${escapeHtml(x.name)}</span>`
+        : `<span class="detail-watch-prefix">▶ Watch on</span> <span class="detail-watch-platform">${escapeHtml(x.name)}</span>`;
+      const aria = `${gated ? 'Open' : 'Watch'} ${escapeHtml(film.titleEnglish || 'this film')} on ${escapeHtml(x.title)}${gated ? ' Sign-in or subscription may be required.' : ''}`;
+      const facts = [x.summary, `opens ${x.host || 'an external site'}`].filter(Boolean).join(' · ');
+      return `<a href="${escapeHtml(link.url)}" class="${cls}" target="_blank" rel="noopener" aria-label="${aria}">${label}</a><span class="detail-watch-facts">${escapeHtml(facts)}</span>`;
     })()}${renderLibraryButtons(film)}</div>
   </div>${posterHeroClose}
   <div class="detail-body">
@@ -2508,9 +2716,10 @@ function generateCSS() {
   return `*{margin:0;padding:0;box-sizing:border-box}${coreDesignTokens()}
 html{scroll-behavior:smooth}body{font-family:var(--font-prose);background:var(--cream);color:var(--ink);font-size:var(--type-body-sm);line-height:1.6;-webkit-font-smoothing:antialiased}a{color:inherit}.skip-link{position:absolute;top:-40px;left:0;background:var(--ink);color:var(--cream);padding:var(--space-2) var(--space-4);z-index:1000;font-family:var(--mono);font-size:var(--type-data);text-decoration:none}.skip-link:focus{top:0}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.masthead{background:var(--paper);border-bottom:1px solid var(--rule)}.masthead-top{display:flex;justify-content:space-between;align-items:center;padding:10px var(--space-6);border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data-sm);color:var(--ink-muted)}.masthead-main{text-align:center;padding:28px var(--space-6) var(--space-5)}.masthead-title{font-family:var(--font-display);font-size:36px;font-weight:400;letter-spacing:.02em;margin-bottom:var(--space-1)}.masthead-subtitle{font-family:var(--font-prose);font-size:var(--type-meta);font-style:italic;color:var(--ink-muted)}.stats-bar{background:var(--ink);color:var(--cream);font-family:var(--mono);font-size:var(--type-data-sm);display:flex}.stat-block{flex:1;padding:var(--space-2) 20px;border-right:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}.stat-block:last-child{border-right:none}.stat-label{opacity:.6;text-transform:uppercase;letter-spacing:.1em;font-size:var(--type-data-xs)}.stat-value{font-size:var(--type-meta);font-weight:600}.stat-block--headline{flex:1.6;background:linear-gradient(90deg,rgba(159,18,57,.18) 0%,rgba(159,18,57,.04) 100%);padding-top:var(--space-3);padding-bottom:var(--space-3);position:relative;border-left:3px solid var(--accent)}.stat-block--headline::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}.stat-block--headline .stat-label{opacity:1;color:var(--accent-on-dark);font-weight:700}.stat-block--headline .stat-value{font-size:28px;font-weight:700;color:var(--cream)}.main-nav{display:flex;justify-content:center;gap:var(--space-2);padding:0 var(--space-4);background:var(--cream);border-bottom:2px solid var(--ink);flex-wrap:wrap}.main-nav a{display:inline-flex;align-items:center;min-height:44px;padding:10px var(--space-4);font-size:var(--type-data-sm);letter-spacing:.15em;text-transform:uppercase;text-decoration:none;color:var(--ink-light);font-weight:500;transition:color .2s}.main-nav a:hover,.main-nav a.active{color:var(--accent)}.main-layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 200px)}.sidebar{background:var(--paper);border-right:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data)}.sidebar-group{border-bottom:1px solid var(--rule)}.sidebar-group-header{padding:var(--space-3) var(--space-4);background:var(--ink);color:var(--cream);font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.15em;text-transform:uppercase;font-weight:600}.browse-nav{display:flex;flex-direction:column}.browse-link{display:flex;align-items:center;padding:var(--space-3) var(--space-4);min-height:44px;box-sizing:border-box;font-family:var(--mono);font-size:var(--type-data);color:var(--ink-light);text-decoration:none;border-bottom:1px solid var(--rule);transition:background .15s,color .15s}.browse-link:last-child{border-bottom:none}.browse-link:hover{background:var(--cream);color:var(--accent)}.browse-link:focus{outline:2px solid var(--accent);outline-offset:-2px;color:var(--accent)}.browse-arrow{margin-right:var(--space-2);color:var(--ink-muted)}.browse-link:hover .browse-arrow{color:var(--accent)}.browse-link .count{margin-left:auto;color:var(--ink-muted);font-size:var(--type-data-sm)}.sidebar-section{border-bottom:1px solid var(--rule)}.sidebar-header{padding:var(--space-3) var(--space-4);background:var(--data-bg);font-size:var(--type-data-xs);letter-spacing:.15em;text-transform:uppercase;color:var(--ink-muted);display:flex;justify-content:space-between;border-bottom:1px solid var(--rule)}/* Round 9 #5: removed .query-display / .query-label / .query-tags / .query-tag rules. The sidebar block they styled is gone — single source of truth for active filters is the above-table .active-filters-bar. */.filter-list{max-height:none;overflow:visible}
 .filter-list .filter-item.is-overflow{display:none}
-.filter-list.is-expanded .filter-item.is-overflow{display:flex}
+.filter-list.is-expanded .filter-item.is-overflow{display:flex}.filter-item.is-overflow.active{display:flex}.filter-list.is-searching .filter-item{display:none}.filter-list.is-searching .filter-item.is-match{display:flex}.filter-find{display:block;width:calc(100% - 2*var(--space-4));margin:6px var(--space-4);padding:8px 10px;min-height:40px;font-family:var(--mono);font-size:var(--type-data-sm);border:1px solid var(--rule,#ccc);background:transparent;color:inherit;box-sizing:border-box}
 .filter-more{display:block;width:100%;text-align:left;padding:6px var(--space-4);font-family:var(--mono);font-size:var(--type-data-sm);color:var(--accent);background:none;border:0;cursor:pointer}
-.filter-more:hover{text-decoration:underline}.filter-item{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:10px var(--space-4);cursor:pointer;transition:background .15s;border-left:3px solid transparent}.filter-item:hover{background:var(--cream);border-left-color:var(--rule-dark)}.filter-item:focus{outline:2px solid var(--accent);outline-offset:-2px}.filter-item.active{background:var(--cream);border-left-color:var(--accent)}.filter-item .name{color:var(--ink-light)}.filter-item.active .name{color:var(--ink);font-weight:500}.filter-item .count{color:var(--ink-muted)}.content{background:var(--cream)}.content-header{display:flex;justify-content:space-between;align-items:center;padding:var(--space-4) var(--space-6);border-bottom:1px solid var(--rule);background:var(--paper)}.content-title{font-family:var(--font-display);font-size:20px;font-weight:400}.content-meta{font-family:var(--mono);font-size:var(--type-data-sm);color:var(--ink-muted)}.search-box input{padding:10px var(--space-4);border:1px solid var(--rule);background:var(--cream);font-family:var(--mono);font-size:var(--type-data);width:280px}.search-box input:focus{outline:2px solid var(--accent);outline-offset:-2px;border-color:var(--ink)}.table-wrapper{overflow-x:auto}.film-table{width:100%;border-collapse:collapse;font-size:var(--type-meta)}.film-table thead{position:sticky;top:0;z-index:10;transition:box-shadow .2s}.film-table thead.is-sticky{box-shadow:0 2px 8px rgba(0,0,0,.1)}.film-table th{background:var(--data-bg);padding:var(--space-3) var(--space-4);text-align:left;font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);border-bottom:2px solid var(--rule-dark);font-weight:600}.col-year{width:90px}.col-country{width:100px}.col-technique{width:100px}.col-runtime{width:70px}.col-confidence{width:90px}.col-watch{width:110px}.masthead-back{color:inherit;text-decoration:none}.masthead-back:hover,.masthead-back:focus{color:var(--accent);outline:none}.lock-icon{flex-shrink:0}[hidden]{display:none!important}.film-table td{padding:var(--space-4);border-bottom:1px solid var(--rule);vertical-align:top;background:var(--paper)}.film-table tr:hover td{background:var(--cream)}.film-table tr.hidden{display:none}.table-year{font-family:var(--font-display);font-size:24px;font-weight:500;color:var(--ink);line-height:1}.table-country{font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);margin-top:var(--space-1);letter-spacing:.05em}.table-title{font-family:var(--font-display);font-size:18px;font-weight:500;margin-bottom:var(--space-1);line-height:1.3;text-decoration:none;display:block}.table-title:hover{color:var(--accent)}.table-title:focus{outline:2px solid var(--accent);outline-offset:2px}.table-original{font-family:var(--font-prose);font-size:var(--type-meta);font-style:italic;color:var(--ink-muted)}.table-meta{font-size:var(--type-data);color:var(--ink-light);line-height:1.7}.table-meta strong{font-weight:500;color:var(--ink)}.table-technique{font-family:var(--mono);font-size:var(--type-data-sm);color:var(--accent);font-weight:500}.table-runtime{font-family:var(--mono);font-size:var(--type-data);color:var(--ink-light)}.confidence-pips{font-family:var(--mono);font-size:var(--type-body-sm);letter-spacing:2px}.confidence-pips .filled{color:var(--accent)}.confidence-pips .empty{color:var(--rule)}.watch-cell{text-align:right}.watch-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);background:var(--ink);color:var(--cream);padding:var(--space-3) calc(var(--space-3) + var(--space-1));min-height:44px;box-sizing:border-box;font-family:var(--mono);font-size:var(--type-data-sm);font-weight:500;letter-spacing:.05em;text-decoration:none;transition:background .2s}.watch-btn:hover,.watch-btn:focus{background:var(--accent)}.subs-badge{display:block;margin-top:var(--space-2);font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted)}.no-link{font-family:var(--mono);font-size:var(--type-data);color:var(--ink-muted)}.load-more-container{padding:var(--space-6);text-align:center;background:var(--paper);border-top:1px solid var(--rule)}.load-more-btn{background:var(--ink);color:var(--cream);border:none;padding:var(--space-4) 40px;font-family:var(--mono);font-size:var(--type-data);font-weight:600;letter-spacing:.1em;cursor:pointer;transition:background .2s}.load-more-btn:hover,.load-more-btn:focus{background:var(--accent);outline:none}.load-more-btn:disabled{background:var(--ink-muted);cursor:not-allowed}.load-more-count{opacity:.6;font-weight:400}.detail-page{padding:var(--space-7) var(--space-6);max-width:1200px;margin:0 auto}.detail-header{display:grid;grid-template-columns:180px 1fr auto;gap:40px;padding-bottom:40px;border-bottom:2px solid var(--ink);margin-bottom:40px}.detail-year-block{background:var(--data-bg);padding:var(--space-6);text-align:center;border:1px solid var(--rule)}.detail-year{font-family:var(--font-display);font-size:56px;font-weight:400;line-height:1;color:var(--ink)}.detail-country{font-family:var(--mono);font-size:var(--type-data);letter-spacing:.15em;color:var(--ink-muted);margin-top:var(--space-3)}.detail-title-section{display:flex;flex-direction:column;justify-content:center}.detail-technique{font-family:var(--mono);font-size:var(--type-data-sm);letter-spacing:.15em;color:var(--accent);font-weight:600;margin-bottom:var(--space-3)}.detail-title{font-family:var(--font-display);font-size:var(--type-display-lg);font-weight:400;line-height:1.15;margin-bottom:var(--space-2)}.detail-original{font-family:var(--font-prose);font-size:20px;font-style:italic;color:var(--ink-muted);margin-bottom:20px}.detail-credits{font-size:15px;color:var(--ink-light);line-height:1.8}.detail-credits strong{font-weight:500;color:var(--ink)}.detail-actions{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:var(--space-3)}.detail-watch-btn{display:flex;align-items:center;justify-content:center;gap:var(--space-2);background:var(--ink);color:var(--cream);padding:18px var(--space-6);min-height:44px;box-sizing:border-box;font-family:var(--mono);font-size:var(--type-data);font-weight:600;letter-spacing:.1em;text-decoration:none;transition:background .2s;max-width:100%}.detail-watch-btn:hover,.detail-watch-btn:focus{background:var(--accent)}/* Round 9 #2: prefix is fixed-length, platform truncates. min-width:0 on the truncating flex child is required (flex children default to min-content, which defeats overflow:hidden). */.detail-watch-prefix{flex:0 0 auto;white-space:nowrap}.detail-watch-platform{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}/* Gated detail CTA — Restricted/Unverified status. Honest about the gating without making the page's primary button look broken. */.detail-watch-btn-gated{background:transparent;color:var(--ink);border:var(--border-emphasis) solid var(--ink);padding:calc(var(--space-4) + 2px - var(--border-emphasis)) calc(var(--space-6) - var(--border-emphasis))}.detail-watch-btn-gated:hover,.detail-watch-btn-gated:focus{background:var(--ink);color:var(--cream)}/* Round 9 #6: promoted .detail-suggest-link from a thin underlined link to a proper outlined button. Mirrors .detail-watch-btn-gated dimensions (transparent + 1.5px ink border, ~44px tall) so the no-watch-link state has the same visual weight as a real CTA — honest about the gap, but visually completes the header column instead of leaving it looking unfinished. */.detail-suggest-link{display:flex;align-items:center;justify-content:center;gap:var(--space-2);background:transparent;color:var(--ink);border:var(--border-emphasis) solid var(--ink);padding:calc(var(--space-4) + 2px - var(--border-emphasis)) calc(var(--space-5) + var(--space-1) - var(--border-emphasis));min-height:44px;box-sizing:border-box;font-family:var(--mono);font-size:var(--type-data);font-weight:600;letter-spacing:.1em;text-decoration:none;transition:background .2s,color .2s;text-transform:uppercase}.detail-suggest-link:hover,.detail-suggest-link:focus{background:var(--ink);color:var(--cream);outline:none}.detail-subs{font-family:var(--mono);font-size:var(--type-data-sm);color:var(--ink-muted)}.detail-body{display:grid;grid-template-columns:1fr 280px;gap:60px}.detail-content h2{font-family:var(--font-display);font-size:var(--type-section-hero);font-weight:400;margin-bottom:var(--space-4);margin-top:36px}.detail-content h2:first-child{margin-top:0}.detail-content p{font-family:var(--font-prose);font-size:var(--type-body);line-height:1.9;color:var(--ink-light);margin-bottom:20px}.detail-content .no-content{font-style:italic;color:var(--ink-muted)}.detail-data-panel{background:var(--data-bg);border:1px solid var(--rule);padding:var(--space-5);font-family:var(--mono);font-size:var(--type-data);height:fit-content;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow-y:auto}.data-panel-title{font-size:var(--type-data-xs);letter-spacing:.15em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:20px;padding-bottom:var(--space-3);border-bottom:1px solid var(--rule)}.data-list{display:block}.data-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--rule)}.data-row:last-of-type{border-bottom:none}.data-label{color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;font-size:var(--type-data-xs)}.data-value{color:var(--ink);text-align:right;font-weight:500}.data-links{margin-top:var(--space-5);padding-top:var(--space-5);border-top:1px solid var(--rule)}.data-link{display:flex;align-items:center;padding:var(--space-3) 0;min-height:44px;box-sizing:border-box;color:var(--ink-light);text-decoration:none;transition:color .15s;border-bottom:1px solid var(--rule)}.data-link:last-child{border-bottom:none}.data-link:hover{color:var(--accent)}.data-link:focus{outline:2px solid var(--accent);outline-offset:2px;color:var(--accent)}.data-link::before{content:'→';margin-right:var(--space-2);color:var(--ink-muted)}.footer-license{max-width:1400px;margin:var(--space-5) auto 0;padding:var(--space-4) 0 0;border-top:1px solid rgba(255,255,255,.12)}.footer-license p{font-family:var(--mono);font-size:var(--type-data-xs);line-height:1.7;color:rgba(255,255,255,.78);margin:0}.footer-license a{color:rgba(255,255,255,.85);text-decoration:underline;text-underline-offset:2px}.footer-license a:hover,.footer-license a:focus{color:var(--accent);outline:none}.static-page{padding:var(--space-7) var(--space-6);max-width:780px;margin:0 auto}.static-page-inner h2{font-family:var(--font-display);font-size:28px;font-weight:400;line-height:1.3;margin-bottom:20px;padding-bottom:var(--space-3);border-bottom:1px solid var(--rule)}.static-page-inner h3{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-top:var(--space-6);margin-bottom:var(--space-3)}.static-page-inner p{font-family:var(--font-prose);font-size:16px;line-height:1.8;color:var(--ink-light);margin-bottom:14px}.static-page-inner ul{font-family:var(--font-prose);font-size:15px;line-height:1.8;color:var(--ink-light);padding-left:var(--space-5);margin-bottom:14px}.static-page-inner ul li{margin-bottom:6px}.static-page-inner blockquote{margin:14px 0 18px;padding:var(--space-4) 20px;background:var(--data-bg);border-left:3px solid var(--accent);font-family:var(--font-prose);font-size:15px;line-height:1.7;color:var(--ink-light)}.static-page-inner blockquote p{margin:0}.static-page-inner a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}.static-page-inner a:hover,.static-page-inner a:focus{color:var(--ink)}.sources-list{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--mono)}.source-chip{display:inline-flex;align-items:center;padding:var(--space-1) 10px;font-size:var(--type-data-sm);background:var(--paper);border:1px solid var(--rule);color:var(--ink-light);text-decoration:none;transition:background .15s,color .15s,border-color .15s}.source-chip:hover,.source-chip:focus{background:var(--ink);color:var(--cream);border-color:var(--ink);outline:none}.source-chip--plain{cursor:default;color:var(--ink-muted);font-style:italic}.source-chip--plain:hover{background:var(--paper);color:var(--ink-muted);border-color:var(--rule)}.sources-disclaimer{margin-top:14px;padding-top:var(--space-3);border-top:1px dashed var(--rule);font-family:var(--font-prose);font-size:13px;font-style:italic;color:var(--ink-muted);line-height:1.6}.sources-disclaimer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}.data-value-link{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}.data-value-link:hover,.data-value-link:focus{color:var(--ink);outline:none}.detail-section{margin-top:36px}.detail-section:first-child{margin-top:0}.detail-section h2{font-family:var(--font-display);font-size:var(--type-section-hero,24px);font-weight:400;line-height:1.25;margin-bottom:6px;padding-bottom:var(--space-2);border-bottom:1px solid var(--rule);position:relative;display:flex;align-items:baseline;gap:var(--space-3)}.detail-section h2::after{content:"";position:absolute;left:0;bottom:-1px;width:48px;height:2px;background:var(--accent)}.detail-section .section-dek{font-family:var(--font-prose);font-size:14px;font-style:italic;color:var(--ink-muted);margin-top:6px;margin-bottom:14px;line-height:1.5}.detail-section--curator{padding-left:14px;border-left:3px solid var(--rule-dark);background:var(--data-bg);padding:18px 20px;margin-top:36px}.detail-section--curator h2{border-bottom-color:var(--rule-dark)}.detail-section--curator h2::after{background:var(--ink-muted)}.detail-section--credits{}.watch-count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 var(--space-2);font-family:var(--mono);font-size:13px;font-weight:600;color:var(--cream);background:var(--accent);border-radius:12px;letter-spacing:0;text-transform:none}.row-library{display:inline-flex;gap:var(--space-1);margin-top:6px;align-items:center}.row-lib-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--rule);background:var(--paper);color:var(--ink-muted);cursor:pointer;transition:background .15s,color .15s,border-color .15s}.row-lib-btn:hover,.row-lib-btn:focus{background:var(--cream);color:var(--accent);border-color:var(--accent);outline:none}.row-lib-btn.is-active{background:var(--accent);color:var(--cream);border-color:var(--accent)}.row-lib-btn.row-lib-watched.is-active{background:var(--ink);border-color:var(--ink)}.row-lib-btn svg{flex-shrink:0}.library-hint{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-3) 20px;background:var(--cream-dark);border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data);color:var(--ink-light)}.library-hint[hidden]{display:none}.library-hint-text{flex:1}.library-hint-text strong{color:var(--accent);font-weight:700}.library-hint-icon{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border:1px solid var(--accent);background:var(--paper);color:var(--accent);font-size:13px;vertical-align:middle;margin:0 2px}.library-hint-icon--ink{border-color:var(--ink);color:var(--ink)}.library-hint-dismiss{flex-shrink:0;width:32px;height:32px;background:transparent;border:1px solid transparent;color:var(--ink-muted);font-size:20px;line-height:1;cursor:pointer;transition:background .15s,color .15s,border-color .15s}.library-hint-dismiss:hover,.library-hint-dismiss:focus{background:var(--paper);color:var(--accent);border-color:var(--rule);outline:none}@media(max-width:600px){.library-hint{font-size:var(--type-data-sm);padding:10px 14px}}.email-signup-cta-block{display:flex;flex-direction:column;gap:var(--space-2);align-items:flex-start}.email-signup-cta-prose{font-family:var(--mono);font-size:var(--type-data-sm);color:rgba(255,255,255,.78);margin:0;font-style:italic}.email-signup-cta-link{display:inline-flex;align-items:center;min-height:44px;padding:var(--space-2) 0;font-family:var(--mono);font-size:var(--type-meta);font-weight:600;color:var(--cream);text-decoration:none;border-bottom:2px solid var(--accent);transition:color .15s,border-color .15s}.email-signup-cta-link:hover,.email-signup-cta-link:focus{color:var(--accent);border-bottom-color:var(--cream);outline:none}.email-signup-section{background:var(--ink);color:var(--cream);padding:var(--space-7) var(--space-6);border-top:2px solid var(--accent)}.email-signup-inner{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr;gap:var(--space-7);align-items:center}.email-signup-title{font-family:var(--font-display);font-size:30px;font-weight:400;line-height:1.2;color:var(--cream)}.email-signup-title em{font-style:italic;color:var(--accent)}.email-signup-tagline{font-family:var(--font-prose);font-size:15px;line-height:1.6;margin-top:var(--space-2);color:rgba(255,255,255,.75)}.email-signup-form{display:flex;gap:0;align-items:stretch;background:var(--cream);padding:0;border:1px solid var(--cream);max-width:480px}.email-signup-form input[type=email]{flex:1;min-width:0;border:none;outline:none;padding:14px var(--space-4);font-family:var(--mono);font-size:var(--type-data);background:var(--cream);color:var(--ink);min-height:44px;box-sizing:border-box}.email-signup-form input[type=email]:focus{outline:2px solid var(--accent);outline-offset:-2px}.email-signup-form input[type=email]::placeholder{color:var(--ink-muted)}.email-signup-form input[type=email]:disabled{font-style:italic;background:var(--data-bg)}.email-signup-submit{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--cream);border:none;padding:14px 22px;font-family:var(--mono);font-size:var(--type-data-sm);font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background .2s;min-height:44px;box-sizing:border-box;white-space:nowrap}.email-signup-submit:hover,.email-signup-submit:focus{background:var(--accent);outline:none}.email-signup-section--placeholder .email-signup-tagline::after{content:" Form coming soon — email me directly to be added.";opacity:.6;font-style:italic}@media(max-width:780px){.email-signup-inner{grid-template-columns:1fr;gap:var(--space-5)}.email-signup-form{max-width:none}}.tag-badges{display:flex;gap:var(--space-2);justify-content:center;margin-top:var(--space-3);flex-wrap:wrap}.tag-badge{display:inline-flex;align-items:center;padding:var(--space-1) 10px;font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.1em;text-transform:uppercase;font-weight:600;border:1px solid var(--rule);background:var(--paper);color:var(--ink-light)}.tag-badge--tier-free{background:var(--accent);color:var(--cream);border-color:var(--accent)}.tag-badge--tier-paid{background:var(--ink);color:var(--cream);border-color:var(--ink)}.tag-badge--tier-mixed{background:var(--data-bg);color:var(--ink);border-color:var(--rule-dark)}.tag-badge--tier-library{background:var(--cream-dark);color:var(--ink);border-color:var(--rule-dark)}.tag-badge--region{background:transparent;color:var(--ink-light);border-color:var(--ink-light);border-style:dashed}.facet-hero-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--space-2)}.facet-hero-meta{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data-sm)}.facet-hero-link{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s}.facet-hero-link:hover,.facet-hero-link:focus{border-bottom-color:var(--accent);outline:none}.platform-picks{margin-top:var(--space-5)}.platform-picks .featured-picks-header{padding-bottom:var(--space-3)}.entity-picks{margin-top:var(--space-5)}.entity-picks .featured-picks-header{padding-bottom:var(--space-3)}.facet-hero-native{font-family:var(--font-prose);font-size:18px;font-style:italic;color:var(--ink-muted);margin:0 0 var(--space-2);line-height:1.3}.entity-bio{max-width:1100px;margin:0 auto var(--space-6);padding:0 var(--space-6)}.entity-bio-title{font-family:var(--font-display);font-size:24px;font-weight:400;line-height:1.2;margin-bottom:var(--space-4);padding-bottom:var(--space-2);border-bottom:1px solid var(--rule);position:relative}.entity-bio-title::after{content:"";position:absolute;left:0;bottom:-1px;width:48px;height:2px;background:var(--accent)}.entity-bio-block{margin-bottom:20px}.entity-bio-block:last-child{margin-bottom:0}.entity-bio-label{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:var(--space-2)}.entity-bio-block p{font-family:var(--font-prose);font-size:16px;line-height:1.7;color:var(--ink-light);margin:0}.entity-section-label{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:var(--space-3);padding-bottom:6px;border-bottom:1px dashed var(--rule)}.entity-collaborators,.entity-techniques,.entity-awards,.entity-links{max-width:1100px;margin:0 auto var(--space-5);padding:0 var(--space-6)}.entity-awards p{font-family:var(--font-prose);font-size:15px;line-height:1.7;color:var(--ink-light);margin:0}.entity-links-row{display:flex;flex-wrap:wrap;gap:var(--space-2)}.entity-link-chip{display:inline-flex;align-items:center;padding:var(--space-2) 14px;font-family:var(--mono);font-size:var(--type-data-sm);font-weight:500;background:var(--paper);border:1px solid var(--rule);color:var(--ink-light);text-decoration:none;transition:background .15s,color .15s,border-color .15s}.entity-link-chip:hover,.entity-link-chip:focus{background:var(--ink);color:var(--cream);border-color:var(--ink);outline:none}@media(max-width:600px){.entity-bio,.entity-collaborators,.entity-techniques,.entity-awards,.entity-links{padding:0 var(--space-4)}}.stat-tag{padding:6px 10px;min-height:32px;display:inline-flex;align-items:center}.facet-hero{max-width:1100px;margin:0 auto var(--space-6);padding:var(--space-6) var(--space-6) var(--space-5);background:var(--paper);border:1px solid var(--rule);border-top:3px solid var(--accent)}.facet-hero-top{display:grid;grid-template-columns:1fr auto;gap:var(--space-6);align-items:start;padding-bottom:18px;border-bottom:1px solid var(--rule);margin-bottom:18px}.facet-hero-identity{min-width:0}.facet-hero-type{display:block;font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:6px}.country-code-inline{font-family:var(--mono);color:var(--accent);text-decoration:none;border-bottom:1px dotted transparent;font-weight:700}.facet-hero-name{font-family:var(--font-display);font-size:var(--type-display-lg);font-weight:400;line-height:1.1;color:var(--ink);margin:0 0 var(--space-3)}.facet-hero-tagline{font-family:var(--font-prose);font-size:15px;font-style:italic;color:var(--ink-muted);margin:0 0 var(--space-1);line-height:1.5}.facet-hero-stat{flex-shrink:0;text-align:right;padding-left:var(--space-5);border-left:1px solid var(--rule);min-width:160px}.facet-hero-stat-value{display:block;font-family:var(--font-display);font-size:var(--type-display-xl);font-weight:500;line-height:1;color:var(--accent)}.facet-hero-stat-label{display:block;font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);margin-top:6px}.facet-hero-lede{font-family:var(--font-prose);font-size:16px;line-height:1.7;color:var(--ink-light);margin:0 0 var(--space-2)}.facet-hero-era{font-family:var(--font-prose);font-size:14px;line-height:1.6;color:var(--ink-muted);font-style:italic;margin:var(--space-2) 0 0;padding-top:10px;border-top:1px dashed var(--rule)}@media(max-width:700px){.facet-hero{padding:var(--space-5) 20px;margin:0 var(--space-4) var(--space-5)}.facet-hero-top{grid-template-columns:1fr;gap:var(--space-4)}.facet-hero-stat{padding-left:0;border-left:none;border-top:1px solid var(--rule);padding-top:14px;text-align:left;min-width:0}.facet-hero-stat-value{font-size:36px}.facet-hero-name{font-size:30px}}.facet-stats-row{max-width:1100px;margin:0 auto var(--space-6);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--rule)}.facet-stat-card{background:var(--paper);padding:18px 20px;display:flex;flex-direction:column;gap:6px}.facet-stat-card--headline{background:linear-gradient(135deg,rgba(159,18,57,.06) 0%,rgba(159,18,57,.01) 100%);border-left:3px solid var(--accent);padding-left:18px}.facet-stat-label{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted)}.facet-stat-card--headline .facet-stat-label{color:var(--accent);font-weight:700}.facet-stat-value{font-family:var(--font-display);font-size:32px;font-weight:500;line-height:1;color:var(--ink)}.facet-stat-card--headline .facet-stat-value{color:var(--accent);font-size:36px;font-weight:700}.facet-stat-detail{font-family:var(--font-prose);font-size:13px;font-style:italic;color:var(--ink-muted);margin-top:2px}.facet-stat-cloud{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--space-1)}.facet-stat-card--cloud .facet-stat-value{display:none}@media(max-width:700px){.facet-stats-row{margin:0 var(--space-4) var(--space-5);grid-template-columns:1fr 1fr}.facet-stat-card--cloud{grid-column:1/-1}}/* rec #1 mid-density (2026-05-03): 10–49 films get a 2-column grid that puts headline+watchable on row 1 and techniques+formats on row 2. Communicates "this is a smaller catalog" without the all-zeros wall of the thin variant. */.facet-stats-row--mid{grid-template-columns:repeat(2,minmax(0,1fr))}.facet-stats-row--mid .facet-stat-card--cloud{grid-column:auto}@media(max-width:700px){.facet-stats-row--mid{grid-template-columns:1fr 1fr}.facet-stats-row--mid .facet-stat-card--cloud{grid-column:1/-1}}/* rec #2 fluid hero stat (2026-05-03): step the value down when count is in the mid/thin tier. Updated 2026-05-03 (post-critique rec #3): stepped from 36px → 30px desktop, 30px → 26px mobile, so the small variant has visible distance from the 38px H1 (was nearly equal at 36px, defeating the purpose of the modifier). Applies to both .facet-hero-stat-value--small and .platform-hero-stat-value--small via shared CSS. */.facet-hero-stat-value--small{font-size:30px}@media(max-width:700px){.facet-hero-stat-value--small{font-size:26px}}.decade-histogram{max-width:1100px;margin:0 auto var(--space-6);padding:0 var(--space-6)}.facet-section-title{font-family:var(--font-display);font-size:24px;font-weight:400;line-height:1.2;margin-bottom:var(--space-4);padding-bottom:var(--space-2);border-bottom:1px solid var(--rule);position:relative}.facet-section-title::after{content:"";position:absolute;left:0;bottom:-1px;width:48px;height:2px;background:var(--accent)}.histogram-grid{display:flex;align-items:flex-end;gap:6px;height:140px;padding:var(--space-2) 0}.histogram-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-decoration:none;color:var(--ink-light);position:relative;height:100%;background:transparent;border:none;padding:0;cursor:pointer;transition:color .15s}.histogram-bar:hover,.histogram-bar:focus{color:var(--accent);outline:none}.histogram-bar.is-empty{cursor:default;pointer-events:none;opacity:.4}.histogram-fill{width:100%;background:var(--ink);transition:background .15s;min-height:2px;border-top:2px solid var(--accent)}.histogram-bar:hover .histogram-fill,.histogram-bar:focus .histogram-fill{background:var(--accent);border-top-color:var(--ink)}.histogram-bar.is-empty .histogram-fill{background:var(--rule);border-top-color:var(--rule)}.histogram-count{position:absolute;bottom:calc(100% + 4px);left:0;right:0;text-align:center;font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);pointer-events:none;opacity:0;transition:opacity .15s}.histogram-bar:hover .histogram-count,.histogram-bar:focus .histogram-count{opacity:1;color:var(--accent);font-weight:700}.histogram-label{position:absolute;top:calc(100% + 6px);font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);letter-spacing:.05em}@media(max-width:700px){.decade-histogram{padding:0 var(--space-4)}.histogram-grid{height:100px}}.facet-section-subtitle{font-family:var(--font-prose);font-size:14px;font-style:italic;color:var(--ink-muted);margin:-8px 0 var(--space-4);line-height:1.5}/* .facet-hero-movements* removed 2026-05-03 — chip cloud duplicated lede prose. keyMovements still live in decade-meta.json for a future "navigational chips that link to relevant tags" iteration. */.decade-context{max-width:1100px;margin:0 auto var(--space-6);padding:0 var(--space-6)}.decade-context-title{margin-bottom:var(--space-5)}/* rec #5 (2026-05-03): when both Highlights and Most-catalogued countries render, lay them side-by-side at ≥1024px. Reclaims ~400px of vertical space on desktop and reads as one cohesive "Decade context" panel rather than two stacked sections. Mobile/tablet keep the stacked layout — side-by-side at narrow widths would force the picks grid into a single column anyway. */.decade-context-grid{display:grid;grid-template-columns:1fr;gap:var(--space-6)}.decade-context--two-up .featured-picks--nested,.decade-context--two-up .country-distribution{margin-bottom:0}@media(min-width:1024px){.decade-context--two-up .decade-context-grid{grid-template-columns:1fr 1fr;gap:40px;align-items:start}.decade-context--two-up .featured-picks--nested .featured-picks-grid{grid-template-columns:1fr;gap:1px}}.facet-section-title--nested{font-size:20px;margin-bottom:var(--space-3);position:relative;padding-bottom:var(--space-2);border-bottom:1px solid var(--rule)}.facet-section-title--nested::after{content:"";position:absolute;left:0;bottom:-1px;width:32px;height:2px;background:var(--ink-muted)}.featured-picks--nested{padding:0;background:transparent;border-bottom:none;margin-bottom:var(--space-6)}.featured-picks--nested .featured-picks-header{max-width:none;padding-bottom:0;margin-bottom:14px;border-bottom:none}.featured-picks-title--nested{font-family:var(--font-display);font-size:20px;font-weight:500;line-height:1.2;color:var(--ink);margin:0 0 var(--space-3);padding:0 0 var(--space-2);position:relative;display:block;border-bottom:1px solid var(--rule)}/* rec #5 (2026-05-03): unify nested H3 underline treatment. Both .facet-section-title--nested and .featured-picks-title--nested now show the same muted 32px accent below a 1px rule, signaling "subordinate section heading." */.featured-picks-title--nested::after{content:"";position:absolute;left:0;bottom:-1px;width:32px;height:2px;background:var(--ink-muted);display:block}.featured-picks--nested .featured-picks-grid{max-width:none}.featured-picks--nested .pick-card{padding:var(--space-4)}/* rec #1 (2026-05-03): single-line quick-stats fallback for thin decades. Replaces the four-card row when fewer than 10 films OR no watch links exist. Saves vertical space and avoids the all-zeros wall. Border-left uses --accent (rec #4 unification 2026-05-03) to match .facet-stat-card--headline — both are "canonical summary affordance" surfaces, regardless of density. */.decade-quickstats{max-width:1100px;margin:0 auto var(--space-6);padding:14px var(--space-5);background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--accent);font-family:var(--mono);font-size:var(--type-data);color:var(--ink-light);display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--space-2)}.decade-quickstats strong{color:var(--ink);font-weight:700}.decade-quickstats-sep{color:var(--ink-muted);opacity:.6;margin:0 2px}@media(max-width:700px){.decade-quickstats{margin:0 var(--space-4) var(--space-5);padding:var(--space-3) var(--space-4);font-size:var(--type-data-sm)}}/* rec #3 (2026-05-03): films-section-header — H2 title + jump strip inline. Anchoring the jump strip to the films-section disambiguates its purpose: it prefaces the table it serves, not floating utility chrome. */.films-section-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-4);max-width:1100px;margin:0 auto var(--space-4);padding:0 var(--space-6)}.films-section-header .section-title{margin-bottom:0}.films-section-header .decade-jump{margin:0;padding:0;flex:0 0 auto}.decade-jump{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);font-family:var(--mono);font-size:var(--type-data-sm)}.decade-jump-link{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;padding:var(--space-2) var(--space-3);color:var(--ink-light);text-decoration:none;border:1px solid transparent;transition:background .15s,border-color .15s,color .15s}.decade-jump-link:hover,.decade-jump-link:focus{background:var(--paper);border-color:var(--rule);color:var(--accent);outline:none}.decade-jump-eyebrow{color:var(--ink-muted);text-transform:uppercase;letter-spacing:.12em;font-size:var(--type-data-xs)}.decade-jump-label{font-weight:600;color:var(--ink);font-size:var(--type-data)}.decade-jump-link:hover .decade-jump-label,.decade-jump-link:focus .decade-jump-label{color:var(--accent)}.decade-jump-spacer{flex:0 0 auto;width:1px}@media(max-width:700px){.decade-context{padding:0 var(--space-4)}.films-section-header{padding:0 var(--space-4);flex-direction:column;align-items:flex-start;gap:var(--space-2)}.films-section-header .decade-jump{align-self:stretch;justify-content:space-between}.decade-jump{font-size:var(--type-data-xs)}.decade-jump-link{padding:6px 10px;gap:6px}}.country-distribution{max-width:1100px;margin:0 auto var(--space-6);padding:0 var(--space-6)}.country-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;background:var(--rule);border:1px solid var(--rule)}.country-bar-row{background:var(--paper);transition:background .15s}.country-bar-row:hover{background:var(--cream)}.country-bar-link{display:grid;grid-template-columns:28px 36px 1fr 2fr 56px;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);min-height:44px;text-decoration:none;color:var(--ink)}.country-bar-link:focus{outline:2px solid var(--accent);outline-offset:-2px}.country-bar-rank{font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);text-align:right;font-weight:600}.country-bar-cc{font-family:var(--mono);font-size:var(--type-data-sm);color:var(--accent);font-weight:700;letter-spacing:.05em}.country-bar-name{font-family:var(--font-display);font-size:17px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.country-bar-row:hover .country-bar-name,.country-bar-link:focus .country-bar-name{color:var(--accent)}.country-bar-track{display:block;height:10px;background:var(--data-bg);border:1px solid var(--rule);position:relative;overflow:hidden}.country-bar-fill{display:block;height:100%;background:linear-gradient(90deg,var(--accent) 0%,rgba(159,18,57,.6) 100%);transition:width .2s}.country-bar-row:hover .country-bar-fill{background:var(--ink)}.country-bar-count{font-family:var(--mono);font-size:var(--type-data);color:var(--ink-light);text-align:right;font-weight:600}.country-distribution-foot{font-family:var(--font-prose);font-size:13px;font-style:italic;color:var(--ink-muted);margin-top:10px;text-align:right}@media(max-width:700px){.country-distribution{padding:0 var(--space-4)}.country-bar-link{grid-template-columns:24px 32px 1fr 50px;gap:var(--space-2);padding:10px var(--space-3)}.country-bar-track{display:none}.country-bar-name{font-size:15px}}/* .decade-prevnext* removed 2026-05-03 — bottom card-style nav was redundant with the compact .decade-jump strip in the films-section header AND the /decades/ index page. Removing the CSS along with the HTML keeps the file lean. */.platform-intro{max-width:780px;margin:var(--space-5) auto var(--space-6);padding:var(--space-5) var(--space-6);background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--accent)}.platform-intro-text{font-family:var(--font-prose);font-size:16px;line-height:1.7;color:var(--ink-light);margin:0}.platform-intro-meta{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data-sm)}.platform-intro-link{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s}.platform-intro-link:hover,.platform-intro-link:focus{border-bottom-color:var(--accent);outline:none}@media(max-width:600px){.platform-intro{margin:var(--space-4) var(--space-4) var(--space-5);padding:18px 20px}}.featured-picks{background:var(--paper);border-bottom:1px solid var(--rule);padding:var(--space-6) var(--space-6) 40px}.featured-picks.is-hidden{display:none}.featured-picks-header{max-width:1400px;margin:0 auto var(--space-5);border-bottom:2px solid var(--ink);padding-bottom:var(--space-4)}.featured-picks-title{font-family:var(--font-display);font-size:var(--type-display-md);font-weight:400;line-height:1.2;letter-spacing:.01em;color:var(--ink)}.featured-picks-title em{font-style:italic;color:var(--accent)}.featured-picks-subtitle{font-family:var(--font-prose);font-size:14px;color:var(--ink-muted);margin-top:6px;font-style:italic}.featured-picks-grid{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(--rule)}.pick-card{background:var(--paper);padding:20px;display:flex;flex-direction:column;gap:var(--space-2);transition:background .15s}.pick-card:hover{background:var(--cream)}.pick-meta{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);display:flex;gap:var(--space-2);align-items:center}.pick-divider{opacity:.5}.pick-platform{color:var(--accent);font-weight:600}.pick-title{font-family:var(--font-display);font-size:20px;font-weight:500;line-height:1.25;margin:2px 0}.pick-title a{color:var(--ink);text-decoration:none}.pick-title a:hover,.pick-title a:focus{color:var(--accent);outline:none}.pick-credit{font-family:var(--font-prose);font-size:13px;font-style:italic;color:var(--ink-muted)}.pick-blurb{font-family:var(--font-prose);font-size:14px;line-height:1.55;color:var(--ink-light);margin:6px 0 var(--space-3);flex:1}.pick-watch-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:var(--cream);padding:var(--space-3) 18px;min-height:44px;box-sizing:border-box;font-family:var(--mono);font-size:var(--type-data-sm);font-weight:600;letter-spacing:.05em;text-decoration:none;transition:background .2s;align-self:flex-start;text-transform:none}.pick-watch-btn:hover,.pick-watch-btn:focus{background:var(--accent);outline:none}@media(max-width:600px){.featured-picks{padding:var(--space-5) var(--space-4)}.featured-picks-grid{grid-template-columns:1fr;gap:1px}}/* rec #2 + #3 (2026-05-03): picks panel relocated above the stats bar on the homepage. The above-fold wrapper tightens vertical padding and the foot CTA gives users a pathway from "6 picks" to "browse all 661." */.featured-picks-above-fold-wrapper .featured-picks{padding:var(--space-6) var(--space-6) 28px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule);background:var(--paper)}.featured-picks-above-fold-wrapper .featured-picks-header{margin-bottom:20px}.featured-picks-foot{max-width:1400px;margin:var(--space-5) auto 0;padding-top:18px;border-top:1px solid var(--rule);text-align:center}.featured-picks-cta{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:44px;padding:10px var(--space-5);font-family:var(--mono);font-size:var(--type-data);font-weight:600;letter-spacing:.05em;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--accent);transition:color .15s,border-color .15s}.featured-picks-cta:hover,.featured-picks-cta:focus{color:var(--accent);border-bottom-color:var(--ink);outline:none}@media(max-width:600px){.featured-picks-above-fold-wrapper .featured-picks{padding:20px var(--space-4) var(--space-4)}.featured-picks-foot{margin:var(--space-4) auto 0;padding-top:14px}.featured-picks-cta{font-size:var(--type-data-sm);padding:var(--space-2) var(--space-4)}}.about-section{background:var(--paper);border-top:2px solid var(--ink);padding:80px var(--space-6)}.about-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr;gap:64px}.about-text h2{font-family:var(--font-display);font-size:32px;font-weight:400;line-height:1.3;margin-bottom:var(--space-5)}.about-text h2 em{font-style:italic}.about-text h3{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-top:var(--space-6);margin-bottom:10px}.about-text p{font-family:var(--font-prose);font-size:15px;line-height:1.85;color:var(--ink-light);margin-bottom:14px}.about-text .about-lede{font-size:17px;color:var(--ink);line-height:1.7;margin-bottom:var(--space-2)}.about-text strong{color:var(--ink);font-weight:600}.about-text .confidence-pips{margin:0 var(--space-1)}.about-contact{margin-top:36px;padding:var(--space-5);background:var(--data-bg);border:1px solid var(--rule);border-left:3px solid var(--accent)}.about-contact h3{margin-top:0;color:var(--accent)}.about-contact-cta{font-family:var(--mono);font-size:var(--type-meta);font-weight:600;margin:var(--space-2) 0!important}.about-contact-cta a{display:inline-block;min-height:44px;line-height:44px;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--accent);transition:color .15s,border-color .15s;padding:0 2px}.about-contact-cta a:hover,.about-contact-cta a:focus{color:var(--accent);border-bottom-color:var(--ink);outline:none}.about-contact-hint{font-size:13px;color:var(--ink-muted);margin-bottom:0!important}.about-data-footnote{margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);text-align:right;text-transform:uppercase;letter-spacing:.1em}.about-data{background:var(--data-bg);border:1px solid var(--rule);padding:var(--space-6);font-family:var(--mono)}.about-data-title{font-size:var(--type-data-xs);letter-spacing:.15em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:var(--space-5)}.about-stat-row{display:flex;justify-content:space-between;padding:var(--space-4) 0;border-bottom:1px solid var(--rule);align-items:baseline}.about-stat-row:last-child{border-bottom:none}.about-stat-label{font-size:var(--type-data);color:var(--ink-light)}.about-stat-value{font-size:24px;font-weight:600;color:var(--ink)}.footer{background:var(--ink);color:var(--cream);padding:var(--space-6)}.footer-inner{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}.footer-logo{font-family:var(--font-display);font-size:18px}.footer-timestamp{font-family:var(--mono);font-size:var(--type-data-sm);color:rgba(255,255,255,.7)}/* Mobile filter toggle */
+.filter-more:hover{text-decoration:underline}.filter-item{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:10px var(--space-4);cursor:pointer;transition:background .15s;border-left:3px solid transparent}.filter-item:hover{background:var(--cream);border-left-color:var(--rule-dark)}.filter-item:focus{outline:2px solid var(--accent);outline-offset:-2px}.filter-item.active{background:var(--cream);border-left-color:var(--accent)}.filter-item .name{color:var(--ink-light)}.filter-item.active .name{color:var(--ink);font-weight:500}.filter-item.is-zero{opacity:.45}.filter-item .count{color:var(--ink-muted)}.content{background:var(--cream)}.content-header{display:flex;justify-content:space-between;align-items:center;padding:var(--space-4) var(--space-6);border-bottom:1px solid var(--rule);background:var(--paper)}.content-title{font-family:var(--font-display);font-size:20px;font-weight:400}.content-meta{font-family:var(--mono);font-size:var(--type-data-sm);color:var(--ink-muted)}.search-box input{padding:10px var(--space-4);border:1px solid var(--rule);background:var(--cream);font-family:var(--mono);font-size:var(--type-data);width:280px}.search-box input:focus{outline:2px solid var(--accent);outline-offset:-2px;border-color:var(--ink)}.table-wrapper{overflow-x:auto}.film-table{width:100%;border-collapse:collapse;font-size:var(--type-meta)}.film-table thead{position:sticky;top:0;z-index:10;transition:box-shadow .2s}.film-table thead.is-sticky{box-shadow:0 2px 8px rgba(0,0,0,.1)}.film-table th{background:var(--data-bg);padding:var(--space-3) var(--space-4);text-align:left;font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);border-bottom:2px solid var(--rule-dark);font-weight:600}.col-year{width:90px}.col-country{width:100px}.col-technique{width:100px}.col-runtime{width:70px}.col-confidence{width:90px}.col-watch{width:110px}.masthead-back{color:inherit;text-decoration:none}.masthead-back:hover,.masthead-back:focus{color:var(--accent);outline:none}.lock-icon{flex-shrink:0}[hidden]{display:none!important}.film-table td{padding:var(--space-4);border-bottom:1px solid var(--rule);vertical-align:top;background:var(--paper)}.film-table tr:hover td{background:var(--cream)}.film-table tr.hidden{display:none}.table-year{font-family:var(--font-display);font-size:24px;font-weight:500;color:var(--ink);line-height:1}.table-country{font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);margin-top:var(--space-1);letter-spacing:.05em}.table-title{font-family:var(--font-display);font-size:18px;font-weight:500;margin-bottom:var(--space-1);line-height:1.3;text-decoration:none;display:block}.table-title:hover{color:var(--accent)}.table-title:focus{outline:2px solid var(--accent);outline-offset:2px}.table-original{font-family:var(--font-prose);font-size:var(--type-meta);font-style:italic;color:var(--ink-muted)}.table-meta{font-size:var(--type-data);color:var(--ink-light);line-height:1.7}.table-meta strong{font-weight:500;color:var(--ink)}.table-technique{font-family:var(--mono);font-size:var(--type-data-sm);color:var(--accent);font-weight:500}.table-runtime{font-family:var(--mono);font-size:var(--type-data);color:var(--ink-light)}.confidence-pips{font-family:var(--mono);font-size:var(--type-body-sm);letter-spacing:2px}.confidence-pips .filled{color:var(--accent)}.confidence-pips .empty{color:var(--rule)}.watch-cell{text-align:right}.watch-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);background:var(--ink);color:var(--cream);padding:var(--space-3) calc(var(--space-3) + var(--space-1));min-height:44px;box-sizing:border-box;font-family:var(--mono);font-size:var(--type-data-sm);font-weight:500;letter-spacing:.05em;text-decoration:none;transition:background .2s}.watch-btn:hover,.watch-btn:focus{background:var(--accent)}.subs-badge{display:block;margin-top:var(--space-2);font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted)}.no-link{font-family:var(--mono);font-size:var(--type-data);color:var(--ink-muted)}.load-more-container{padding:var(--space-6);text-align:center;background:var(--paper);border-top:1px solid var(--rule)}.load-more-btn{background:var(--ink);color:var(--cream);border:none;padding:var(--space-4) 40px;font-family:var(--mono);font-size:var(--type-data);font-weight:600;letter-spacing:.1em;cursor:pointer;transition:background .2s}.load-more-btn:hover,.load-more-btn:focus{background:var(--accent);outline:none}.load-more-btn:disabled{background:var(--ink-muted);cursor:not-allowed}.load-more-count{opacity:.6;font-weight:400}.detail-page{padding:var(--space-7) var(--space-6);max-width:1200px;margin:0 auto}.detail-header{display:grid;grid-template-columns:180px 1fr auto;gap:40px;padding-bottom:40px;border-bottom:2px solid var(--ink);margin-bottom:40px}.detail-year-block{background:var(--data-bg);padding:var(--space-6);text-align:center;border:1px solid var(--rule)}.detail-year{font-family:var(--font-display);font-size:56px;font-weight:400;line-height:1;color:var(--ink)}.detail-country{font-family:var(--mono);font-size:var(--type-data);letter-spacing:.15em;color:var(--ink-muted);margin-top:var(--space-3)}.detail-title-section{display:flex;flex-direction:column;justify-content:center}.detail-technique{font-family:var(--mono);font-size:var(--type-data-sm);letter-spacing:.15em;color:var(--accent);font-weight:600;margin-bottom:var(--space-3)}.detail-title{font-family:var(--font-display);font-size:var(--type-display-lg);font-weight:400;line-height:1.15;margin-bottom:var(--space-2)}.detail-original{font-family:var(--font-prose);font-size:20px;font-style:italic;color:var(--ink-muted);margin-bottom:20px}.detail-credits{font-size:15px;color:var(--ink-light);line-height:1.8}.detail-credits strong{font-weight:500;color:var(--ink)}.detail-actions{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:var(--space-3)}.detail-watch-btn{display:flex;align-items:center;justify-content:center;gap:var(--space-2);background:var(--ink);color:var(--cream);padding:18px var(--space-6);min-height:44px;box-sizing:border-box;font-family:var(--mono);font-size:var(--type-data);font-weight:600;letter-spacing:.1em;text-decoration:none;transition:background .2s;max-width:100%}.detail-watch-btn:hover,.detail-watch-btn:focus{background:var(--accent)}/* Round 9 #2: prefix is fixed-length, platform truncates. min-width:0 on the truncating flex child is required (flex children default to min-content, which defeats overflow:hidden). */.detail-watch-prefix{flex:0 0 auto;white-space:nowrap}.detail-watch-platform{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}/* Gated detail CTA — Restricted/Unverified status. Honest about the gating without making the page's primary button look broken. */.detail-watch-btn-gated{background:transparent;color:var(--ink);border:var(--border-emphasis) solid var(--ink);padding:calc(var(--space-4) + 2px - var(--border-emphasis)) calc(var(--space-6) - var(--border-emphasis))}.detail-watch-btn-gated:hover,.detail-watch-btn-gated:focus{background:var(--ink);color:var(--cream)}/* Round 9 #6: promoted .detail-suggest-link from a thin underlined link to a proper outlined button. Mirrors .detail-watch-btn-gated dimensions (transparent + 1.5px ink border, ~44px tall) so the no-watch-link state has the same visual weight as a real CTA — honest about the gap, but visually completes the header column instead of leaving it looking unfinished. */.detail-suggest-link{display:flex;align-items:center;justify-content:center;gap:var(--space-2);background:transparent;color:var(--ink);border:var(--border-emphasis) solid var(--ink);padding:calc(var(--space-4) + 2px - var(--border-emphasis)) calc(var(--space-5) + var(--space-1) - var(--border-emphasis));min-height:44px;box-sizing:border-box;font-family:var(--mono);font-size:var(--type-data);font-weight:600;letter-spacing:.1em;text-decoration:none;transition:background .2s,color .2s;text-transform:uppercase}.detail-suggest-link:hover,.detail-suggest-link:focus{background:var(--ink);color:var(--cream);outline:none}.detail-subs{font-family:var(--mono);font-size:var(--type-data-sm);color:var(--ink-muted)}.detail-watch-facts{display:block;margin-top:6px;max-width:340px;font-family:var(--mono);font-size:var(--type-data-sm);line-height:1.5;color:var(--ink-muted)}@media(min-width:769px){.detail-watch-facts{align-self:flex-end;text-align:right}}@media(min-width:1025px) and (max-width:1180px){.detail-header{grid-template-columns:150px 1fr;gap:24px}.detail-actions{grid-column:1/-1;align-items:flex-start}.detail-watch-facts{align-self:flex-start;text-align:left;max-width:none}}.detail-body{display:grid;grid-template-columns:1fr 280px;gap:60px}.detail-content h2{font-family:var(--font-display);font-size:var(--type-section-hero);font-weight:400;margin-bottom:var(--space-4);margin-top:36px}.detail-content h2:first-child{margin-top:0}.detail-content p{font-family:var(--font-prose);font-size:var(--type-body);line-height:1.9;color:var(--ink-light);margin-bottom:20px}.detail-content .no-content{font-style:italic;color:var(--ink-muted)}.detail-data-panel{background:var(--data-bg);border:1px solid var(--rule);padding:var(--space-5);font-family:var(--mono);font-size:var(--type-data);height:fit-content;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow-y:auto}.data-panel-title{font-size:var(--type-data-xs);letter-spacing:.15em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:20px;padding-bottom:var(--space-3);border-bottom:1px solid var(--rule)}.data-list{display:block}.data-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--rule)}.data-row:last-of-type{border-bottom:none}.data-label{color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;font-size:var(--type-data-xs)}.data-value{color:var(--ink);text-align:right;font-weight:500}.data-links{margin-top:var(--space-5);padding-top:var(--space-5);border-top:1px solid var(--rule)}.data-link{display:flex;align-items:center;padding:var(--space-3) 0;min-height:44px;box-sizing:border-box;color:var(--ink-light);text-decoration:none;transition:color .15s;border-bottom:1px solid var(--rule)}.data-link:last-child{border-bottom:none}.data-link:hover{color:var(--accent)}.data-link:focus{outline:2px solid var(--accent);outline-offset:2px;color:var(--accent)}.data-link::before{content:'→';margin-right:var(--space-2);color:var(--ink-muted)}.footer-license{max-width:1400px;margin:var(--space-5) auto 0;padding:var(--space-4) 0 0;border-top:1px solid rgba(255,255,255,.12)}.footer-license p{font-family:var(--mono);font-size:var(--type-data-xs);line-height:1.7;color:rgba(255,255,255,.78);margin:0}.footer-license a{color:rgba(255,255,255,.85);text-decoration:underline;text-underline-offset:2px}.footer-license a:hover,.footer-license a:focus{color:var(--accent);outline:none}.static-page{padding:var(--space-7) var(--space-6);max-width:780px;margin:0 auto}.static-page-inner h2{font-family:var(--font-display);font-size:28px;font-weight:400;line-height:1.3;margin-bottom:20px;padding-bottom:var(--space-3);border-bottom:1px solid var(--rule)}.static-page-inner h3{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-top:var(--space-6);margin-bottom:var(--space-3)}.static-page-inner p{font-family:var(--font-prose);font-size:16px;line-height:1.8;color:var(--ink-light);margin-bottom:14px}.static-page-inner ul{font-family:var(--font-prose);font-size:15px;line-height:1.8;color:var(--ink-light);padding-left:var(--space-5);margin-bottom:14px}.static-page-inner ul li{margin-bottom:6px}.static-page-inner blockquote{margin:14px 0 18px;padding:var(--space-4) 20px;background:var(--data-bg);border-left:3px solid var(--accent);font-family:var(--font-prose);font-size:15px;line-height:1.7;color:var(--ink-light)}.static-page-inner blockquote p{margin:0}.static-page-inner a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}.static-page-inner a:hover,.static-page-inner a:focus{color:var(--ink)}.sources-list{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--mono)}.source-chip{display:inline-flex;align-items:center;padding:var(--space-1) 10px;font-size:var(--type-data-sm);background:var(--paper);border:1px solid var(--rule);color:var(--ink-light);text-decoration:none;transition:background .15s,color .15s,border-color .15s}.source-chip:hover,.source-chip:focus{background:var(--ink);color:var(--cream);border-color:var(--ink);outline:none}.source-chip--plain{cursor:default;color:var(--ink-muted);font-style:italic}.source-chip--plain:hover{background:var(--paper);color:var(--ink-muted);border-color:var(--rule)}.sources-disclaimer{margin-top:14px;padding-top:var(--space-3);border-top:1px dashed var(--rule);font-family:var(--font-prose);font-size:13px;font-style:italic;color:var(--ink-muted);line-height:1.6}.sources-disclaimer a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}.data-value-link{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}.data-value-link:hover,.data-value-link:focus{color:var(--ink);outline:none}.detail-section{margin-top:36px}.detail-section:first-child{margin-top:0}.detail-section h2{font-family:var(--font-display);font-size:var(--type-section-hero,24px);font-weight:400;line-height:1.25;margin-bottom:6px;padding-bottom:var(--space-2);border-bottom:1px solid var(--rule);position:relative;display:flex;align-items:baseline;gap:var(--space-3)}.detail-section h2::after{content:"";position:absolute;left:0;bottom:-1px;width:48px;height:2px;background:var(--accent)}.detail-section .section-dek{font-family:var(--font-prose);font-size:14px;font-style:italic;color:var(--ink-muted);margin-top:6px;margin-bottom:14px;line-height:1.5}.detail-section--curator{padding-left:14px;border-left:3px solid var(--rule-dark);background:var(--data-bg);padding:18px 20px;margin-top:36px}.detail-section--curator h2{border-bottom-color:var(--rule-dark)}.detail-section--curator h2::after{background:var(--ink-muted)}.detail-section--credits{}.watch-count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 var(--space-2);font-family:var(--mono);font-size:13px;font-weight:600;color:var(--cream);background:var(--accent);border-radius:12px;letter-spacing:0;text-transform:none}.row-library{display:inline-flex;gap:var(--space-1);margin-top:6px;align-items:center}.row-lib-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--rule);background:var(--paper);color:var(--ink-muted);cursor:pointer;transition:background .15s,color .15s,border-color .15s}.row-lib-btn:hover,.row-lib-btn:focus{background:var(--cream);color:var(--accent);border-color:var(--accent);outline:none}.row-lib-btn.is-active{background:var(--accent);color:var(--cream);border-color:var(--accent)}.row-lib-btn.row-lib-watched.is-active{background:var(--ink);border-color:var(--ink)}.row-lib-btn svg{flex-shrink:0}.library-hint{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-3) 20px;background:var(--cream-dark);border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data);color:var(--ink-light)}.library-hint[hidden]{display:none}.library-hint-text{flex:1}.library-hint-text strong{color:var(--accent);font-weight:700}.library-hint-icon{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border:1px solid var(--accent);background:var(--paper);color:var(--accent);font-size:13px;vertical-align:middle;margin:0 2px}.library-hint-icon--ink{border-color:var(--ink);color:var(--ink)}.library-hint-dismiss{flex-shrink:0;width:32px;height:32px;background:transparent;border:1px solid transparent;color:var(--ink-muted);font-size:20px;line-height:1;cursor:pointer;transition:background .15s,color .15s,border-color .15s}.library-hint-dismiss:hover,.library-hint-dismiss:focus{background:var(--paper);color:var(--accent);border-color:var(--rule);outline:none}@media(max-width:600px){.library-hint{font-size:var(--type-data-sm);padding:10px 14px}}.email-signup-cta-block{display:flex;flex-direction:column;gap:var(--space-2);align-items:flex-start}.email-signup-cta-prose{font-family:var(--mono);font-size:var(--type-data-sm);color:rgba(255,255,255,.78);margin:0;font-style:italic}.email-signup-cta-link{display:inline-flex;align-items:center;min-height:44px;padding:var(--space-2) 0;font-family:var(--mono);font-size:var(--type-meta);font-weight:600;color:var(--cream);text-decoration:none;border-bottom:2px solid var(--accent);transition:color .15s,border-color .15s}.email-signup-cta-link:hover,.email-signup-cta-link:focus{color:var(--accent);border-bottom-color:var(--cream);outline:none}.email-signup-section{background:var(--ink);color:var(--cream);padding:var(--space-7) var(--space-6);border-top:2px solid var(--accent)}.email-signup-inner{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr;gap:var(--space-7);align-items:center}.email-signup-title{font-family:var(--font-display);font-size:30px;font-weight:400;line-height:1.2;color:var(--cream)}.email-signup-title em{font-style:italic;color:var(--accent)}.email-signup-tagline{font-family:var(--font-prose);font-size:15px;line-height:1.6;margin-top:var(--space-2);color:rgba(255,255,255,.75)}.email-signup-form{display:flex;gap:0;align-items:stretch;background:var(--cream);padding:0;border:1px solid var(--cream);max-width:480px}.email-signup-form input[type=email]{flex:1;min-width:0;border:none;outline:none;padding:14px var(--space-4);font-family:var(--mono);font-size:var(--type-data);background:var(--cream);color:var(--ink);min-height:44px;box-sizing:border-box}.email-signup-form input[type=email]:focus{outline:2px solid var(--accent);outline-offset:-2px}.email-signup-form input[type=email]::placeholder{color:var(--ink-muted)}.email-signup-form input[type=email]:disabled{font-style:italic;background:var(--data-bg)}.email-signup-submit{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--cream);border:none;padding:14px 22px;font-family:var(--mono);font-size:var(--type-data-sm);font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background .2s;min-height:44px;box-sizing:border-box;white-space:nowrap}.email-signup-submit:hover,.email-signup-submit:focus{background:var(--accent);outline:none}.email-signup-section--placeholder .email-signup-tagline::after{content:" Form coming soon — email me directly to be added.";opacity:.6;font-style:italic}@media(max-width:780px){.email-signup-inner{grid-template-columns:1fr;gap:var(--space-5)}.email-signup-form{max-width:none}}.tag-badges{display:flex;gap:var(--space-2);justify-content:center;margin-top:var(--space-3);flex-wrap:wrap}.tag-badge{display:inline-flex;align-items:center;padding:var(--space-1) 10px;font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.1em;text-transform:uppercase;font-weight:600;border:1px solid var(--rule);background:var(--paper);color:var(--ink-light)}.tag-badge--tier-free{background:var(--accent);color:var(--cream);border-color:var(--accent)}.tag-badge--tier-paid{background:var(--ink);color:var(--cream);border-color:var(--ink)}.tag-badge--tier-mixed{background:var(--data-bg);color:var(--ink);border-color:var(--rule-dark)}.tag-badge--tier-library{background:var(--cream-dark);color:var(--ink);border-color:var(--rule-dark)}.tag-badge--region{background:transparent;color:var(--ink-light);border-color:var(--ink-light);border-style:dashed}.facet-hero-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--space-2)}.facet-hero-meta{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data-sm)}.facet-hero-link{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s}.facet-hero-link:hover,.facet-hero-link:focus{border-bottom-color:var(--accent);outline:none}.platform-picks{margin-top:var(--space-5)}.platform-picks .featured-picks-header{padding-bottom:var(--space-3)}.entity-picks{margin-top:var(--space-5)}.entity-picks .featured-picks-header{padding-bottom:var(--space-3)}.facet-hero-native{font-family:var(--font-prose);font-size:18px;font-style:italic;color:var(--ink-muted);margin:0 0 var(--space-2);line-height:1.3}.entity-bio{max-width:1100px;margin:0 auto var(--space-6);padding:0 var(--space-6)}.entity-bio-title{font-family:var(--font-display);font-size:24px;font-weight:400;line-height:1.2;margin-bottom:var(--space-4);padding-bottom:var(--space-2);border-bottom:1px solid var(--rule);position:relative}.entity-bio-title::after{content:"";position:absolute;left:0;bottom:-1px;width:48px;height:2px;background:var(--accent)}.entity-bio-block{margin-bottom:20px}.entity-bio-block:last-child{margin-bottom:0}
+.entity-sources{font-family:var(--mono);font-size:var(--type-data-sm);line-height:1.6;color:var(--ink-muted);margin:0}.entity-bio-label{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:var(--space-2)}.entity-bio-block p{font-family:var(--font-prose);font-size:16px;line-height:1.7;color:var(--ink-light);margin:0}.entity-section-label{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:var(--space-3);padding-bottom:6px;border-bottom:1px dashed var(--rule)}.entity-collaborators,.entity-techniques,.entity-awards,.entity-links{max-width:1100px;margin:0 auto var(--space-5);padding:0 var(--space-6)}.entity-awards p{font-family:var(--font-prose);font-size:15px;line-height:1.7;color:var(--ink-light);margin:0}.entity-links-row{display:flex;flex-wrap:wrap;gap:var(--space-2)}.entity-link-chip{display:inline-flex;align-items:center;padding:var(--space-2) 14px;font-family:var(--mono);font-size:var(--type-data-sm);font-weight:500;background:var(--paper);border:1px solid var(--rule);color:var(--ink-light);text-decoration:none;transition:background .15s,color .15s,border-color .15s}.entity-link-chip:hover,.entity-link-chip:focus{background:var(--ink);color:var(--cream);border-color:var(--ink);outline:none}@media(max-width:600px){.entity-bio,.entity-collaborators,.entity-techniques,.entity-awards,.entity-links{padding:0 var(--space-4)}}.stat-tag{padding:6px 10px;min-height:32px;display:inline-flex;align-items:center}.facet-hero{max-width:1100px;margin:0 auto var(--space-6);padding:var(--space-6) var(--space-6) var(--space-5);background:var(--paper);border:1px solid var(--rule);border-top:3px solid var(--accent)}.facet-hero-top{display:grid;grid-template-columns:1fr auto;gap:var(--space-6);align-items:start;padding-bottom:18px;border-bottom:1px solid var(--rule);margin-bottom:18px}.facet-hero-identity{min-width:0}.facet-hero-type{display:block;font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:6px}.country-code-inline{font-family:var(--mono);color:var(--accent);text-decoration:none;border-bottom:1px dotted transparent;font-weight:700}.facet-hero-name{font-family:var(--font-display);font-size:var(--type-display-lg);font-weight:400;line-height:1.1;color:var(--ink);margin:0 0 var(--space-3)}.facet-hero-tagline{font-family:var(--font-prose);font-size:15px;font-style:italic;color:var(--ink-muted);margin:0 0 var(--space-1);line-height:1.5}.facet-hero-stat{flex-shrink:0;text-align:right;padding-left:var(--space-5);border-left:1px solid var(--rule);min-width:160px}.facet-hero-stat-value{display:block;font-family:var(--font-display);font-size:var(--type-display-xl);font-weight:500;line-height:1;color:var(--accent)}.facet-hero-stat-label{display:block;font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);margin-top:6px}.facet-hero-lede{font-family:var(--font-prose);font-size:16px;line-height:1.7;color:var(--ink-light);margin:0 0 var(--space-2)}.facet-hero-era{font-family:var(--font-prose);font-size:14px;line-height:1.6;color:var(--ink-muted);font-style:italic;margin:var(--space-2) 0 0;padding-top:10px;border-top:1px dashed var(--rule)}@media(max-width:700px){.facet-hero{padding:var(--space-5) 20px;margin:0 var(--space-4) var(--space-5)}.facet-hero-top{grid-template-columns:1fr;gap:var(--space-4)}.facet-hero-stat{padding-left:0;border-left:none;border-top:1px solid var(--rule);padding-top:14px;text-align:left;min-width:0}.facet-hero-stat-value{font-size:36px}.facet-hero-name{font-size:30px}}.facet-stats-row{max-width:1100px;margin:0 auto var(--space-6);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--rule)}.facet-stat-card{background:var(--paper);padding:18px 20px;display:flex;flex-direction:column;gap:6px}.facet-stat-card--headline{background:linear-gradient(135deg,rgba(159,18,57,.06) 0%,rgba(159,18,57,.01) 100%);border-left:3px solid var(--accent);padding-left:18px}.facet-stat-label{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted)}.facet-stat-card--headline .facet-stat-label{color:var(--accent);font-weight:700}.facet-stat-value{font-family:var(--font-display);font-size:32px;font-weight:500;line-height:1;color:var(--ink)}.facet-stat-value--text{font-size:20px;line-height:1.25}.facet-stat-value--text a{color:inherit}.facet-stat-card--headline .facet-stat-value{color:var(--accent);font-size:36px;font-weight:700}.facet-stat-detail{font-family:var(--font-prose);font-size:13px;font-style:italic;color:var(--ink-muted);margin-top:2px}.facet-stat-cloud{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--space-1)}.facet-stat-card--cloud .facet-stat-value{display:none}@media(max-width:700px){.facet-stats-row{margin:0 var(--space-4) var(--space-5);grid-template-columns:1fr 1fr}.facet-stat-card--cloud{grid-column:1/-1}}/* rec #1 mid-density (2026-05-03): 10–49 films get a 2-column grid that puts headline+watchable on row 1 and techniques+formats on row 2. Communicates "this is a smaller catalog" without the all-zeros wall of the thin variant. */.facet-stats-row--mid{grid-template-columns:repeat(2,minmax(0,1fr))}.facet-stats-row--mid .facet-stat-card--cloud{grid-column:auto}@media(max-width:700px){.facet-stats-row--mid{grid-template-columns:1fr 1fr}.facet-stats-row--mid .facet-stat-card--cloud{grid-column:1/-1}}/* rec #2 fluid hero stat (2026-05-03): step the value down when count is in the mid/thin tier. Updated 2026-05-03 (post-critique rec #3): stepped from 36px → 30px desktop, 30px → 26px mobile, so the small variant has visible distance from the 38px H1 (was nearly equal at 36px, defeating the purpose of the modifier). Applies to both .facet-hero-stat-value--small and .platform-hero-stat-value--small via shared CSS. */.facet-hero-stat-value--small{font-size:30px}@media(max-width:700px){.facet-hero-stat-value--small{font-size:26px}}.decade-histogram{max-width:1100px;margin:0 auto var(--space-6);padding:0 var(--space-6)}.facet-section-title{font-family:var(--font-display);font-size:24px;font-weight:400;line-height:1.2;margin-bottom:var(--space-4);padding-bottom:var(--space-2);border-bottom:1px solid var(--rule);position:relative}.facet-section-title::after{content:"";position:absolute;left:0;bottom:-1px;width:48px;height:2px;background:var(--accent)}.histogram-grid{display:flex;align-items:flex-end;gap:6px;height:140px;padding:var(--space-2) 0}.histogram-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-decoration:none;color:var(--ink-light);position:relative;height:100%;background:transparent;border:none;padding:0;cursor:pointer;transition:color .15s}.histogram-bar:hover,.histogram-bar:focus{color:var(--accent);outline:none}.histogram-bar.is-empty{cursor:default;pointer-events:none;opacity:.4}.histogram-fill{width:100%;background:var(--ink);transition:background .15s;min-height:2px;border-top:2px solid var(--accent)}.histogram-bar:hover .histogram-fill,.histogram-bar:focus .histogram-fill{background:var(--accent);border-top-color:var(--ink)}.histogram-bar.is-empty .histogram-fill{background:var(--rule);border-top-color:var(--rule)}.histogram-count{position:absolute;bottom:calc(100% + 4px);left:0;right:0;text-align:center;font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);pointer-events:none;opacity:0;transition:opacity .15s}.histogram-bar:hover .histogram-count,.histogram-bar:focus .histogram-count{opacity:1;color:var(--accent);font-weight:700}.histogram-label{position:absolute;top:calc(100% + 6px);font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);letter-spacing:.05em}@media(max-width:700px){.decade-histogram{padding:0 var(--space-4)}.histogram-grid{height:100px}}.facet-section-subtitle{font-family:var(--font-prose);font-size:14px;font-style:italic;color:var(--ink-muted);margin:-8px 0 var(--space-4);line-height:1.5}/* .facet-hero-movements* removed 2026-05-03 — chip cloud duplicated lede prose. keyMovements still live in decade-meta.json for a future "navigational chips that link to relevant tags" iteration. */.decade-context{max-width:1100px;margin:0 auto var(--space-6);padding:0 var(--space-6)}.decade-context-title{margin-bottom:var(--space-5)}/* rec #5 (2026-05-03): when both Highlights and Most-catalogued countries render, lay them side-by-side at ≥1024px. Reclaims ~400px of vertical space on desktop and reads as one cohesive "Decade context" panel rather than two stacked sections. Mobile/tablet keep the stacked layout — side-by-side at narrow widths would force the picks grid into a single column anyway. */.decade-context-grid{display:grid;grid-template-columns:1fr;gap:var(--space-6)}.decade-context--two-up .featured-picks--nested,.decade-context--two-up .country-distribution{margin-bottom:0}@media(min-width:1024px){.decade-context--two-up .decade-context-grid{grid-template-columns:1fr 1fr;gap:40px;align-items:start}.decade-context--two-up .featured-picks--nested .featured-picks-grid{grid-template-columns:1fr;gap:1px}}.facet-section-title--nested{font-size:20px;margin-bottom:var(--space-3);position:relative;padding-bottom:var(--space-2);border-bottom:1px solid var(--rule)}.facet-section-title--nested::after{content:"";position:absolute;left:0;bottom:-1px;width:32px;height:2px;background:var(--ink-muted)}.featured-picks--nested{padding:0;background:transparent;border-bottom:none;margin-bottom:var(--space-6)}.featured-picks--nested .featured-picks-header{max-width:none;padding-bottom:0;margin-bottom:14px;border-bottom:none}.featured-picks-title--nested{font-family:var(--font-display);font-size:20px;font-weight:500;line-height:1.2;color:var(--ink);margin:0 0 var(--space-3);padding:0 0 var(--space-2);position:relative;display:block;border-bottom:1px solid var(--rule)}/* rec #5 (2026-05-03): unify nested H3 underline treatment. Both .facet-section-title--nested and .featured-picks-title--nested now show the same muted 32px accent below a 1px rule, signaling "subordinate section heading." */.featured-picks-title--nested::after{content:"";position:absolute;left:0;bottom:-1px;width:32px;height:2px;background:var(--ink-muted);display:block}.featured-picks--nested .featured-picks-grid{max-width:none}.featured-picks--nested .pick-card{padding:var(--space-4)}/* rec #1 (2026-05-03): single-line quick-stats fallback for thin decades. Replaces the four-card row when fewer than 10 films OR no watch links exist. Saves vertical space and avoids the all-zeros wall. Border-left uses --accent (rec #4 unification 2026-05-03) to match .facet-stat-card--headline — both are "canonical summary affordance" surfaces, regardless of density. */.decade-quickstats{max-width:1100px;margin:0 auto var(--space-6);padding:14px var(--space-5);background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--accent);font-family:var(--mono);font-size:var(--type-data);color:var(--ink-light);display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--space-2)}.decade-quickstats strong{color:var(--ink);font-weight:700}.decade-quickstats-sep{color:var(--ink-muted);opacity:.6;margin:0 2px}@media(max-width:700px){.decade-quickstats{margin:0 var(--space-4) var(--space-5);padding:var(--space-3) var(--space-4);font-size:var(--type-data-sm)}}/* rec #3 (2026-05-03): films-section-header — H2 title + jump strip inline. Anchoring the jump strip to the films-section disambiguates its purpose: it prefaces the table it serves, not floating utility chrome. */.films-section-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-4);max-width:1100px;margin:0 auto var(--space-4);padding:0 var(--space-6)}.films-section-header .section-title{margin-bottom:0}.films-section-header .decade-jump{margin:0;padding:0;flex:0 0 auto}.decade-jump{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);font-family:var(--mono);font-size:var(--type-data-sm)}.decade-jump-link{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;padding:var(--space-2) var(--space-3);color:var(--ink-light);text-decoration:none;border:1px solid transparent;transition:background .15s,border-color .15s,color .15s}.decade-jump-link:hover,.decade-jump-link:focus{background:var(--paper);border-color:var(--rule);color:var(--accent);outline:none}.decade-jump-eyebrow{color:var(--ink-muted);text-transform:uppercase;letter-spacing:.12em;font-size:var(--type-data-xs)}.decade-jump-label{font-weight:600;color:var(--ink);font-size:var(--type-data)}.decade-jump-link:hover .decade-jump-label,.decade-jump-link:focus .decade-jump-label{color:var(--accent)}.decade-jump-spacer{flex:0 0 auto;width:1px}@media(max-width:700px){.decade-context{padding:0 var(--space-4)}.films-section-header{padding:0 var(--space-4);flex-direction:column;align-items:flex-start;gap:var(--space-2)}.films-section-header .decade-jump{align-self:stretch;justify-content:space-between}.decade-jump{font-size:var(--type-data-xs)}.decade-jump-link{padding:6px 10px;gap:6px}}.country-distribution{max-width:1100px;margin:0 auto var(--space-6);padding:0 var(--space-6)}.country-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;background:var(--rule);border:1px solid var(--rule)}.country-bar-row{background:var(--paper);transition:background .15s}.country-bar-row:hover{background:var(--cream)}.country-bar-link{display:grid;grid-template-columns:28px 36px 1fr 2fr 56px;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);min-height:44px;text-decoration:none;color:var(--ink)}.country-bar-link:focus{outline:2px solid var(--accent);outline-offset:-2px}.country-bar-rank{font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);text-align:right;font-weight:600}.country-bar-cc{font-family:var(--mono);font-size:var(--type-data-sm);color:var(--accent);font-weight:700;letter-spacing:.05em}.country-bar-name{font-family:var(--font-display);font-size:17px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.country-bar-row:hover .country-bar-name,.country-bar-link:focus .country-bar-name{color:var(--accent)}.country-bar-track{display:block;height:10px;background:var(--data-bg);border:1px solid var(--rule);position:relative;overflow:hidden}.country-bar-fill{display:block;height:100%;background:linear-gradient(90deg,var(--accent) 0%,rgba(159,18,57,.6) 100%);transition:width .2s}.country-bar-row:hover .country-bar-fill{background:var(--ink)}.country-bar-count{font-family:var(--mono);font-size:var(--type-data);color:var(--ink-light);text-align:right;font-weight:600}.country-distribution-foot{font-family:var(--font-prose);font-size:13px;font-style:italic;color:var(--ink-muted);margin-top:10px;text-align:right}@media(max-width:700px){.country-distribution{padding:0 var(--space-4)}.country-bar-link{grid-template-columns:24px 32px 1fr 50px;gap:var(--space-2);padding:10px var(--space-3)}.country-bar-track{display:none}.country-bar-name{font-size:15px}}/* .decade-prevnext* removed 2026-05-03 — bottom card-style nav was redundant with the compact .decade-jump strip in the films-section header AND the /decades/ index page. Removing the CSS along with the HTML keeps the file lean. */.platform-intro{max-width:780px;margin:var(--space-5) auto var(--space-6);padding:var(--space-5) var(--space-6);background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--accent)}.platform-intro-text{font-family:var(--font-prose);font-size:16px;line-height:1.7;color:var(--ink-light);margin:0}.platform-intro-meta{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data-sm)}.platform-intro-link{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s}.platform-intro-link:hover,.platform-intro-link:focus{border-bottom-color:var(--accent);outline:none}@media(max-width:600px){.platform-intro{margin:var(--space-4) var(--space-4) var(--space-5);padding:18px 20px}}.featured-picks{background:var(--paper);border-bottom:1px solid var(--rule);padding:var(--space-6) var(--space-6) 40px}.featured-picks.is-hidden{display:none}.featured-picks-header{max-width:1400px;margin:0 auto var(--space-5);border-bottom:2px solid var(--ink);padding-bottom:var(--space-4)}.featured-picks-title{font-family:var(--font-display);font-size:var(--type-display-md);font-weight:400;line-height:1.2;letter-spacing:.01em;color:var(--ink)}.featured-picks-title em{font-style:italic;color:var(--accent)}.featured-picks-subtitle{font-family:var(--font-prose);font-size:14px;color:var(--ink-muted);margin-top:6px;font-style:italic}.featured-picks-grid{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(--rule)}.pick-card{background:var(--paper);padding:20px;display:flex;flex-direction:column;gap:var(--space-2);transition:background .15s}.pick-card:hover{background:var(--cream)}.pick-meta{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);display:flex;gap:var(--space-2);align-items:center}.pick-divider{opacity:.5}.pick-platform{color:var(--accent);font-weight:600}.pick-title{font-family:var(--font-display);font-size:20px;font-weight:500;line-height:1.25;margin:2px 0}.pick-title a{color:var(--ink);text-decoration:none}.pick-title a:hover,.pick-title a:focus{color:var(--accent);outline:none}.pick-credit{font-family:var(--font-prose);font-size:13px;font-style:italic;color:var(--ink-muted)}.pick-blurb{font-family:var(--font-prose);font-size:14px;line-height:1.55;color:var(--ink-light);margin:6px 0 var(--space-3);flex:1}.pick-watch-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:var(--cream);padding:var(--space-3) 18px;min-height:44px;box-sizing:border-box;font-family:var(--mono);font-size:var(--type-data-sm);font-weight:600;letter-spacing:.05em;text-decoration:none;transition:background .2s;align-self:flex-start;text-transform:none}.pick-watch-btn:hover,.pick-watch-btn:focus{background:var(--accent);outline:none}@media(max-width:600px){.featured-picks{padding:var(--space-5) var(--space-4)}.featured-picks-grid{grid-template-columns:1fr;gap:1px}}/* rec #2 + #3 (2026-05-03): picks panel relocated above the stats bar on the homepage. The above-fold wrapper tightens vertical padding and the foot CTA gives users a pathway from "6 picks" to "browse all 661." */.featured-picks-above-fold-wrapper .featured-picks{padding:var(--space-6) var(--space-6) 28px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule);background:var(--paper)}.featured-picks-above-fold-wrapper .featured-picks-header{margin-bottom:20px}.featured-picks-foot{max-width:1400px;margin:var(--space-5) auto 0;padding-top:18px;border-top:1px solid var(--rule);text-align:center}.featured-picks-cta{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:44px;padding:10px var(--space-5);font-family:var(--mono);font-size:var(--type-data);font-weight:600;letter-spacing:.05em;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--accent);transition:color .15s,border-color .15s}.featured-picks-cta:hover,.featured-picks-cta:focus{color:var(--accent);border-bottom-color:var(--ink);outline:none}@media(max-width:600px){.featured-picks-above-fold-wrapper .featured-picks{padding:20px var(--space-4) var(--space-4)}.featured-picks-foot{margin:var(--space-4) auto 0;padding-top:14px}.featured-picks-cta{font-size:var(--type-data-sm);padding:var(--space-2) var(--space-4)}}.about-section{background:var(--paper);border-top:2px solid var(--ink);padding:80px var(--space-6)}.about-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr;gap:64px}.about-text h2{font-family:var(--font-display);font-size:32px;font-weight:400;line-height:1.3;margin-bottom:var(--space-5)}.about-text h2 em{font-style:italic}.about-text h3{font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-top:var(--space-6);margin-bottom:10px}.about-text p{font-family:var(--font-prose);font-size:15px;line-height:1.85;color:var(--ink-light);margin-bottom:14px}.about-text .about-lede{font-size:17px;color:var(--ink);line-height:1.7;margin-bottom:var(--space-2)}.about-text strong{color:var(--ink);font-weight:600}.about-text .confidence-pips{margin:0 var(--space-1)}.about-contact{margin-top:36px;padding:var(--space-5);background:var(--data-bg);border:1px solid var(--rule);border-left:3px solid var(--accent)}.about-contact h3{margin-top:0;color:var(--accent)}.about-contact-cta{font-family:var(--mono);font-size:var(--type-meta);font-weight:600;margin:var(--space-2) 0!important}.about-contact-cta a{display:inline-block;min-height:44px;line-height:44px;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--accent);transition:color .15s,border-color .15s;padding:0 2px}.about-contact-cta a:hover,.about-contact-cta a:focus{color:var(--accent);border-bottom-color:var(--ink);outline:none}.about-contact-hint{font-size:13px;color:var(--ink-muted);margin-bottom:0!important}.about-data-footnote{margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);text-align:right;text-transform:uppercase;letter-spacing:.1em}.about-data{background:var(--data-bg);border:1px solid var(--rule);padding:var(--space-6);font-family:var(--mono)}.about-data-title{font-size:var(--type-data-xs);letter-spacing:.15em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:var(--space-5)}.about-stat-row{display:flex;justify-content:space-between;padding:var(--space-4) 0;border-bottom:1px solid var(--rule);align-items:baseline}.about-stat-row:last-child{border-bottom:none}.about-stat-label{font-size:var(--type-data);color:var(--ink-light)}.about-stat-value{font-size:24px;font-weight:600;color:var(--ink)}.footer{background:var(--ink);color:var(--cream);padding:var(--space-6)}.footer-inner{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}.footer-logo{font-family:var(--font-display);font-size:18px}.footer-timestamp{font-family:var(--mono);font-size:var(--type-data-sm);color:rgba(255,255,255,.7)}/* Mobile filter toggle */
 .mobile-filter-toggle{display:none;background:var(--ink);color:var(--cream);border:none;min-height:44px;padding:10px 18px;font-family:var(--mono);font-size:var(--type-data-sm);font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s;white-space:nowrap;box-sizing:border-box;align-items:center}
 .mobile-filter-toggle:hover,.mobile-filter-toggle:focus{background:var(--accent)}
 .filter-badge{display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--cream);border-radius:50%;width:18px;height:18px;font-size:var(--type-data-xs);margin-left:6px}
@@ -2549,7 +2758,7 @@ html{scroll-behavior:smooth}body{font-family:var(--font-prose);background:var(--
 /* #4 (additional): mobile-filter-toggle as pill FAB also gets compressed text */
 .mobile-filter-toggle{padding:var(--space-3) 18px}
 }
-@media(max-width:900px){.main-layout{grid-template-columns:1fr}.sidebar{display:block;position:fixed;bottom:0;left:0;right:0;max-height:70vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s ease;z-index:200;border-right:none;border-top:2px solid var(--ink);box-shadow:0 -4px 20px rgba(0,0,0,.15)}.sidebar.open{transform:translateY(0)}.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199}.sidebar-overlay.visible{display:block}.stats-bar{flex-wrap:wrap}.stat-block{flex:1 1 50%}.detail-header{grid-template-columns:1fr}.detail-body{grid-template-columns:1fr}.about-inner{grid-template-columns:1fr}/* Round 8 #1: kill the Round 2 sticky data panel when the layout collapses to single-column. Sticky on a stacked block traps scroll. */.detail-data-panel{position:static;max-height:none;overflow-y:visible}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}.back-to-top{position:fixed;bottom:2rem;right:2rem;width:44px;height:44px;background:var(--ink);color:var(--cream);border:none;border-radius:50%;font-size:1.25rem;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;z-index:100}.back-to-top.visible{opacity:.8;visibility:visible}.back-to-top:hover{opacity:1}.keyboard-hints{font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);margin-top:var(--space-2);text-align:right}.keyboard-hints kbd{display:inline-block;background:var(--data-bg);border:1px solid var(--rule);border-radius:3px;padding:2px 6px;font-size:var(--type-data-xs);margin:0 2px}
+@media(max-width:900px){.main-layout{grid-template-columns:1fr}.sidebar{display:block;position:fixed;bottom:0;left:0;right:0;max-height:70vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s ease;z-index:200;border-right:none;border-top:2px solid var(--ink);box-shadow:0 -4px 20px rgba(0,0,0,.15)}.sidebar.open{transform:translateY(0)}.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199}.sidebar-overlay.visible{display:block}.stats-bar{flex-wrap:wrap}.stat-block{flex:1 1 50%}.detail-header{grid-template-columns:1fr}.detail-body{grid-template-columns:1fr}.about-inner{grid-template-columns:1fr}/* Round 8 #1: kill the Round 2 sticky data panel when the layout collapses to single-column. Sticky on a stacked block traps scroll. */.detail-data-panel{position:static;max-height:none;overflow-y:visible}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}.back-to-top{position:fixed;bottom:2rem;right:2rem;width:44px;height:44px;background:var(--ink);color:var(--cream);border:none;border-radius:50%;font-size:1.25rem;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;z-index:100}.back-to-top.visible{opacity:.8;visibility:visible}.back-to-top:hover{opacity:1}@media(max-width:900px){body:has(.mobile-filter-toggle) .back-to-top{bottom:84px;right:22px}}.keyboard-hints{font-family:var(--mono);font-size:var(--type-data-xs);color:var(--ink-muted);margin-top:var(--space-2);text-align:right}.keyboard-hints kbd{display:inline-block;background:var(--data-bg);border:1px solid var(--rule);border-radius:3px;padding:2px 6px;font-size:var(--type-data-xs);margin:0 2px}
 /* Country Pages */
 .country-page{padding:var(--space-7) var(--space-6);max-width:1400px;margin:0 auto}
 .country-header{display:grid;grid-template-columns:auto 1fr auto;gap:var(--space-6);align-items:center;padding-bottom:var(--space-6);border-bottom:2px solid var(--ink);margin-bottom:40px}
@@ -2893,6 +3102,7 @@ html{scroll-behavior:smooth}body{font-family:var(--font-prose);background:var(--
 /* Inline links inside entity headers (country, nationality) — kept low-key
    so they don't compete with the Playfair entity name. */
 .entity-meta-link{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;transition:text-decoration-color .15s,color .15s}
+.entity-meta-link.is-static{text-decoration:none}.meta-tag.is-static{color:var(--ink-light);cursor:default}
 .entity-meta-link:hover,.entity-meta-link:focus{color:var(--accent);text-decoration-color:var(--accent);outline:none}
 /* Director bio section — replaces the three stacked entity-description
    blocks with one section + sub-headers. Round 6 #5 hierarchy fix. */
@@ -3177,7 +3387,20 @@ html[data-view=list] #film-grid,html[data-view=list] .grid-sort{display:none}
 .poster-strip-item{display:block;min-width:0}
 .poster-strip-item .poster-frame{transition:transform .12s ease}
 .poster-strip-item:hover .poster-frame{transform:translateY(-2px)}
-@media(max-width:768px){.catalog-bar{padding:var(--space-5) var(--space-4) 0}.catalog-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}.row-thumb{flex-basis:34px;width:34px}.pick-poster,.featured-picks .pick-card--poster>.pick-poster{flex-basis:72px}.poster-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.related-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}`;
+@media(max-width:768px){.catalog-bar{padding:var(--space-5) var(--space-4) 0}.catalog-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}.row-thumb{flex-basis:34px;width:34px}.pick-poster,.featured-picks .pick-card--poster>.pick-poster{flex-basis:72px}.poster-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.related-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+/* Print: a film, director or studio page prints as a clean research record — no navigation, filters,
+   library buttons or related-film grids; watch and source links print their address. */
+@media print{
+.skip-link,.masthead-top,.main-nav,.stats-bar,.sidebar,.sidebar-overlay,.mobile-filter-toggle,.back-to-top,.search-box,.search-actions,.keyboard-hints,.library-hint,.row-library,.row-lib-btn,.random-btn,.load-more-btn,.view-toggle-btn,.clear-all-btn,.drawer-close-bar,.related-section,.related-films,.footer-links,.footer-rss,.footer-random,.footer-report{display:none!important}
+body{background:#fff;color:#000;font-size:11pt}
+.main-layout{display:block}
+.masthead{border:0}.masthead-main{padding:0 0 12pt}
+a{color:#000}
+.detail-watch-btn[href^="http"]::after,.detail-section a[href^="http"]::after,.sources-list a[href^="http"]::after,.entity-bio a[href^="http"]::after{content:" <" attr(href) ">";font-size:8pt;word-break:break-all;font-weight:400}
+.poster-frame img{max-height:3in;width:auto}
+.detail-section,.data-row,.entity-bio-block,tr{break-inside:avoid}
+h1,h2,h3{break-after:avoid}
+}`;
 }
 
 function generateJS() {
@@ -3200,6 +3423,13 @@ let studioMap=new Map((window.STUDIOS_DATA||[]).map(s=>[s.id,s]));
 let directorMap=new Map((window.DIRECTORS_DATA||[]).map(d=>[d.id,d]));
 let studiosByName=new Map((window.STUDIOS_DATA||[]).map(s=>[s.name.toLowerCase().trim(),s]));
 let directorsByName=new Map((window.DIRECTORS_DATA||[]).map(d=>[d.name.toLowerCase().trim(),d]));
+// Director-credit parsing shared with the build (same source).
+${splitCredits}
+${nameKey}
+let directorsByKey=new Map((window.DIRECTORS_DATA||[]).map(d=>[nameKey(d.name),d]));
+function resolveDirectorClient(n){return directorsByName.get(String(n).toLowerCase().trim())||directorsByKey.get(nameKey(n))||null;}
+const creditKeyCache=new Map();
+function creditKeys(f){let k=creditKeyCache.get(f.id);if(!k){k=splitCredits(f.director).map(nameKey);creditKeyCache.set(f.id,k);}return k;}
 let activeFilters={};
 
 // ===== Watchlist (localStorage) =====
@@ -3274,8 +3504,16 @@ const Watchlist=(function(){
       }
     });
   }
+  // Older builds stored 8-char ids from catalog rows; once the catalog loads, map each to its full id
+  // when the prefix is unique (an ambiguous prefix can't be resolved, so it is dropped).
+  function migrate(films){
+    if(![...cache.saved,...cache.watched].some(x=>x.length===8)||!films.length)return;
+    const byPrefix=new Map();for(const f of films){const k=f.id.slice(0,8);byPrefix.set(k,byPrefix.has(k)?null:f.id);}
+    const fix=set=>new Set([...set].map(x=>x.length===8?byPrefix.get(x):x).filter(Boolean));
+    cache.saved=fix(cache.saved);cache.watched=fix(cache.watched);save();updateCounts();refreshButtons();
+  }
   load();
-  return{isSaved,isWatched,toggleSaved,toggleWatched,counts,refreshButtons,updateCounts};
+  return{isSaved,isWatched,toggleSaved,toggleWatched,counts,refreshButtons,updateCounts,migrate};
 })();
 
 // ===== Catalog lazy-load =====
@@ -3300,7 +3538,10 @@ function ensureCatalog(){
       directorMap=new Map((window.DIRECTORS_DATA||[]).map(d=>[d.id,d]));
       studiosByName=new Map((window.STUDIOS_DATA||[]).map(s=>[s.name.toLowerCase().trim(),s]));
       directorsByName=new Map((window.DIRECTORS_DATA||[]).map(d=>[d.name.toLowerCase().trim(),d]));
+      directorsByKey=new Map((window.DIRECTORS_DATA||[]).map(d=>[nameKey(d.name),d]));
       catalogReady=true;
+      Watchlist.migrate(allFilms);
+      setTimeout(updateFacetCounts,0);
       // Re-fire deferred renderers: FotD rotation needs the catalog to
       // pick today's film; loadedCount caps need real total to update
       // the load-more button.
@@ -3328,7 +3569,7 @@ let keywordsLoading=null;
 function loadKeywords(){
   if(keywordsLoaded)return Promise.resolve(keywordsCache);
   if(keywordsLoading)return keywordsLoading;
-  keywordsLoading=fetch('/keywords-index.json',{cache:'force-cache'})
+  keywordsLoading=fetch(${JSON.stringify('/' + ASSET_URLS.keywords)},{cache:'force-cache'})
     .then(r=>r.ok?r.json():{})
     .then(data=>{keywordsCache=data||{};keywordsLoaded=true;return keywordsCache;})
     .catch(()=>{keywordsLoaded=true;return keywordsCache;});
@@ -3384,6 +3625,7 @@ function isGated(l){return l&&l.url&&GATED.has(l.status);}
 function getBestLink(wl){if(!wl||!Array.isArray(wl))return null;return wl.find(isWatchable)||wl.find(isGated)||null;}
 function getWatchUrl(wl){const l=getBestLink(wl);return l?l.url:null;}
 function hasWatchLinksClient(wl){return Array.isArray(wl)&&wl.some(l=>isWatchable(l)||isGated(l));}
+function shortRuntime(r){var s=String(r||'').trim();if(!s)return '';if(/^unknown/i.test(s))return /lost/i.test(s)?'Lost':'';if(/^(tba|tbd)/i.test(s))return 'TBA';var i=s.search(/ ?[(;]/);return i>0?s.slice(0,i).trim():s;}
 function paymentTierClient(wl){
   if(!Array.isArray(wl))return '';
   const visible=wl.filter(l=>isWatchable(l)||isGated(l));
@@ -3413,8 +3655,8 @@ function getDirectorLinks(f){
     }).join(', ');
   }
   if(f.director){
-    return f.director.split(',').map(n=>n.trim()).filter(n=>n).map(name=>{
-      const dir=directorsByName.get(name.toLowerCase());
+    return splitCredits(f.director).map(name=>{
+      const dir=resolveDirectorClient(name);
       return dir?'<a href="directors/'+dir.slug+'.html">'+escHtml(name)+'</a>':escHtml(name);
     }).join(', ');
   }
@@ -3428,9 +3670,10 @@ function getStudioLinks(f){
       return stu?'<a href="studios/'+stu.slug+'.html">'+escHtml(s.name)+'</a>':escHtml(s.name);
     }).join(', ');
   }
-  if(f.studio){
-    const stu=studiosByName.get(f.studio.toLowerCase().trim());
-    return stu?'<a href="studios/'+stu.slug+'.html">'+escHtml(f.studio)+'</a>':escHtml(f.studio);
+  if(f.studios&&f.studios.length){
+    const SD=window.STUDIOS_DATA||[];
+    return f.studios.map(c=>{const st=typeof c==='number'?SD[c]:Array.isArray(c)?SD[c[1]]:null;const name=Array.isArray(c)?c[0]:st?st.name:c;
+      return st?'<a href="studios/'+st.slug+'.html">'+escHtml(name)+'</a>':escHtml(name);}).join(', ');
   }
   return '';
 }
@@ -3489,7 +3732,7 @@ function renderRow(f){
     '<td><div class="title-cell"><a href="'+filmHref(f)+'" class="row-thumb" tabindex="-1" aria-hidden="true">'+thumbHtml(f,'48px','initial')+'</a><div><a href="'+filmHref(f)+'" class="table-title">'+(escHtml(f.title)||'Untitled')+'</a>'+(f.original?'<div class="table-original">'+escHtml(f.original)+'</div>':'')+'</div></div></td>'+
     '<td class="table-meta">'+(dirLinks?'<strong>'+dirLinks+'</strong><br>':'')+stuLinks+'</td>'+
     '<td class="table-technique hide-mobile">'+((f.technique&&f.technique[0])?f.technique[0]:'—')+'</td>'+
-    '<td class="table-runtime hide-mobile">'+(escHtml(f.runtime)||'—')+'</td>'+
+    '<td class="table-runtime hide-mobile">'+(escHtml(shortRuntime(f.runtime))||'—')+'</td>'+
     '<td class="hide-mobile" data-confidence="'+(confLevel(f.confidence))+'"><span class="confidence-pips">'+confPips(f.confidence)+'</span></td>'+
     '<td class="watch-cell">'+(function(){
       const link=getBestLink(f.watchLinks);
@@ -3539,33 +3782,98 @@ function foldText(s){return String(s||'').normalize('NFKD').replace(/[\\u0300-\\
 function haystack(f){
   const fk=keywordsCache[f.id]||[];
   if(f._h&&f._hk===fk.length)return f._h;
-  f._h=foldText([f.title,f.original,f.director,f.studio,f.country,(f.technique||[]).join(' '),(f.genres||[]).join(' '),fk.join(' ')].join(' | '));f._hk=fk.length;
+  f._h=foldText([f.title,f.original,f.director,(f.studios||[]).map(c=>Array.isArray(c)?c[0]:typeof c==='number'?((window.STUDIOS_DATA||[])[c]||{}).name:c).join(', '),f.country,(f.technique||[]).join(' '),(f.genres||[]).join(' '),fk.join(' ')].join(' | '));f._hk=fk.length;
   return f._h;
+}
+// One predicate for the result list and the facet counts. skip names a filter type to ignore, so a
+// facet's counts say how many films clicking each of its options would show.
+// Filters: activeFilters[type] is a list of values. A film passes a group when it
+// matches ANY of that group's values, and must pass EVERY active group.
+function filmPasses(f,words,skip){
+  const af=skip?Object.assign({},activeFilters,{[skip]:undefined}):activeFilters;
+  const on=t=>af[t]&&af[t].length?af[t]:null;
+  const any=(t,test)=>{const v=on(t);return !v||v.some(test);};
+    if(words.length){const h=haystack(f);if(!words.every(w=>h.includes(w)))return false;}
+    // K1: unreleased + mainstream US/JP TV hidden unless searched for or "Show everything" is on
+    // A director link is an explicit request, like a search: show their hidden titles too.
+    else if(!on('everything')&&!on('director')&&(f.u||f.m))return false;
+    if(!any('format',v=>f.format===v))return false;
+    if(!any('country',v=>f.country===v))return false;
+    if(on('decade')){const dec=String(f.year?Math.floor(f.year/10)*10:0);if(!any('decade',v=>v===dec))return false;}
+    if(!any('technique',v=>(f.technique||[]).includes(v)))return false;
+    if(on('watchable')&&!hasWatchLinksClient(f.watchLinks))return false;
+    if(on('verified')&&!(f.watchLinks||[]).some(isWatchable))return false;
+    if(on('payment-tier')){const tier=paymentTierClient(f.watchLinks);if(!any('payment-tier',v=>v===tier))return false;}
+    if(!any('library',v=>v==='saved'?Watchlist.isSaved(f.id):v==='watched'?Watchlist.isWatched(f.id):false))return false;
+    if(on('subtitles')&&!f.hasSubtitles)return false;
+    if(on('director')){const ks=creditKeys(f);if(!any('director',v=>ks.includes(nameKey(v))))return false;}
+    if(!any('genre',v=>(f.genres||[]).includes(v)))return false;
+    if(on('keyword')){const kw=keywordsCache[f.id]||[];if(!any('keyword',v=>kw.includes(v)))return false;}
+    if(on('platform')){const wl=(f.watchLinks||[]).filter(l=>l&&(isWatchable(l)||isGated(l)));if(!any('platform',v=>wl.some(l=>l.platform===v)))return false;}
+    return true;
+}
+// Filter-state helpers (one list of values per group).
+function filterHas(t,v){return !!(activeFilters[t]&&activeFilters[t].includes(String(v)));}
+function toggleFilterValue(t,v){v=String(v);const a=activeFilters[t]||[];const i=a.indexOf(v);
+  if(i>=0)a.splice(i,1);else a.push(v);
+  if(a.length)activeFilters[t]=a;else delete activeFilters[t];return i<0;}
+function filterCount(){return Object.values(activeFilters).reduce((n,a)=>n+a.length,0);}
+function filterItemValue(el){const t=el.dataset.filterType,v=el.dataset.filterValue;return t==='decade'?String(parseInt(v)):v;}
+function syncFilterItems(){document.querySelectorAll('.filter-item[data-filter-type]').forEach(function(fi){
+  const on=filterHas(fi.dataset.filterType,filterItemValue(fi));fi.classList.toggle('active',on);fi.setAttribute('aria-selected',on?'true':'false');});}
+function filterLabel(t,v){
+  const FLAG={verified:'Verified watchable',watchable:'Has watch link',everything:'Showing everything',subtitles:'EN subtitles'};
+  const TIER={free:'Free to watch',paid:'Paid only',region:'Region-locked'};
+  const LIB={saved:'Saved',watched:'Watched'};
+  if(FLAG[t]&&v==='true')return FLAG[t];
+  if(t==='payment-tier')return TIER[v]||v;
+  if(t==='library')return LIB[v]||v;
+  if(t==='decade')return v+'s';
+  return v;
 }
 function getFilteredFilms(){
   const words=foldText(searchInput.value).split(/[^\\p{L}\\p{N}']+/u).filter(Boolean);
   const term=words.length>0;
-  const filtered=allFilms.filter(f=>{
-    if(term){const h=haystack(f);if(!words.every(w=>h.includes(w)))return false;}
-    // K1: unreleased + mainstream US/JP TV hidden unless searched for or "Show everything" is on
-    else if(!activeFilters.everything&&(f.u||f.m))return false;
-    if(activeFilters.format&&f.format!==activeFilters.format)return false;
-    if(activeFilters.country&&f.country!==activeFilters.country)return false;
-    if(activeFilters.decade){const dec=f.year?Math.floor(f.year/10)*10:0;if(dec!=activeFilters.decade)return false;}
-    if(activeFilters.technique&&!(f.technique||[]).includes(activeFilters.technique))return false;
-    if(activeFilters.watchable&&!hasWatchLinksClient(f.watchLinks))return false;
-    if(activeFilters.verified&&!(f.watchLinks||[]).some(isWatchable))return false;
-    if(activeFilters['payment-tier']&&paymentTierClient(f.watchLinks)!==activeFilters['payment-tier'])return false;
-    if(activeFilters.library==='saved'&&!Watchlist.isSaved(f.id))return false;
-    if(activeFilters.library==='watched'&&!Watchlist.isWatched(f.id))return false;
-    if(activeFilters.subtitles&&!f.hasSubtitles)return false;
-    if(activeFilters.director){const dirs=(f.director||'').split(',').map(d=>d.trim());if(!dirs.includes(activeFilters.director))return false;}
-    if(activeFilters.genre&&!(f.genres||[]).includes(activeFilters.genre))return false;
-    if(activeFilters.keyword&&!(keywordsCache[f.id]||[]).includes(activeFilters.keyword))return false;
-    if(activeFilters.platform){var pf=activeFilters.platform;var wl=f.watchLinks||[];if(!wl.some(function(l){return l&&l.platform===pf&&(isWatchable(l)||isGated(l));}))return false;}
-    return true;
-  });
+  const filtered=allFilms.filter(f=>filmPasses(f,words));
   return sortFilms(filtered,currentSort.column,currentSort.direction);
+}
+// Faceted counts: each sidebar option shows how many films it would show given the search and the other
+// active filters (the server-rendered numbers count the whole catalogue, hidden titles included).
+const FACET_VALUES={
+  format:f=>[f.format],country:f=>[f.country],technique:f=>f.technique||[],genre:f=>f.genres||[],
+  decade:f=>[f.year?Math.floor(f.year/10)*10:0],
+  keyword:f=>keywordsCache[f.id]||[],
+  platform:f=>[...new Set((f.watchLinks||[]).filter(l=>l&&(isWatchable(l)||isGated(l))).map(l=>l.platform))],
+  'payment-tier':f=>[paymentTierClient(f.watchLinks)],
+  watchable:f=>hasWatchLinksClient(f.watchLinks)?['true']:[],
+  verified:f=>(f.watchLinks||[]).some(isWatchable)?['true']:[],
+  subtitles:f=>f.hasSubtitles?['true']:[]
+};
+function updateFacetCounts(){
+  if(!catalogReady||!allFilms.length)return;
+  const words=foldText(searchInput.value).split(/[^\\p{L}\\p{N}']+/u).filter(Boolean);
+  const items=document.querySelectorAll('.filter-item[data-filter-type]');
+  const types=new Set([...items].map(e=>e.dataset.filterType));
+  const counts={};
+  for(const t of types){
+    if(t==='keyword'&&!keywordsLoaded)continue;
+    const c=counts[t]={};
+    if(t==='everything'){
+      c.true=0;
+      if(!words.length){const on=Object.assign({},activeFilters,{everything:['true']});const save=activeFilters;activeFilters=on;
+        try{for(const f of allFilms)if((f.u||f.m)&&filmPasses(f,words))c.true++;}finally{activeFilters=save;}}
+      continue;
+    }
+    const val=FACET_VALUES[t];if(!val){delete counts[t];continue;}
+    for(const f of allFilms){if(!filmPasses(f,words,t))continue;for(const v of val(f))c[v]=(c[v]||0)+1;}
+  }
+  items.forEach(e=>{
+    const c=counts[e.dataset.filterType];if(!c)return;
+    const v=filterItemValue(e);
+    const n=c[v]||0;const el=e.querySelector('.count');if(!el)return;
+    el.textContent=(e.dataset.filterType==='everything'?'+':'')+n.toLocaleString();
+    e.classList.toggle('is-zero',n===0&&!e.classList.contains('active'));
+  });
 }
 
 // Grid / list view. The choice lives on <html data-view> (set before
@@ -3581,7 +3889,7 @@ function writeUrlState(){
   try{
     const p=new URLSearchParams();
     if(searchInput.value)p.set('q',searchInput.value);
-    const f=Object.keys(activeFilters).map(function(k){return k+':'+activeFilters[k];}).join('|');
+    const f=Object.keys(activeFilters).flatMap(function(k){return activeFilters[k].map(function(v){return k+':'+v;});}).join('|');
     if(f)p.set('f',f);
     if(currentSort.column!=='recommended')p.set('sort',currentSort.column+':'+currentSort.direction);
     const qs=p.toString();
@@ -3603,7 +3911,7 @@ function updateDisplay(resetPagination){
         // Build detailed message about active filters
         const parts=[];
         if(searchInput.value)parts.push('search "'+searchInput.value+'"');
-        Object.entries(activeFilters).forEach(([type,val])=>parts.push(type+': '+val));
+        Object.entries(activeFilters).forEach(([type,vals])=>parts.push(vals.map(v=>filterLabel(type,v)).join(' or ')));
         if(noResultsDetail){
           noResultsDetail.textContent=parts.length>0?'No films match '+parts.join(' + ')+'. Try removing some filters or broadening your search.':'Try adjusting your search or filters.';
         }
@@ -3629,6 +3937,7 @@ function updateDisplay(resetPagination){
     }
   }
   resultsCount.textContent=sorted.length.toLocaleString()+(sorted.length===1?' film':' films');
+  updateFacetCounts();
   // Round 9 #5: hide FotD when any filter/search is active. Showing a
   // randomly-rotated daily pick alongside a "you searched for X" view
   // breaks the page's implicit promise that visible content reflects
@@ -3669,15 +3978,13 @@ filterItems.forEach(item=>{
   item.setAttribute('role','option');
   const handler=function(){
     const type=this.dataset.filterType;
-    let value=this.dataset.filterValue;
-    if(type==='decade')value=parseInt(value.split('–')[0]);
+    const value=filterItemValue(this);
     // Filtering needs the full catalog. The visual selected state
     // toggles immediately (instant feedback) but the row filtering
     // waits for ensureCatalog to resolve.
     ensureCatalog().then(updateDisplay);
     if(type==='keyword')loadKeywords().then(updateDisplay);
-    if(activeFilters[type]===value){delete activeFilters[type];this.classList.remove('active');this.setAttribute('aria-selected','false');}
-    else{filterItems.forEach(fi=>{if(fi.dataset.filterType===type){fi.classList.remove('active');fi.setAttribute('aria-selected','false');}});activeFilters[type]=value;this.classList.add('active');this.setAttribute('aria-selected','true');}
+    const on=toggleFilterValue(type,value);this.classList.toggle('active',on);this.setAttribute('aria-selected',on?'true':'false');
     if(catalogReady)updateDisplay(true);
   };
   item.addEventListener('click',handler);
@@ -3718,8 +4025,9 @@ if(clearAllBtn){
 const urlParams=new URLSearchParams(window.location.search);
 const directorParam=urlParams.get('director');
 if(directorParam){
-  activeFilters.director=directorParam;
-  updateDisplay();
+  activeFilters.director=[directorParam];
+  // Wait for the catalogue (and for the rest of this script to initialise) before rendering.
+  ensureCatalog().then(function(){updateDisplay(true);});
 }
 
 // Random film function - respects active filters
@@ -3830,6 +4138,7 @@ document.addEventListener('keydown',(e)=>{
       goToRandomFilm();
       break;
     case 'Escape':
+      if(drawerOpen()){closeDrawer();break;}
       if(searchInput){searchInput.value='';searchInput.dispatchEvent(new Event('input'));}
       document.querySelectorAll('.filter-item.active').forEach(f=>f.click());
       break;
@@ -3857,8 +4166,22 @@ const sidebar=document.querySelector('.sidebar');
 const sidebarOverlay=document.getElementById('sidebar-overlay');
 const filterToggle=document.getElementById('mobile-filter-toggle');
 const drawerClose=document.getElementById('drawer-close');
-function openDrawer(){if(sidebar){sidebar.classList.add('open');if(sidebarOverlay)sidebarOverlay.classList.add('visible');document.body.style.overflow='hidden';}}
-function closeDrawer(){if(sidebar){sidebar.classList.remove('open');if(sidebarOverlay)sidebarOverlay.classList.remove('visible');document.body.style.overflow='';}}
+// Mobile drawer behaves as a modal dialog: focus moves in, Tab stays inside, Escape closes, focus returns.
+function drawerOpen(){return !!(sidebar&&sidebar.classList.contains('open'));}
+function openDrawer(){if(!sidebar)return;sidebar.classList.add('open');if(sidebarOverlay)sidebarOverlay.classList.add('visible');document.body.style.overflow='hidden';
+  sidebar.setAttribute('role','dialog');sidebar.setAttribute('aria-modal','true');if(filterToggle)filterToggle.setAttribute('aria-expanded','true');
+  setTimeout(function(){(drawerClose||sidebar).focus();},0);}
+function closeDrawer(){if(!sidebar)return;const had=sidebar.contains(document.activeElement);sidebar.classList.remove('open');if(sidebarOverlay)sidebarOverlay.classList.remove('visible');document.body.style.overflow='';
+  sidebar.setAttribute('role','complementary');sidebar.removeAttribute('aria-modal');if(filterToggle){filterToggle.setAttribute('aria-expanded','false');if(had)filterToggle.focus();}}
+if(sidebar)sidebar.addEventListener('keydown',function(e){
+  if(!drawerOpen())return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDrawer();return;}
+  if(e.key!=='Tab')return;
+  const els=[...sidebar.querySelectorAll('button,a[href],input,select,[tabindex="0"]')].filter(function(el){return el.offsetParent!==null;});
+  if(!els.length)return;const first=els[0],last=els[els.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 if(filterToggle)filterToggle.addEventListener('click',openDrawer);
 if(drawerClose)drawerClose.addEventListener('click',closeDrawer);
 if(sidebarOverlay)sidebarOverlay.addEventListener('click',closeDrawer);
@@ -3871,21 +4194,21 @@ function updateActiveFiltersBar(){
   if(keys.length===0){activeFiltersBar.classList.remove('has-filters');return;}
   activeFiltersBar.classList.add('has-filters');
   let html='<span class="active-filters-label">Filtered:</span>';
-  // Boolean filters get a readable label instead of their raw "true" value.
-  const FLAG_LABELS={verified:'Verified watchable',watchable:'Has watch link',everything:'Showing everything',subtitles:'EN subtitles'};
-  keys.forEach(type=>{
-    const label=FLAG_LABELS[type]&&activeFilters[type]==='true'?FLAG_LABELS[type]:(type==='decade'?activeFilters[type]+'s':activeFilters[type]);
-    html+='<span class="active-filter-tag">'+escHtml(String(label))+' <span class="remove" data-type="'+type+'" tabindex="0" role="button" aria-label="Remove filter: '+escHtml(String(label))+'">×</span></span>';
-  });
+  keys.forEach(type=>{activeFilters[type].forEach(v=>{
+    const label=filterLabel(type,v);
+    html+='<span class="active-filter-tag">'+escHtml(String(label))+' <span class="remove" data-type="'+escHtml(type)+'" data-value="'+escHtml(String(v))+'" tabindex="0" role="button" aria-label="Remove filter: '+escHtml(String(label))+'">×</span></span>';
+  });});
   html+='<button class="clear-filters-btn" id="clear-filters-btn2">Clear all</button>';
   activeFiltersBar.innerHTML=html;
   activeFiltersBar.querySelectorAll('.remove').forEach(btn=>{
-    btn.addEventListener('click',function(){delete activeFilters[this.dataset.type];document.querySelectorAll('.filter-item.active').forEach(item=>{if(item.dataset.filterType===this.dataset.type)item.classList.remove('active')});updateDisplay();});
+    const remove=function(){if(filterHas(btn.dataset.type,btn.dataset.value))toggleFilterValue(btn.dataset.type,btn.dataset.value);syncFilterItems();updateDisplay(true);};
+    btn.addEventListener('click',remove);
+    btn.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();remove();}});
   });
   const clearBtn2=document.getElementById('clear-filters-btn2');
   if(clearBtn2)clearBtn2.addEventListener('click',function(){activeFilters={};document.querySelectorAll('.filter-item.active').forEach(item=>{item.classList.remove('active');item.setAttribute('aria-selected','false')});updateDisplay();});
   // Update filter toggle badge
-  if(filterToggle){filterToggle.innerHTML='FILTERS'+(keys.length>0?'<span class="filter-badge">'+keys.length+'</span>':'');}
+  if(filterToggle){const n=filterCount();filterToggle.innerHTML='FILTERS'+(n>0?'<span class="filter-badge">'+n+'</span>':'');}
 }
 updateActiveFiltersBar();
 
@@ -3997,6 +4320,21 @@ document.querySelectorAll('.sidebar .filter-list').forEach(function(list){
   btn.textContent='+ '+hidden+' more';btn.setAttribute('aria-expanded','false');
   btn.addEventListener('click',function(){const open=list.classList.toggle('is-expanded');btn.textContent=open?'− show fewer':'+ '+hidden+' more';btn.setAttribute('aria-expanded',open?'true':'false');});
   list.after(btn);
+  // Long lists (62 countries, 87 keywords) get a find box: typing shows only the matching options.
+  if(items.length>20){
+    const what=(list.getAttribute('aria-label')||'').replace(/^Filter by /i,'')||'options';
+    const box=document.createElement('input');box.type='search';box.className='filter-find';
+    box.placeholder='Find '+what+'…';box.setAttribute('aria-label','Find '+what);box.autocomplete='off';
+    const fold=t=>String(t||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const names=[...items].map(it=>fold(it.querySelector('.name')?.textContent));
+    box.addEventListener('input',function(){
+      const q=fold(box.value.trim());
+      list.classList.toggle('is-searching',!!q);btn.hidden=!!q;
+      items.forEach((it,i)=>it.classList.toggle('is-match',!!q&&names[i].includes(q)));
+    });
+    box.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.value){e.preventDefault();e.stopPropagation();box.value='';box.dispatchEvent(new Event('input'));}});
+    list.before(box);
+  }
 });
 
 // Restore search / filters / sort from the URL (shareable views).
@@ -4007,11 +4345,12 @@ document.querySelectorAll('.sidebar .filter-list').forEach(function(list){
   if(q)searchInput.value=q;
   if(f)f.split('|').forEach(function(pair){
     const i=pair.indexOf(':');if(i<1)return;
-    const t=pair.slice(0,i),v=pair.slice(i+1);activeFilters[t]=v;
-    filterItems.forEach(function(fi){if(fi.dataset.filterType===t&&fi.dataset.filterValue===v){fi.classList.add('active');fi.setAttribute('aria-selected','true');}});
+    const t=pair.slice(0,i);let v=pair.slice(i+1);if(t==='decade')v=String(parseInt(v));
+    if(v&&!filterHas(t,v))toggleFilterValue(t,v);
   });
+  syncFilterItems();
   if(so){const parts=so.split(':');currentSort={column:parts[0],direction:parts[1]||'desc'};if(gridSort)gridSort.value=currentSort.column+':'+currentSort.direction;}
-  ensureCatalog().then(function(){updateDisplay(true);updateActiveFiltersBar();if(q)loadKeywords().then(function(){updateDisplay(true);});
+  ensureCatalog().then(function(){updateDisplay(true);updateActiveFiltersBar();if(q||activeFilters.keyword)loadKeywords().then(function(){updateDisplay(true);});
     const bar=document.querySelector('.catalog-bar');if(bar)bar.scrollIntoView({block:'start'});});
 })();
 });`;
@@ -4097,6 +4436,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -4119,7 +4461,7 @@ ${fontHead('../')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Countries', url: 'countries/index.html' },
-  { label: escapeHtml(country) }
+  { label: country }
 ], '../')}
 <main class="country-page" id="main-content">
   ${(() => {
@@ -4244,6 +4586,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -4427,6 +4772,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -4449,44 +4797,15 @@ ${fontHead('../')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Techniques', url: 'techniques/index.html' },
-  { label: escapeHtml(technique) }
+  { label: technique }
 ], '../')}
 <main class="technique-page" id="main-content">
-  <div class="technique-header">
-    <div class="technique-title-section">
-      <h1 class="technique-name">${escapeHtml(technique)}</h1>
-      <p class="technique-description">${escapeHtml(techniqueDesc)}</p>
-      <p class="technique-subtitle">${plural(techniqueFilms.length, 'film')} in the archive</p>
-      ${posterStrip(techniqueFilms)}
-    </div>
-    <nav class="technique-nav" aria-label="Technique navigation">
-      <a href="index.html" class="technique-back-link">← All Techniques</a>
-    </nav>
-  </div>
-
-  <div class="tag-stats-grid">
-    <div class="tag-stat-card">
-      <div class="stat-card-title">Total Films</div>
-      <div class="stat-card-value">${techniqueFilms.length}</div>
-    </div>
-    <div class="tag-stat-card">
-      <div class="stat-card-title">Watchable</div>
-      <div class="stat-card-value">${watchable}</div>
-      <div class="stat-card-detail">${withSubs} with EN subs</div>
-    </div>
-    <div class="tag-stat-card">
-      <div class="stat-card-title">Top Countries</div>
-      <div class="stat-card-list">${countriesSorted.slice(0, 10).map(([c, n]) => `<span class="stat-tag">${escapeHtml(c)} <em>(${n})</em></span>`).join('')}</div>
-    </div>
-    <div class="tag-stat-card">
-      <div class="stat-card-title">Decades</div>
-      <div class="stat-card-list">${decadesSorted.map(([d, c]) => `<span class="stat-tag">${d}s <em>(${c})</em></span>`).join('')}</div>
-    </div>
-    <div class="tag-stat-card">
-      <div class="stat-card-title">Formats</div>
-      <div class="stat-card-list">${formatsSorted.map(([f, c]) => `<span class="stat-tag">${escapeHtml(f)} <em>(${c})</em></span>`).join('')}</div>
-    </div>
-  </div>
+  ${facetHero({ typeHtml: 'Technique', name: technique, tagline: techniqueDesc, list: techniqueFilms })}
+  ${facetStatsRow(techniqueFilms, [
+    { label: 'Top Countries', cloud: countriesSorted.slice(0, 6).map(([c, n]) => ({ text: c, count: n, href: `../countries/${slugify(c)}.html` })) },
+    { label: 'Formats', cloud: formatsSorted.map(([f, n]) => ({ text: f, count: n })) },
+  ])}
+  ${facetDecadeHistogram(techniqueFilms)}
 
   <section class="entity-films-section">
     <h2 class="section-title">All ${escapeHtml(technique)} Films</h2>
@@ -4525,7 +4844,7 @@ function generateTechniqueTableRows(filmList) {
       <td><div class="title-cell"><a href="../${getFilmUrl(film)}" class="row-thumb" tabindex="-1" aria-hidden="true">${posterThumb(film, '../')}</a><div><a href="../${getFilmUrl(film)}" class="table-title">${escapeHtml(film.titleEnglish) || 'Untitled'}</a>${film.originalTitle ? `<div class="table-original">${renderOriginalTitle(film.originalTitle, film.country)}</div>` : ''}</div></div></td>
       <td class="table-meta">${directorHtml ? `<strong>${directorHtml}</strong><br>` : ''}${studioHtml}</td>
       <td class="table-country-cell hide-mobile"><span class="table-country-code">${getCountryCode(film.country)}</span><span class="table-country-name">${escapeHtml(film.country) || '—'}</span></td>
-      <td class="table-runtime hide-mobile">${escapeHtml(film.runtime) || '—'}</td>
+      <td class="table-runtime hide-mobile">${escapeHtml(shortRuntime(film.runtime)) || '—'}</td>
       <td class="hide-mobile"><span class="confidence-pips">${confidenceToPips(film.confidence)}</span></td>
       <td class="watch-cell">${renderWatchCell(film)}</td>
     </tr>`;
@@ -4556,6 +4875,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -4687,6 +5009,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -4739,7 +5064,7 @@ ${generateBreadcrumb([
   ${entityIndexTopChips(
     [...sortedDirectors].sort((a, b) => b.films.length - a.films.length),
     d => {
-      const matched = directorsByName.get(d.name.toLowerCase().trim());
+      const matched = d.page;
       return matched ? `${slugify(matched.name)}-${matched.id.slice(0,8)}.html` : `../index.html?director=${encodeURIComponent(d.name)}`;
     },
     d => d.films.length,
@@ -4762,7 +5087,7 @@ ${generateBreadcrumb([
         ${byLetter[letter].map(director => {
           const countryCodes = [...director.countries].slice(0, 3).map(c => getCountryCode(c)).join(', ');
           // Check if there's a director detail page for this name
-          const matchedDirector = directorsByName.get(director.name.toLowerCase().trim());
+          const matchedDirector = director.page;
           // Use just filename since we're already in /directors/
           const href = matchedDirector
             ? `${slugify(matchedDirector.name)}-${matchedDirector.id.slice(0,8)}.html`
@@ -4791,19 +5116,27 @@ function generateDirectorPages() {
   for (const film of films) {
     if (!film.director) continue;
 
-    // Split by comma and normalize each name
-    const directorNames = film.director.split(',').map(d => d.trim()).filter(d => d.length > 0);
-
-    for (const name of directorNames) {
-      if (!directorsMap.has(name)) {
-        directorsMap.set(name, { name, films: [], countries: new Set() });
-      }
-      const directorData = directorsMap.get(name);
-      directorData.films.push(film);
-      if (film.country) {
-        directorData.countries.add(film.country);
-      }
+    // One card per person: credits resolve to their Directors page where one exists
+    // (relations first, then the text field); other names group by spelling-insensitive key.
+    const seen = new Set();
+    const add = (key, name, page) => {
+      if (seen.has(key)) return; seen.add(key);
+      if (!directorsMap.has(key)) directorsMap.set(key, { name, page, films: [], countries: new Set(), variants: new Map() });
+      const e = directorsMap.get(key);
+      e.films.push(film);
+      if (film.country) e.countries.add(film.country);
+      if (!page) e.variants.set(name, (e.variants.get(name) || 0) + 1);
+    };
+    for (const rel of film.directorEntities || []) { const d = directorMap.get(rel.id); if (d) add('id:' + d.id, d.name, d); }
+    for (const name of splitCredits(film.director)) {
+      const d = resolveDirector(name);
+      if (d) add('id:' + d.id, d.name, d); else add('name:' + nameKey(name), name, null);
     }
+  }
+  // Name-only cards show the most used spelling, preferring the one with diacritics on a tie.
+  const marks = n => (n.normalize('NFKD').match(/[\u0300-\u036f]/g) || []).length;
+  for (const e of directorsMap.values()) if (!e.page && e.variants.size) {
+    e.name = [...e.variants.entries()].sort((a, b) => b[1] - a[1] || marks(b[0]) - marks(a[0]))[0][0];
   }
 
   const directorsData = Array.from(directorsMap.values());
@@ -4945,6 +5278,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -5225,6 +5561,9 @@ ${FAVICON}
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -5391,6 +5730,68 @@ function generateDecadePages() {
  * @param {Array} args.entityFilms     — films associated with this entity
  * @param {string} [args.tagline]      — optional pre-computed tagline (lifespan · nationality · etc.)
  */
+// ---- Facet hub template (site audit #13): the country page's hero, watchability row and decade histogram,
+// shared so technique and series pages carry the same rich layout. Markup and classes match generateCountryPage.
+function facetYearRange(list) {
+  const ys = list.map(f => f.year).filter(Boolean); if (!ys.length) return '';
+  const lo = Math.min(...ys), hi = Math.max(...ys); return lo === hi ? `${lo}` : `${lo}–${hi}`;
+}
+function facetHero({ typeHtml, name, tagline = '', intro = '', eraNote = '', list, countLabel }) {
+  const yr = facetYearRange(list);
+  return `<section class="facet-hero">
+  <div class="facet-hero-top">
+    <div class="facet-hero-identity">
+      <span class="facet-hero-type">${typeHtml}</span>
+      <h1 class="facet-hero-name">${escapeHtml(name)}</h1>
+      ${tagline ? `<p class="facet-hero-tagline">${escapeHtml(tagline)}</p>` : ''}
+    </div>
+    <div class="facet-hero-stat">
+      <span class="${facetStatClass(list.length)}">${list.length}</span>
+      <span class="facet-hero-stat-label">${countLabel || (list.length === 1 ? 'film catalogued' : 'films catalogued')}${yr ? ` &middot; ${yr}` : ''}</span>
+    </div>
+  </div>
+  ${intro ? `<p class="facet-hero-lede">${escapeHtml(intro)}</p>` : ''}
+  ${eraNote ? `<p class="facet-hero-era">${escapeHtml(eraNote)}</p>` : ''}
+  ${posterStrip(list)}
+</section>`;
+}
+// cards: { label, value, detail, headline } | { label, html } | { label, cloud: [{ text, count, href }] }
+function facetStatsRow(list, extraCards = []) {
+  const verified = list.filter(isPlayable).length, leads = list.filter(hasWatchLinks).length, subs = list.filter(f => f.hasSubtitles).length;
+  const cards = [
+    { label: 'Verified Watchable', value: verified, detail: `of ${list.length} catalogued`, headline: true },
+    { label: 'With Watch Leads', value: leads, detail: `${subs} with EN subs` },
+    ...extraCards,
+  ];
+  return `<div class="facet-stats-row">
+    ${cards.map(c => c.cloud
+      ? `<div class="facet-stat-card facet-stat-card--cloud"><div class="facet-stat-label">${escapeHtml(c.label)}</div><div class="facet-stat-cloud">${c.cloud.map(t => t.href
+          ? `<a href="${t.href}" class="stat-tag">${escapeHtml(t.text)} <span class="stat-tag-count">(${t.count})</span></a>`
+          : `<span class="stat-tag stat-tag-static">${escapeHtml(t.text)} <span class="stat-tag-count">(${t.count})</span></span>`).join('')}</div></div>`
+      : `<div class="facet-stat-card${c.headline ? ' facet-stat-card--headline' : ''}"><div class="facet-stat-label">${escapeHtml(c.label)}</div>${c.html ? `<div class="facet-stat-value facet-stat-value--text">${c.html}</div>` : `<div class="facet-stat-value">${c.value}</div>`}${c.detail ? `<div class="facet-stat-detail">${escapeHtml(c.detail)}</div>` : ''}</div>`).join('')}
+  </div>`;
+}
+function countsOf(list, key) {
+  const m = {}; for (const f of list) for (const v of [].concat(key(f) || [])) if (v) m[v] = (m[v] || 0) + 1;
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+function facetDecadeHistogram(list) {
+  const counts = new Map(); for (const f of list) if (f.year) { const d = Math.floor(f.year / 10) * 10; counts.set(d, (counts.get(d) || 0) + 1); }
+  if (counts.size < 2) return '';
+  const ds = [...counts.keys()].sort((a, b) => a - b); const max = Math.max(...counts.values()); const bars = [];
+  for (let d = ds[0]; d <= ds[ds.length - 1]; d += 10) { const c = counts.get(d) || 0; bars.push({ d, c, h: c === 0 ? 2 : Math.max(8, (c / max) * 100) }); }
+  return `<section class="decade-histogram" aria-labelledby="decade-histogram-title">
+  <h2 id="decade-histogram-title" class="facet-section-title">By the decade</h2>
+  <div class="histogram-grid" role="list">
+    ${bars.map(({ d, c, h }) => `<a href="../decades/${d}s.html" class="histogram-bar${c === 0 ? ' is-empty' : ''}" role="listitem" aria-label="${d}s: ${c} ${c === 1 ? 'film' : 'films'}">
+      <span class="histogram-fill" style="height:${h.toFixed(1)}%"></span>
+      <span class="histogram-count">${c || ''}</span>
+      <span class="histogram-label">${String(d).slice(2)}s</span>
+    </a>`).join('')}
+  </div>
+</section>`;
+}
+
 function renderEntityHero({ entity, type, entityFilms, tagline = '' }) {
   const isDirector = type === 'director';
   const name = entity.name;
@@ -5569,7 +5970,7 @@ function generateStudioPage(studio) {
   const studioNameLower = studio.name.toLowerCase();
   const studioFilms = films.filter(f =>
     (f.studioEntities && f.studioEntities.some(s => s.id === studio.id)) ||
-    (f.studio && f.studio.split(',').map(s => s.trim().toLowerCase()).includes(studioNameLower))
+    filmMatchesStudio(f, studio)
   ).sort((a, b) => (a.year || 0) - (b.year || 0));
 
   const filmCount = studioFilms.length;
@@ -5593,9 +5994,7 @@ ${FAVICON}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(studio.name)} — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:url" content="${SITE_URL}/${getStudioUrl(studio)}">
-<meta property="og:site_name" content="Global Animation Archive">
-<meta property="og:image" content="${OG_IMAGE}">
+${socialTags({ title: `${studio.name} — Global Animation Archive`, description, url: `${SITE_URL}/${getStudioUrl(studio)}`, list: studioFilms })}
 ${fontHead('../')}
 <link rel="stylesheet" href="../${ASSET_URLS.css}">
 </head>
@@ -5608,13 +6007,13 @@ ${fontHead('../')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Studios', url: 'studios/index.html' },
-  { label: escapeHtml(studio.name) }
+  { label: studio.name }
 ], '../')}
 <main class="entity-page studio-page" id="main-content">
   ${(() => {
     // Tagline assembly — country · status · primary technique
     const parts = [];
-    if (studio.country) parts.push(`<a href="../countries/${slugify(studio.country)}.html" class="entity-meta-link">${escapeHtml(studio.country)}</a>`);
+    if (studio.country) parts.push(countryLink(studio.country));
     if (statusText) parts.push(escapeHtml(statusText));
     if (studio.notableTechniques?.length) parts.push(escapeHtml(studio.notableTechniques[0]));
     return renderEntityHero({ entity: studio, type: 'studio', entityFilms: studioFilms, tagline: parts.join(' &middot; ') });
@@ -5626,6 +6025,7 @@ ${generateBreadcrumb([
   ${studio.significance ? `<section class="entity-bio" aria-labelledby="entity-bio-heading">
     <h2 id="entity-bio-heading" class="entity-bio-title">About</h2>
     <div class="entity-bio-block"><h3 class="entity-bio-label">Studio identity</h3><p>${escapeHtml(studio.significance)}</p></div>
+    ${studio.sourcesNote ? `<p class="entity-sources">Sources: ${escapeHtml(studio.sourcesNote)}</p>` : ''}
   </section>` : ''}
 
   ${/* Highlights panel — auto-derive 3-4 highest-confidence Verified films
@@ -5637,7 +6037,7 @@ ${generateBreadcrumb([
   ${studio.notableTechniques && studio.notableTechniques.length > 0 ? `
   <div class="entity-techniques">
     <h3 class="entity-section-label">Notable techniques</h3>
-    <div class="meta-card-tags">${studio.notableTechniques.map(t => `<a href="../techniques/${slugify(t)}.html" class="meta-tag">${escapeHtml(t)}</a>`).join('')}</div>
+    <div class="meta-card-tags">${studio.notableTechniques.map(t => techniqueLink(t)).join('')}</div>
   </div>` : ''}
 
   ${(() => {
@@ -5655,8 +6055,8 @@ ${generateBreadcrumb([
           }
         });
       } else if (film.director) {
-        film.director.split(',').map(n => n.trim()).forEach(name => {
-          const matchedDirector = directorsByName.get(name.toLowerCase());
+        splitCredits(film.director).forEach(name => {
+          const matchedDirector = resolveDirector(name);
           if (matchedDirector && !workedWithDirectors.has(matchedDirector.id)) {
             workedWithDirectors.set(matchedDirector.id, { director: matchedDirector, count: 0 });
           }
@@ -5725,12 +6125,10 @@ function generateStudioIndexPage() {
   // match (same logic as generateStudioPage), then exclude entries with
   // zero films from the index. Keeps the data file untouched but stops
   // the index from advertising entries with no destination content.
+  const countCache = new Map();
   const studioFilmCount = (studio) => {
-    const lower = studio.name.toLowerCase();
-    return films.filter(f =>
-      (f.studioEntities && f.studioEntities.some(s => s.id === studio.id)) ||
-      (f.studio && f.studio.split(',').map(x => x.trim().toLowerCase()).includes(lower))
-    ).length;
+    if (!countCache.has(studio.id)) countCache.set(studio.id, films.filter(f => filmMatchesStudio(f, studio)).length);
+    return countCache.get(studio.id);
   };
   const livingStudios = studios.filter(s => studioFilmCount(s) > 0);
   const sortedStudios = [...livingStudios].sort((a, b) => studioFilmCount(b) - studioFilmCount(a));
@@ -5748,6 +6146,7 @@ ${FAVICON}
 <meta property="og:type" content="website">
 <meta property="og:title" content="Studios — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
+${socialTags({ title: 'Studios — Global Animation Archive', description, url: `${SITE_URL}/studios/` })}
 ${fontHead('../')}
 <link rel="stylesheet" href="../${ASSET_URLS.css}">
 </head>
@@ -5776,7 +6175,7 @@ ${generateBreadcrumb([
   )}
 
   ${/* Round 12 #1: search filters .entity-card by name. */ ''}
-  ${entityIndexControls(studios.length, 'studios')}
+  ${entityIndexControls(livingStudios.length, 'studios')}
 
   ${(() => {
     // A–Z sections with a sticky letter bar (site audit #14); the biggest
@@ -5812,7 +6211,7 @@ ${generateBreadcrumb([
   </div>
 </main>
 ${generateFooter('../')}
-${entityIndexEnhanceScript(studios.length, 'studios')}
+${entityIndexEnhanceScript(livingStudios.length, 'studios')}
 </body></html>`;
 }
 
@@ -5847,10 +6246,7 @@ function generateStudioPages() {
       }
     }
     if (f.studio) {
-      for (const name of f.studio.split(',')) {
-        const t = name.trim().toLowerCase();
-        if (t) linkedStudioNames.add(t);
-      }
+      for (const id of filmTextStudioIds(f)) linkedStudioIds.add(id);
     }
   }
   const isOrphanStudio = (studio) =>
@@ -5881,7 +6277,8 @@ function generateDirectorDetailPage(director) {
   const directorNameLower = director.name.toLowerCase();
   const directorFilms = films.filter(f =>
     (f.directorEntities && f.directorEntities.some(d => d.id === director.id)) ||
-    (f.director && f.director.split(',').map(d => d.trim().toLowerCase()).includes(directorNameLower))
+    (f.director && filmTextDirectorIds(f).has(director.id)) ||
+    (f.director && splitCredits(f.director).some(n => n.toLowerCase() === directorNameLower))
   ).sort((a, b) => (a.year || 0) - (b.year || 0));
 
   const filmCount = directorFilms.length;
@@ -5905,6 +6302,7 @@ ${FAVICON}
 <meta property="og:type" content="profile">
 <meta property="og:title" content="${escapeHtml(director.name)} — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
+${socialTags({ title: `${director.name} — Global Animation Archive`, description, url: `${SITE_URL}/${getDirectorUrl(director)}`, list: directorFilms })}
 ${fontHead('../')}
 <link rel="stylesheet" href="../${ASSET_URLS.css}">
 </head>
@@ -5917,7 +6315,7 @@ ${fontHead('../')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Directors', url: 'directors/index.html' },
-  { label: escapeHtml(director.name) }
+  { label: director.name }
 ], '../')}
 <main class="entity-page director-page" id="main-content">
   ${(() => {
@@ -5926,7 +6324,7 @@ ${generateBreadcrumb([
     if (lifespan) parts.push(escapeHtml(lifespan));
     const natList = (Array.isArray(director.nationality) ? director.nationality : [director.nationality]).filter(Boolean);
     if (natList.length) {
-      parts.push(natList.map(n => `<a href="../countries/${slugify(n)}.html" class="entity-meta-link">${escapeHtml(n)}</a>`).join(', '));
+      parts.push([...new Set(natList.map(normCountry))].map(n => countryLink(n)).join(', '));
     }
     if (director.primaryTechnique) parts.push(escapeHtml(director.primaryTechnique));
     return renderEntityHero({ entity: director, type: 'director', entityFilms: directorFilms, tagline: parts.join(' &middot; ') });
@@ -5941,6 +6339,7 @@ ${generateBreadcrumb([
     ${director.bio ? `<div class="entity-bio-block"><h3 class="entity-bio-label">Biography</h3><p>${escapeHtml(director.bio)}</p></div>` : ''}
     ${director.significance ? `<div class="entity-bio-block"><h3 class="entity-bio-label">Why they matter</h3><p>${escapeHtml(director.significance)}</p></div>` : ''}
     ${director.signatureStyle ? `<div class="entity-bio-block"><h3 class="entity-bio-label">How you'd recognize the work</h3><p>${escapeHtml(director.signatureStyle)}</p></div>` : ''}
+    ${director.sourcesNote ? `<p class="entity-sources">Sources: ${escapeHtml(director.sourcesNote)}</p>` : ''}
   </section>` : ''}
 
   ${/* Highlights — auto-derive 3-4 highest-confidence Verified films from
@@ -5965,11 +6364,9 @@ ${generateBreadcrumb([
           }
         });
       } else if (film.studio) {
-        const matchedStudio = studiosByName.get(film.studio.toLowerCase().trim());
-        if (matchedStudio && !workedWithStudios.has(matchedStudio.id)) {
-          workedWithStudios.set(matchedStudio.id, { studio: matchedStudio, count: 0 });
-        }
-        if (matchedStudio && workedWithStudios.has(matchedStudio.id)) {
+        for (const { studio: matchedStudio } of studioCredits(film)) {
+          if (!matchedStudio) continue;
+          if (!workedWithStudios.has(matchedStudio.id)) workedWithStudios.set(matchedStudio.id, { studio: matchedStudio, count: 0 });
           workedWithStudios.get(matchedStudio.id).count++;
         }
       }
@@ -6066,9 +6463,10 @@ function generateDirectorDetailPages() {
       }
     }
     if (f.director) {
-      for (const name of f.director.split(',')) {
-        const t = name.trim().toLowerCase();
-        if (t) linkedDirectorNames.add(t);
+      for (const name of splitCredits(f.director)) {
+        linkedDirectorNames.add(name.toLowerCase());
+        const d = resolveDirector(name);
+        if (d) linkedDirectorIds.add(d.id);
       }
     }
   }
@@ -6121,6 +6519,7 @@ ${FAVICON}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(series.name)} — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
+${socialTags({ title: `${series.name} — Global Animation Archive`, description, url: `${SITE_URL}/${getSeriesUrl(series)}`, list: seriesFilms })}
 ${fontHead('../')}
 <link rel="stylesheet" href="../${ASSET_URLS.css}">
 </head>
@@ -6133,36 +6532,23 @@ ${fontHead('../')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Series', url: 'series/index.html' },
-  { label: escapeHtml(series.name) }
+  { label: series.name }
 ], '../')}
 <main class="entity-page series-page" id="main-content">
-  <div class="entity-header">
-    <div class="entity-title-section">
-      <span class="entity-type-badge">${escapeHtml(typeLabel)}</span>
-      <h1 class="entity-name">${escapeHtml(series.name)}</h1>
-      ${series.country ? `<p class="entity-subtitle"><a href="../countries/${slugify(series.country)}.html" class="entity-meta-link">${escapeHtml(series.country)}</a></p>` : ''}
-      ${series.yearsActive ? `<p class="entity-dates">Years Active: ${escapeHtml(series.yearsActive)}</p>` : ''}
-    </div>
-  </div>
-
-  ${series.description ? `<div class="entity-description"><p>${escapeHtml(series.description)}</p></div>` : ''}
-  ${posterStrip(seriesFilms)}
-
-  <div class="entity-meta-grid">
-    ${studioInfo ? `
-    <div class="entity-meta-card">
-      <div class="meta-card-title">Studio</div>
-      <div class="meta-card-value">${studioInfo}</div>
-    </div>` : ''}
-    <div class="entity-meta-card">
-      <div class="meta-card-title">Entries in archive</div>
-      <div class="meta-card-value">${filmCount}${series.totalEntries && series.totalEntries > filmCount ? ` of ${series.totalEntries}` : ''}</div>
-    </div>
-    <div class="entity-meta-card">
-      <div class="meta-card-title">In Archive</div>
-      <div class="meta-card-value">${filmCount}</div>
-    </div>
-  </div>
+  ${facetHero({
+    typeHtml: `${escapeHtml(typeLabel)}${series.country ? ` &middot; ${countryLink(series.country)}` : ''}`,
+    name: series.name,
+    tagline: series.yearsActive ? `Years active: ${series.yearsActive}` : '',
+    intro: series.description || '',
+    list: seriesFilms,
+    // "10 of 15 entries catalogued": the franchise has 15 entries, 10 of them are in the archive.
+    countLabel: series.totalEntries && series.totalEntries > filmCount ? `of ${series.totalEntries} entries catalogued` : `${filmCount === 1 ? 'entry' : 'entries'} in the archive`,
+  })}
+  ${facetStatsRow(seriesFilms, [
+    ...(studioInfo ? [{ label: 'Studio', html: studioInfo }] : []),
+    { label: 'Techniques', cloud: countsOf(seriesFilms, f => f.technique).slice(0, 5).map(([t, n]) => ({ text: t, count: n, href: `../techniques/${slugify(t)}.html` })) },
+  ].filter(c => !c.cloud || c.cloud.length))}
+  ${facetDecadeHistogram(seriesFilms)}
 
   ${series.watchOrder ? `
   <div class="entity-watch-order">
@@ -6214,6 +6600,7 @@ ${FAVICON}
 <meta property="og:type" content="website">
 <meta property="og:title" content="Series & Universes — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
+${socialTags({ title: 'Series & Universes — Global Animation Archive', description, url: `${SITE_URL}/series/` })}
 ${fontHead('../')}
 <link rel="stylesheet" href="../${ASSET_URLS.css}">
 </head>
@@ -6451,7 +6838,7 @@ function generatePlatformPages() {
         const title = escapeHtml(film.titleEnglish || film.title || 'Untitled');
         const year = film.year || '';
         const cc = getCountryCode(film.country);
-        const director = film.director ? escapeHtml(film.director.split(',')[0].trim()) : '';
+        const director = film.director ? escapeHtml(splitCredits(film.director)[0] || '') : '';
         return `<article class="pick-card">
           <div class="pick-meta"><span class="pick-year">${year}</span><span class="pick-divider">·</span><span class="pick-country">${cc}</span><span class="pick-divider">·</span><span class="pick-platform">★ ${'★'.repeat((film.confidence || '').length - 1)}</span></div>
           <h3 class="pick-title"><a href="../${getFilmUrl(film)}">${title}</a></h3>
@@ -6686,9 +7073,14 @@ function generateSitemap(countriesWithFilms, techniquesWithFilms, decadesWithFil
       lastmod: film.lastUpdated?.split('T')[0] || BUILD_DATE
     });
   }
+  // Only list pages that were actually written: orphan studios/directors (no credited film) get no page,
+  // and a sitemap entry for them is a 404 to search engines.
+  const written = u => { const p = u.loc.slice(SITE_URL.length).replace(/^\//, '').replace(/\.html$/, '');
+    return !p || existsSync(`./dist/${p}.html`) || existsSync(`./dist/${p}/index.html`) || existsSync(`./dist/${p}`); };
+  const listed = [...urls.filter(written), { loc: `${SITE_URL}/about.html`, priority: '0.5', changefreq: 'monthly' }];   // about.html is written after the sitemap
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url>
+${listed.map(u => `  <url>
     <loc>${u.loc}</loc>
     <lastmod>${u.lastmod || BUILD_DATE}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
@@ -6706,6 +7098,9 @@ function generateAboutPage() {
 <meta name="description" content="Why the Global Animation Archive exists, how entries are researched and verified, and what the confidence ratings mean.">
 <link rel="canonical" href="${SITE_URL}/about.html">
 <meta property="og:title" content="About — Global Animation Archive"><meta property="og:url" content="${SITE_URL}/about.html"><meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 <meta name="twitter:card" content="summary_large_image">
 ${FAVICON}
 ${fontHead('')}
@@ -6937,6 +7332,10 @@ function generateLicensePage() {
 <meta name="description" content="Catalog data licensed under ${LICENSE.shortName}. Free to reuse with attribution. Films are © their respective rights-holders.">
 <link rel="canonical" href="${SITE_URL}/license.html">
 ${FAVICON}
+<meta property="og:type" content="website">
+<meta property="og:title" content="License &amp; Usage — Global Animation Archive">
+<meta property="og:description" content="Catalog data licensed under ${LICENSE.shortName}. Free to reuse with attribution.">
+${socialTags({ title: 'License & Usage — Global Animation Archive', description: `Catalog data licensed under ${LICENSE.shortName}. Free to reuse with attribution.`, url: `${SITE_URL}/license.html` })}
 ${FONT_HEAD}
 <link rel="stylesheet" href="${ASSET_URLS.css}">
 </head>
@@ -6996,7 +7395,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
 // Batch D2: module-level holder populated at the top of build() before
 // generateIndexPage() runs. index.html reads these as content-hashed
 // script URLs so we can serve the JS with immutable cache headers.
-const ASSET_URLS = { filmsIndex: 'films-index.js', app: 'app.js', css: 'styles.css' };
+const ASSET_URLS = { filmsIndex: 'films-index.js', app: 'app.js', css: 'styles.css', keywords: 'keywords-index.json' };
 
 // 240x360 thumbnails of every poster card for lists and grids (a full card
 // is ~45 KB; a thumbnail ~14 KB). Generated per build from the committed
@@ -7063,9 +7462,19 @@ function writeSlugRedirects(dir = './dist') {
       }
     }
   }
+  // Pages merged into another (duplicate films/directors/studios; scripts/research/merge-entities.mjs records
+  // them): the old URL goes to the kept page, or to the section index if the kept page has no page of its own.
+  const MERGED = './scripts/research/merged-pages.json';
+  let merged = 0;
+  if (fs.existsSync(MERGED)) for (const m of JSON.parse(fs.readFileSync(MERGED, 'utf8'))) {
+    const page = e => `${slugify(e.name)}-${e.id.slice(0, 8)}`;
+    const from = page(m.from); if (fs.existsSync(`${dir}/${m.kind}/${from}.html`)) continue;   // restored: page is back
+    const to = fs.existsSync(`${dir}/${m.kind}/${page(m.to)}.html`) ? `/${m.kind}/${page(m.to)}` : `/${m.kind}/`;
+    lines.push(`/${m.kind}/${from} ${to} 301`, `/${m.kind}/${from}.html ${to} 301`); merged++;
+  }
   const unique = [...new Set(lines)];
-  fs.writeFileSync(`${dir}/_redirects`, `# Generated by build-site.js: transliterated slugs (site audit #17)\n${unique.join('\n')}\n`);
-  console.log(`  ✓ _redirects: ${unique.length / 2} renamed pages redirected (301)`);
+  fs.writeFileSync(`${dir}/_redirects`, `# Generated by build-site.js: transliterated slugs (site audit #17) and merged duplicate pages\n${unique.join('\n')}\n`);
+  console.log(`  ✓ _redirects: ${unique.length / 2} renamed or merged pages redirected (301), ${merged} merged`);
 }
 
 async function build() {
@@ -7164,6 +7573,24 @@ async function build() {
     return (b.year || 0) - (a.year || 0);
   });
   const filmsIndexSource = buildFilmsIndexJs(sortedFilmsForIndex, studios, directorsData);
+  // Lazy-loaded keywords map (perf trim 2026-04-26): keywords pulled out
+  // of the slim catalog (~111 KB raw / ~30 KB gz off the critical path)
+  // and emitted as a separate JSON the client fetches on first interaction
+  // that needs them (search keystroke OR keyword filter open). Keyed by
+  // the same 8-char id used elsewhere on the client.
+  const keywordsIndex = {};
+  for (const f of sortedFilmsForIndex) {
+    if (Array.isArray(f.keywords) && f.keywords.length > 0) {
+      keywordsIndex[f.id] = f.keywords;   // full id: 8-char prefixes collide
+    }
+  }
+  // Content-hashed like the bundles: the client fetches it with cache:'force-cache', so a fixed
+  // URL would keep serving returning visitors last month's keywords after a data refresh.
+  const keywordsSource = JSON.stringify(keywordsIndex);
+  ASSET_URLS.keywords = `keywords-index-${contentHash(keywordsSource)}.json`;
+  writeFileSync(`./dist/${ASSET_URLS.keywords}`, keywordsSource);
+  console.log(`  ✓ ${ASSET_URLS.keywords} (${Object.keys(keywordsIndex).length} films, lazy-loaded, immutable)`);
+
   const appJsSource      = generateJS();
 
   const filmsIndexHash = contentHash(filmsIndexSource);
@@ -7176,21 +7603,8 @@ async function build() {
   console.log(`  ✓ ${ASSET_URLS.filmsIndex} (immutable, external catalog)`);
   console.log(`  ✓ ${ASSET_URLS.app} (immutable)`);
 
-  // Lazy-loaded keywords map (perf trim 2026-04-26): keywords pulled out
-  // of the slim catalog (~111 KB raw / ~30 KB gz off the critical path)
-  // and emitted as a separate JSON the client fetches on first interaction
-  // that needs them (search keystroke OR keyword filter open). Keyed by
-  // the same 8-char id used elsewhere on the client.
-  const keywordsIndex = {};
-  for (const f of sortedFilmsForIndex) {
-    if (Array.isArray(f.keywords) && f.keywords.length > 0) {
-      keywordsIndex[f.id.slice(0, 8)] = f.keywords;
-    }
-  }
-  writeFileSync('./dist/keywords-index.json', JSON.stringify(keywordsIndex));
-  console.log(`  ✓ keywords-index.json (${Object.keys(keywordsIndex).length} films, lazy-loaded)`);
 
-  writeFileSync('./dist/index.html', generateIndexPage());
+  writeFileSync('./dist/index.html', applyDefaultFacetCounts(generateIndexPage()));
   console.log('  ✓ index.html (paginated, first ' + FILMS_PER_PAGE + ' films)');
 
   // BUILD_SKIP_FILMS=1 short-circuits the per-film page loop. Used by the
