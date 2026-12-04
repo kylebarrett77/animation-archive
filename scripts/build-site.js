@@ -3380,7 +3380,20 @@ html[data-view=list] #film-grid,html[data-view=list] .grid-sort{display:none}
 .poster-strip-item{display:block;min-width:0}
 .poster-strip-item .poster-frame{transition:transform .12s ease}
 .poster-strip-item:hover .poster-frame{transform:translateY(-2px)}
-@media(max-width:768px){.catalog-bar{padding:var(--space-5) var(--space-4) 0}.catalog-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}.row-thumb{flex-basis:34px;width:34px}.pick-poster,.featured-picks .pick-card--poster>.pick-poster{flex-basis:72px}.poster-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.related-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}`;
+@media(max-width:768px){.catalog-bar{padding:var(--space-5) var(--space-4) 0}.catalog-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}.row-thumb{flex-basis:34px;width:34px}.pick-poster,.featured-picks .pick-card--poster>.pick-poster{flex-basis:72px}.poster-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.related-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+/* Print: a film, director or studio page prints as a clean research record — no navigation, filters,
+   library buttons or related-film grids; watch and source links print their address. */
+@media print{
+.skip-link,.masthead-top,.main-nav,.stats-bar,.sidebar,.sidebar-overlay,.mobile-filter-toggle,.back-to-top,.search-box,.search-actions,.keyboard-hints,.library-hint,.row-library,.row-lib-btn,.random-btn,.load-more-btn,.view-toggle-btn,.clear-all-btn,.drawer-close-bar,.related-section,.related-films,.footer-links,.footer-rss,.footer-random,.footer-report{display:none!important}
+body{background:#fff;color:#000;font-size:11pt}
+.main-layout{display:block}
+.masthead{border:0}.masthead-main{padding:0 0 12pt}
+a{color:#000}
+.detail-watch-btn[href^="http"]::after,.detail-section a[href^="http"]::after,.sources-list a[href^="http"]::after,.entity-bio a[href^="http"]::after{content:" <" attr(href) ">";font-size:8pt;word-break:break-all;font-weight:400}
+.poster-frame img{max-height:3in;width:auto}
+.detail-section,.data-row,.entity-bio-block,tr{break-inside:avoid}
+h1,h2,h3{break-after:avoid}
+}`;
 }
 
 function generateJS() {
