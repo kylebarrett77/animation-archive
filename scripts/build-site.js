@@ -777,6 +777,27 @@ function nameKey(s) {
 }
 const directorsByKey = new Map();
 directorsData.forEach(d => { const k = nameKey(d.name); if (k && !directorsByKey.has(k)) directorsByKey.set(k, d); });
+// Does a film credit this director (relation or text credit), ignoring spelling variants?
+const directorKeyCache = new WeakMap();
+function filmDirectorKeys(f) {
+  let ks = directorKeyCache.get(f);
+  if (!ks) {
+    ks = new Set([...(f.directorEntities || []).map(d => nameKey(d.name)), ...splitCredits(f.director).map(nameKey)]);
+    directorKeyCache.set(f, ks);
+  }
+  return ks;
+}
+const textDirectorIds = new WeakMap();
+function filmTextDirectorIds(f) {
+  let ids = textDirectorIds.get(f);
+  if (!ids) { ids = new Set(splitCredits(f.director).map(resolveDirector).filter(Boolean).map(d => d.id)); textDirectorIds.set(f, ids); }
+  return ids;
+}
+const nameKeyMemo = new Map();
+function nameKeyCached(n) { let k = nameKeyMemo.get(n); if (k === undefined) { k = nameKey(n); nameKeyMemo.set(n, k); } return k; }
+function filmHasDirector(f, name) {
+  return filmDirectorKeys(f).has(nameKeyCached(name));
+}
 function resolveDirector(name) {
   return directorsByName.get(String(name).toLowerCase().trim()) || directorsByKey.get(nameKey(name)) || null;
 }
@@ -1507,7 +1528,7 @@ function generateFeaturedPicksPanel(filmsByIdMap) {
     const country = escapeHtml(film.country || '');
     const year = film.year || '';
     const cc = getCountryCode(film.country);
-    const director = film.director ? escapeHtml(film.director.split(',')[0].trim()) : '';
+    const director = film.director ? escapeHtml(splitCredits(film.director)[0] || '') : '';
     const platform = escapeHtml(link.platform || 'a free archive');
     return `
     <article class="pick-card pick-card--poster">
@@ -1580,14 +1601,7 @@ function getRelatedFilms(currentFilm, allFilms, category, value, count = 5) {
     const directorName = value.toLowerCase().trim();
     matches = allFilms.filter(f => {
       if (f.id === currentFilm.id) return false;
-      // Check directorEntities
-      if (f.directorEntities && f.directorEntities.some(d => d.name.toLowerCase().trim() === directorName)) return true;
-      // Check director text field (comma-separated)
-      if (f.director) {
-        const directors = f.director.split(',').map(d => d.trim().toLowerCase());
-        if (directors.includes(directorName)) return true;
-      }
-      return false;
+      return filmHasDirector(f, value);
     });
   } else {
     return [];
@@ -1671,19 +1685,16 @@ function generateRelatedFilmsSection(film) {
   }
 
   // More by Director
-  const primaryDirector = film.directorEntities?.[0]?.name || (film.director ? film.director.split(',')[0].trim() : null);
+  const primaryDirector = film.directorEntities?.[0]?.name || splitCredits(film.director)[0] || null;
   if (primaryDirector) {
     const directorFilms = getRelatedFilms(film, films, 'director', primaryDirector, 5);
     if (directorFilms.length >= 2) {
       // Get total films by this director
       const directorNameLower = primaryDirector.toLowerCase();
-      const totalDirector = films.filter(f =>
-        (f.directorEntities && f.directorEntities.some(d => d.name.toLowerCase() === directorNameLower)) ||
-        (f.director && f.director.split(',').map(d => d.trim().toLowerCase()).includes(directorNameLower))
-      ).length;
+      const totalDirector = films.filter(f => filmHasDirector(f, primaryDirector)).length;
 
       // Try to get director entity for linking
-      const directorEntity = film.directorEntities?.[0] ? directorMap.get(film.directorEntities[0].id) : directorsByName.get(directorNameLower);
+      const directorEntity = film.directorEntities?.[0] ? directorMap.get(film.directorEntities[0].id) : resolveDirector(primaryDirector);
       const directorLink = directorEntity ? `../${getDirectorUrl(directorEntity)}` : `../directors/index.html`;
 
       sections.unshift({ // Add near beginning since it's highly relevant
@@ -1727,7 +1738,7 @@ function generateRelatedFilmsSection(film) {
         <a href="${getFilmFilename(f)}" class="related-card">
           ${posterThumb(f, '../', { sizes: '(max-width:768px) 30vw, 150px', label: 'title' })}
           <span class="related-title">${escapeHtml(f.titleEnglish) || 'Untitled'}</span>
-          <span class="related-meta">${f.year || '?'}${f.director ? ` · ${escapeHtml(f.director.split(',')[0].trim())}` : ''}</span>
+          <span class="related-meta">${f.year || '?'}${f.director ? ` · ${escapeHtml(splitCredits(f.director)[0] || '')}` : ''}</span>
           ${indicator}
         </a>`;
         }).join('')}
@@ -5913,8 +5924,8 @@ ${generateBreadcrumb([
           }
         });
       } else if (film.director) {
-        film.director.split(',').map(n => n.trim()).forEach(name => {
-          const matchedDirector = directorsByName.get(name.toLowerCase());
+        splitCredits(film.director).forEach(name => {
+          const matchedDirector = resolveDirector(name);
           if (matchedDirector && !workedWithDirectors.has(matchedDirector.id)) {
             workedWithDirectors.set(matchedDirector.id, { director: matchedDirector, count: 0 });
           }
@@ -6134,7 +6145,8 @@ function generateDirectorDetailPage(director) {
   const directorNameLower = director.name.toLowerCase();
   const directorFilms = films.filter(f =>
     (f.directorEntities && f.directorEntities.some(d => d.id === director.id)) ||
-    (f.director && splitCredits(f.director).some(n => n.toLowerCase() === directorNameLower || resolveDirector(n) === director))
+    (f.director && filmTextDirectorIds(f).has(director.id)) ||
+    (f.director && splitCredits(f.director).some(n => n.toLowerCase() === directorNameLower))
   ).sort((a, b) => (a.year || 0) - (b.year || 0));
 
   const filmCount = directorFilms.length;
@@ -6317,9 +6329,10 @@ function generateDirectorDetailPages() {
       }
     }
     if (f.director) {
-      for (const name of f.director.split(',')) {
-        const t = name.trim().toLowerCase();
-        if (t) linkedDirectorNames.add(t);
+      for (const name of splitCredits(f.director)) {
+        linkedDirectorNames.add(name.toLowerCase());
+        const d = resolveDirector(name);
+        if (d) linkedDirectorIds.add(d.id);
       }
     }
   }
@@ -6688,7 +6701,7 @@ function generatePlatformPages() {
         const title = escapeHtml(film.titleEnglish || film.title || 'Untitled');
         const year = film.year || '';
         const cc = getCountryCode(film.country);
-        const director = film.director ? escapeHtml(film.director.split(',')[0].trim()) : '';
+        const director = film.director ? escapeHtml(splitCredits(film.director)[0] || '') : '';
         return `<article class="pick-card">
           <div class="pick-meta"><span class="pick-year">${year}</span><span class="pick-divider">·</span><span class="pick-country">${cc}</span><span class="pick-divider">·</span><span class="pick-platform">★ ${'★'.repeat((film.confidence || '').length - 1)}</span></div>
           <h3 class="pick-title"><a href="../${getFilmUrl(film)}">${title}</a></h3>
