@@ -2016,6 +2016,31 @@ function generateTableRows(filmList, opts = '') {
   }).join('\n');
 }
 
+// The sidebar's server-rendered counts must match what a click shows before the catalogue loads
+// (it loads after 2 s, then updateFacetCounts takes over). The default view hides unreleased titles and
+// mainstream US/Japanese TV (K1), so count only the films visible by default, by the client's rules.
+function applyDefaultFacetCounts(html) {
+  const shown = films.filter(f => !isHiddenByDefault(f));
+  const values = {
+    format: f => [f.format], country: f => [f.country], technique: f => f.technique || [], genre: f => f.genres || [],
+    decade: f => [String(f.year ? Math.floor(f.year / 10) * 10 : 0)], keyword: f => f.keywords || [],
+    platform: f => [...new Set((f.watchLinks || []).filter(l => l && l.platform && isVisible(l)).map(l => l.platform))],
+    'payment-tier': f => [paymentTierForFilm(f)], watchable: f => hasWatchLinks(f) ? ['true'] : [],
+    verified: f => (f.watchLinks || []).some(l => l && l.url && isWatchable(l)) ? ['true'] : [],
+    subtitles: f => f.hasSubtitles ? ['true'] : [],
+  };
+  const counts = {};
+  for (const [t, fn] of Object.entries(values)) { const c = counts[t] = {}; for (const f of shown) for (const v of fn(f)) if (v != null) c[v] = (c[v] || 0) + 1; }
+  counts.everything = { true: films.length - shown.length };
+  return html.replace(/(<div class="filter-item[^"]*" data-filter-type="([a-z-]+)" data-filter-value="([^"]*)"[^>]*>[\s\S]*?<span class="count">)([^<]*)(<\/span>)/g,
+    (m, pre, type, value, old, post) => {
+      const c = counts[type]; if (!c) return m;
+      const v = type === 'decade' ? String(parseInt(value)) : value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+      const n = c[v] || 0;
+      return pre + (type === 'everything' ? '+' : '') + n.toLocaleString('en-US') + post;
+    });
+}
+
 function generateFilterItems(items, type) {
   // Every value is listed (the header shows the full count); long lists collapse behind "+ N more".
   return items.map(item => {
@@ -7472,7 +7497,7 @@ async function build() {
   writeFileSync('./dist/keywords-index.json', JSON.stringify(keywordsIndex));
   console.log(`  ✓ keywords-index.json (${Object.keys(keywordsIndex).length} films, lazy-loaded)`);
 
-  writeFileSync('./dist/index.html', generateIndexPage());
+  writeFileSync('./dist/index.html', applyDefaultFacetCounts(generateIndexPage()));
   console.log('  ✓ index.html (paginated, first ' + FILMS_PER_PAGE + ' films)');
 
   // BUILD_SKIP_FILMS=1 short-circuits the per-film page loop. Used by the
