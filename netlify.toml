@@ -87,6 +87,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Lazy-loaded keyword map, content-hashed the same way (keywords-index-<hash>.json).
+[[headers]]
+  for = "/keywords-index-*.json"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 [[headers]]
   for = "/*.html"
   [headers.values]

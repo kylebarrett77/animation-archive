@@ -3549,7 +3549,7 @@ let keywordsLoading=null;
 function loadKeywords(){
   if(keywordsLoaded)return Promise.resolve(keywordsCache);
   if(keywordsLoading)return keywordsLoading;
-  keywordsLoading=fetch('/keywords-index.json',{cache:'force-cache'})
+  keywordsLoading=fetch(${JSON.stringify('/' + ASSET_URLS.keywords)},{cache:'force-cache'})
     .then(r=>r.ok?r.json():{})
     .then(data=>{keywordsCache=data||{};keywordsLoaded=true;return keywordsCache;})
     .catch(()=>{keywordsLoaded=true;return keywordsCache;});
@@ -7375,7 +7375,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
 // Batch D2: module-level holder populated at the top of build() before
 // generateIndexPage() runs. index.html reads these as content-hashed
 // script URLs so we can serve the JS with immutable cache headers.
-const ASSET_URLS = { filmsIndex: 'films-index.js', app: 'app.js', css: 'styles.css' };
+const ASSET_URLS = { filmsIndex: 'films-index.js', app: 'app.js', css: 'styles.css', keywords: 'keywords-index.json' };
 
 // 240x360 thumbnails of every poster card for lists and grids (a full card
 // is ~45 KB; a thumbnail ~14 KB). Generated per build from the committed
@@ -7553,6 +7553,24 @@ async function build() {
     return (b.year || 0) - (a.year || 0);
   });
   const filmsIndexSource = buildFilmsIndexJs(sortedFilmsForIndex, studios, directorsData);
+  // Lazy-loaded keywords map (perf trim 2026-04-26): keywords pulled out
+  // of the slim catalog (~111 KB raw / ~30 KB gz off the critical path)
+  // and emitted as a separate JSON the client fetches on first interaction
+  // that needs them (search keystroke OR keyword filter open). Keyed by
+  // the same 8-char id used elsewhere on the client.
+  const keywordsIndex = {};
+  for (const f of sortedFilmsForIndex) {
+    if (Array.isArray(f.keywords) && f.keywords.length > 0) {
+      keywordsIndex[f.id] = f.keywords;   // full id: 8-char prefixes collide
+    }
+  }
+  // Content-hashed like the bundles: the client fetches it with cache:'force-cache', so a fixed
+  // URL would keep serving returning visitors last month's keywords after a data refresh.
+  const keywordsSource = JSON.stringify(keywordsIndex);
+  ASSET_URLS.keywords = `keywords-index-${contentHash(keywordsSource)}.json`;
+  writeFileSync(`./dist/${ASSET_URLS.keywords}`, keywordsSource);
+  console.log(`  ✓ ${ASSET_URLS.keywords} (${Object.keys(keywordsIndex).length} films, lazy-loaded, immutable)`);
+
   const appJsSource      = generateJS();
 
   const filmsIndexHash = contentHash(filmsIndexSource);
@@ -7565,19 +7583,6 @@ async function build() {
   console.log(`  ✓ ${ASSET_URLS.filmsIndex} (immutable, external catalog)`);
   console.log(`  ✓ ${ASSET_URLS.app} (immutable)`);
 
-  // Lazy-loaded keywords map (perf trim 2026-04-26): keywords pulled out
-  // of the slim catalog (~111 KB raw / ~30 KB gz off the critical path)
-  // and emitted as a separate JSON the client fetches on first interaction
-  // that needs them (search keystroke OR keyword filter open). Keyed by
-  // the same 8-char id used elsewhere on the client.
-  const keywordsIndex = {};
-  for (const f of sortedFilmsForIndex) {
-    if (Array.isArray(f.keywords) && f.keywords.length > 0) {
-      keywordsIndex[f.id] = f.keywords;   // full id: 8-char prefixes collide
-    }
-  }
-  writeFileSync('./dist/keywords-index.json', JSON.stringify(keywordsIndex));
-  console.log(`  ✓ keywords-index.json (${Object.keys(keywordsIndex).length} films, lazy-loaded)`);
 
   writeFileSync('./dist/index.html', applyDefaultFacetCounts(generateIndexPage()));
   console.log('  ✓ index.html (paginated, first ' + FILMS_PER_PAGE + ' films)');
