@@ -33,7 +33,7 @@ const ENGLISH = new Set(['USA', 'UK', 'Canada', 'Australia', 'New Zealand', 'Ire
 const TLD = { Bulgaria: 'bg', 'East Germany': 'de', Germany: 'de', Iran: 'ir', Brazil: 'br', Spain: 'es', France: 'fr', Italy: 'it', Japan: 'jp', China: 'cn', Taiwan: 'tw', 'South Korea': 'kr', Russia: 'ru', USSR: 'ru',
   Poland: 'pl', Hungary: 'hu', Czechoslovakia: 'cz', 'Czech Republic': 'cz', Slovakia: 'sk', Croatia: 'hr', Serbia: 'rs', Yugoslavia: 'rs', Romania: 'ro', Estonia: 'ee', Latvia: 'lv', Lithuania: 'lt', Ukraine: 'ua',
   Portugal: 'pt', Netherlands: 'nl', Belgium: 'be', Sweden: 'se', Norway: 'no', Denmark: 'dk', Finland: 'fi', Turkey: 'tr', Israel: 'il', Egypt: 'eg', India: 'in', Mexico: 'mx', Argentina: 'ar', Cuba: 'cu',
-  Chile: 'cl', Colombia: 'co', Vietnam: 'vn', Thailand: 'th', Indonesia: 'id', Malaysia: 'my', Philippines: 'ph', Greece: 'gr', Austria: 'at', Switzerland: 'ch' };
+  Chile: 'cl', Colombia: 'co', Vietnam: 'vn', Thailand: 'th', Indonesia: 'id', Malaysia: 'my', Philippines: 'ph', Greece: 'gr', Austria: 'at', Switzerland: 'ch', Iceland: 'is', Slovenia: 'si', 'Bosnia and Herzegovina': 'ba', Montenegro: 'me', 'North Macedonia': 'mk' };
 const isNative = (s, country) => {
   // Look through Wayback copies (web.archive.org/web/<ts>/<original>) to the original host.
   const orig = String(s.url || '').replace(/^https?:\/\/web\.archive\.org\/web\/[^/]+\//, '');
