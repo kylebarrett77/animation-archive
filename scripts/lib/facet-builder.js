@@ -122,6 +122,9 @@ ${FAVICON}
 <meta property="og:url" content="${SITE_URL}/${slug}/${valueSlug}.html">
 <meta property="og:site_name" content="Global Animation Archive">
 <meta property="og:image" content="${SITE_URL}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(ogTitle)}">
 <meta name="twitter:description" content="${escapeHtml(ogDescription)}">
@@ -230,6 +233,16 @@ ${FAVICON}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(label)} — Global Animation Archive">
 <meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${SITE_URL}/${slug}/">
+<meta property="og:site_name" content="Global Animation Archive">
+<meta property="og:image" content="${SITE_URL}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Global Animation Archive">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(label)} — Global Animation Archive">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${SITE_URL}/og-image.png">
 ${deps.FONT_HEAD || ''}
 <link rel="stylesheet" href="../${deps.CSS_HREF || 'styles.css'}">
 </head>
