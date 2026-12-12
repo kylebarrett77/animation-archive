@@ -35,7 +35,7 @@ for (const s of sessions) for (const f of readdirSync(`${WORK_DIR}/${s}`).filter
 const overrides = sessions.flatMap(s => existsSync(`${WORK_DIR}/${s}/overrides.json`) ? JSON.parse(readFileSync(`${WORK_DIR}/${s}/overrides.json`, 'utf8')).map(o => ({ ...o, session: +s.slice(7) })) : []);
 // Which Active rules speak to a field (by keyword in the rule, its example or Enforced By).
 const FIELD_WORDS = { Country: /country|creative origin/i, Confidence: /confidence|★/i, watchLinks: /watch link/i, Year: /year/i, Director: /director/i, directors: /director|nationality|text only/i,
-  studios: /studio/i, 'Original Title': /title|script/i, 'Alternate Titles': /title/i, Technique: /technique|hybrid|mixed/i, Format: /format|series|season|feature/i, series: /series|sequel/i,
+  studios: /studio/i, Studio: /studio/i, 'Original Title': /title|script/i, 'Alternate Titles': /title/i, Technique: /technique|hybrid|mixed/i, Format: /format|series|season|feature/i, series: /series|sequel/i,
   IMDB: /imdb/i, Wikipedia: /wikipedia/i, Notes: /notes/i, icon: /emoji|icon/i, Runtime: /runtime|length/i };
 const NARRATIVE = new Set(['Synopsis', 'Historical Context', 'Notes', 'Key Credits', 'Research Sources', 'Runtime']);   // prose edits are expected, not a rule signal
 const byField = new Map();
