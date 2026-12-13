@@ -261,6 +261,9 @@ const seriesMap = new Map(seriesData.map(s => [s.id, s]));
 const BUILD_DATE = new Date().toISOString().split('T')[0];
 const BUILD_TIMESTAMP = new Date().toISOString();
 const SITE_URL = 'https://animationarchive.netlify.app';
+// IndexNow key (public by design: search engines fetch /<key>.txt to confirm
+// the site owns pings sent by scripts/indexnow.js).
+const INDEXNOW_KEY = 'c6a2b272388336cdb1e443b6bb691637';
 /** Split a comma/semicolon list on top-level separators only, so
  *  "Wikipedia (Payut Ngaokrachang, Thai animation)" stays one item. */
 function splitTopLevel(text) {
@@ -2212,7 +2215,7 @@ function generateIndexPage() {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Global Animation Archive — Watch World Animation</title>
+<title>Global Animation Archive — Where to Watch World Animation</title>
 <meta name="description" content="${stats.watchable.toLocaleString()} animated films you can watch right now &mdash; from ${Object.keys(stats.countries).length} countries, across ${stats.platformsSorted.length} platforms. Verified watch links from free archives to streaming services you already have.">
 <meta name="keywords" content="watch animated films, world animation streaming, international animation database, free animated films, where to watch anime, animation archive, world cinema">
 <link rel="canonical" href="${SITE_URL}/">
@@ -2505,6 +2508,48 @@ function linkifySource(raw) {
   return `<span class="source-chip source-chip--plain">${escapeHtml(trimmed)}</span>`;
 }
 
+
+// ---------- Search titles & descriptions ----------
+// What people type: "<title> <year> animated film", "where to watch <title>",
+// "<country> animation". Titles put those words first and stay near 60
+// characters (Google cuts longer ones and shows the site name itself);
+// descriptions lead with the facts and where to watch, then the synopsis,
+// cut at a word boundary.
+const THE_COUNTRIES = new Set(['Netherlands', 'USA', 'United States', 'UK', 'United Kingdom', 'UAE', 'Philippines', 'Czech Republic', 'Soviet Union', 'Dominican Republic', 'Democratic Republic of the Congo', 'Central African Republic', 'Ivory Coast', 'Bahamas', 'Gambia', 'Maldives']);
+const fromCountry = c => c ? `${THE_COUNTRIES.has(c) ? 'the ' : ''}${c}` : '';
+function cutWords(text, max) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  return cut.slice(0, Math.max(cut.lastIndexOf(' '), max * 0.6)).replace(/[\s,;:–—-]+$/, '') + '…';
+}
+function filmKind(film) {
+  const f = film.format === 'Series' ? 'animated series' : film.format === 'Short' ? 'animated short' : film.format === 'Feature' ? 'animated feature' : 'animated film';
+  return f;
+}
+function filmSearchTitle(film) {
+  const name = `${film.titleEnglish || 'Untitled'}${film.year ? ` (${film.year})` : ''}`;
+  const kind = filmKind(film);
+  const options = [
+    `${name} — ${kind} from ${fromCountry(film.country)}`,
+    `${name} — ${kind}`,
+    name,
+  ].filter(o => !o.endsWith('from '));
+  return options.find(o => o.length <= 66) || options[options.length - 1];
+}
+function filmSearchDescription(film) {
+  const techs = (film.technique || []).filter(t => t && !/unknown|other/i.test(t));
+  const orig = film.originalTitle && film.originalTitle !== 'N/A' && film.originalTitle !== film.titleEnglish ? `${film.originalTitle} (${film.titleEnglish})` : (film.titleEnglish || 'Untitled');
+  const by = film.director && !/^(unknown|n\/a)$/i.test(film.director) ? ` by ${film.director.split(',').slice(0, 2).join(' and ').trim()}` : '';
+  let lead = `${orig}${film.year ? `, ${film.year}` : ''}: ${techs.length ? techs.slice(0, 2).join(' / ') + ' ' : ''}${filmKind(film).replace('animated ', 'animated ')}${film.country ? ` from ${fromCountry(film.country)}` : ''}${by}.`;
+  const links = (film.watchLinks || []).filter(isVisible);
+  const free = links.filter(l => /free/i.test(l.accessType || '')).map(l => l.platform);
+  const where = links.length
+    ? (free.length ? ` Watch free on ${[...new Set(free)].slice(0, 2).join(' and ')}.` : ` Where to watch: ${[...new Set(links.map(l => l.platform))].slice(0, 2).join(', ')}.`)
+    : '';
+  return cutWords(`${lead}${where} ${film.synopsis || ''}`, 158);
+}
+
 function generateFilmPage(film) {
   const techniques = film.technique?.join(', ') || 'Unknown';
   const specs = [film.format, film.color, film.sound].filter(Boolean).join(' · ');
@@ -2523,15 +2568,15 @@ function generateFilmPage(film) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(film.titleEnglish || 'Untitled')} (${film.year || '?'}) — Global Animation Archive</title>
-<meta name="description" content="${escapeHtml(description.substring(0, 160))}">
+<title>${escapeHtml(filmSearchTitle(film))}</title>
+<meta name="description" content="${escapeHtml(filmSearchDescription(film))}">
 <link rel="canonical" href="${SITE_URL}/${getFilmUrl(film)}">
 ${FAVICON}
 
 <!-- Open Graph -->
 <meta property="og:type" content="video.movie">
 <meta property="og:title" content="${escapeHtml(film.titleEnglish || 'Untitled')} (${film.year || '?'})">
-<meta property="og:description" content="${escapeHtml(description.substring(0, 200))}">
+<meta property="og:description" content="${escapeHtml(filmSearchDescription(film))}">
 <meta property="og:url" content="${SITE_URL}/${getFilmUrl(film)}">
 <meta property="og:site_name" content="Global Animation Archive">
 ${film.poster && film.poster.file
@@ -4417,13 +4462,13 @@ function generateCountryPage(country, countryFilms) {
   const formatsSorted = Object.entries(formats).sort((a, b) => b[1] - a[1]);
 
   const countryCode = getCountryCode(country);
-  const description = `Explore ${countryFilms.length} animated films from ${country}. Discover ${techniquesSorted[0]?.[0] || 'various'} animation and more from the Global Animation Archive.`;
+  const description = cutWords(`${countryFilms.length} animated films from ${fromCountry(country)}${yearRange ? `, ${yearRange}` : ''}: ${formatsSorted.slice(0, 3).map(([f, n]) => `${n} ${f === 'Series' ? 'series' : f.toLowerCase() + 's'}`).join(', ')}. ${watchable ? `${watchable} you can watch online, with verified links. ` : ''}Directors, studios, history and where to watch.`, 158);
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(country)} Animation — Global Animation Archive</title>
+<title>${escapeHtml(country)} Animation: ${countryFilms.length} Animated Films & Where to Watch</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/countries/${slugify(country)}.html">
 ${FAVICON}
@@ -4759,7 +4804,7 @@ function generateTechniquePage(technique, techniqueFilms) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(technique)} Animation — Global Animation Archive</title>
+<title>${escapeHtml(technique)} Animation: Films from Around the World</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/techniques/${slugify(technique)}.html">
 ${FAVICON}
@@ -5265,7 +5310,7 @@ function generateDecadePage(decade, decadeFilms, presentDecades = []) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${decadeLabel} Animation — Global Animation Archive</title>
+<title>${decadeLabel} Animation: Animated Films of the Decade</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/decades/${decade}s.html">
 ${FAVICON}
@@ -5987,7 +6032,7 @@ function generateStudioPage(studio) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(studio.name)} — Global Animation Archive</title>
+<title>${escapeHtml(studio.name)} — Animation Studio Filmography</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/${getStudioUrl(studio)}">
 ${FAVICON}
@@ -6295,7 +6340,7 @@ function generateDirectorDetailPage(director) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(director.name)} — Global Animation Archive</title>
+<title>${escapeHtml(director.name)} — Animated Films & Filmography</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/${getDirectorUrl(director)}">
 ${FAVICON}
@@ -6512,7 +6557,7 @@ function generateSeriesPage(series) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(series.name)} — Global Animation Archive</title>
+<title>${escapeHtml(series.name)} — Animated Series & Films</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/${getSeriesUrl(series)}">
 ${FAVICON}
@@ -7700,6 +7745,7 @@ async function build() {
   console.log(`  ✓ sitemap.xml (${totalUrls} URLs)`);
 
   writeFileSync('./dist/robots.txt', generateRobotsTxt());
+  writeFileSync(`./dist/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   console.log('  ✓ robots.txt');
 
   writeFileSync('./dist/feed.xml', generateRssFeed());
