@@ -1,5 +1,5 @@
 {
-  "total": 2627,
+  "total": 2657,
   "countries": {
     "France": 106,
     "India": 21,
@@ -19,7 +19,7 @@
     "Hong Kong": 6,
     "Mexico": 29,
     "Turkey": 4,
-    "Norway": 12,
+    "Norway": 19,
     "Vietnam": 22,
     "Canada": 72,
     "Malaysia": 17,
@@ -30,21 +30,21 @@
     "Germany": 15,
     "Montenegro": 1,
     "Croatia": 5,
+    "Netherlands": 32,
     "Italy": 12,
     "Czech Republic": 11,
     "Estonia": 24,
+    "Egypt": 26,
     "Portugal": 16,
     "UK": 70,
     "Other": 7,
     "Zambia": 4,
-    "Egypt": 19,
     "Belgium": 11,
     "Hungary": 29,
     "South Africa": 14,
     "Kenya": 5,
     "Colombia": 5,
     "Ireland": 14,
-    "Netherlands": 22,
     "UAE": 5,
     "Iran": 22,
     "Romania": 14,
@@ -56,7 +56,7 @@
     "Cuba": 12,
     "Argentina": 7,
     "Israel": 4,
-    "Sweden": 13,
+    "Sweden": 19,
     "Denmark": 5,
     "Czechoslovakia": 53,
     "USSR": 109,
@@ -65,29 +65,29 @@
     "Yugoslavia": 68
   },
   "techniques": {
-    "CGI": 354,
-    "2D Digital": 646,
-    "Mixed": 201,
-    "2D Cel": 1297,
-    "Stop Motion": 184,
+    "CGI": 366,
+    "2D Digital": 650,
+    "Mixed": 207,
+    "2D Cel": 1302,
+    "Stop Motion": 186,
     "Cutout": 108,
     "Experimental": 111,
-    "Rotoscope": 27,
-    "Puppet": 137,
+    "Rotoscope": 28,
+    "Puppet": 140,
     "Clay": 16,
-    "Documentary": 15,
+    "Documentary": 19,
     "Paint on Glass": 9,
     "Ink-Wash": 7,
     "Pixilation": 8,
     "Sand": 3,
     "Paper Cut": 10,
-    "Silhouette": 8,
+    "Silhouette": 9,
     "Direct on Film": 17
   },
   "formats": {
-    "Series": 1074,
-    "Feature": 675,
-    "Short": 857,
+    "Series": 1079,
+    "Feature": 683,
+    "Short": 874,
     "Segment": 21
   },
   "decades": {
@@ -95,35 +95,35 @@
     "1920": 17,
     "1930": 36,
     "1940": 54,
-    "1950": 130,
-    "1960": 216,
-    "1970": 271,
-    "1980": 408,
-    "1990": 329,
-    "2000": 401,
-    "2010": 411,
-    "2020": 349
+    "1950": 131,
+    "1960": 217,
+    "1970": 273,
+    "1980": 411,
+    "1990": 332,
+    "2000": 408,
+    "2010": 418,
+    "2020": 355
   },
   "genres": {
-    "Adventure": 1206,
-    "Drama": 778,
-    "Comedy": 835,
+    "Adventure": 1215,
+    "Drama": 786,
+    "Comedy": 852,
     "Cosmic Horror": 14,
     "Mecha": 197,
     "Military Sci-Fi": 103,
     "Anthology": 55,
-    "Philosophical": 268,
+    "Philosophical": 271,
     "Cyberpunk": 85,
-    "Thriller": 190,
+    "Thriller": 191,
     "Post-Apocalyptic": 72,
-    "Noir": 33,
+    "Noir": 34,
     "Space Opera": 206,
-    "Dystopia": 90,
+    "Dystopia": 91,
     "Hard Sci-Fi": 102,
-    "Documentary": 57,
+    "Documentary": 62,
     "Horror": 159,
-    "Experimental": 315,
-    "Satire": 273,
+    "Experimental": 322,
+    "Satire": 279,
     "First Contact": 14,
     "Psychedelic": 38,
     "Utopia": 7,
@@ -137,51 +137,51 @@
     "Earth (Future)": 313,
     "What Is Human": 62,
     "Humanity": 27,
-    "Childhood": 604,
-    "War": 503,
+    "Childhood": 612,
+    "War": 504,
     "Gods": 99,
-    "Violent": 188,
+    "Violent": 192,
     "Underwater": 41,
-    "Coexistence": 53,
+    "Coexistence": 54,
     "Spaceship": 177,
-    "Survival": 386,
-    "Memory": 97,
+    "Survival": 388,
+    "Memory": 101,
     "Isolation": 107,
-    "Bleak": 261,
+    "Bleak": 262,
     "Mecha": 175,
-    "Wordless": 123,
-    "Ecological": 103,
-    "Hopeful": 688,
-    "Identity": 467,
-    "Consciousness": 91,
-    "Religion": 57,
-    "Family": 474,
-    "Freedom": 179,
-    "Space": 343,
+    "Wordless": 125,
+    "Ecological": 105,
+    "Hopeful": 690,
+    "Identity": 472,
+    "Consciousness": 93,
+    "Religion": 59,
+    "Family": 481,
+    "Freedom": 182,
+    "Space": 344,
     "Aliens": 407,
     "Cyborgs": 82,
     "Corporations": 75,
-    "Class": 163,
-    "Androids": 44,
+    "Class": 167,
+    "Androids": 45,
     "Wasteland": 53,
-    "Virtual World": 48,
+    "Virtual World": 49,
     "Simulation": 18,
     "Parallel Dimension": 52,
-    "Surreal": 489,
-    "Loneliness": 54,
-    "Connection": 248,
-    "Rebellion": 197,
-    "Government": 179,
-    "Psychological": 65,
-    "Monsters": 235,
-    "Detective": 40,
-    "Extinction": 24,
+    "Surreal": 495,
+    "Loneliness": 56,
+    "Connection": 255,
+    "Rebellion": 199,
+    "Government": 180,
+    "Psychological": 67,
+    "Monsters": 237,
+    "Detective": 42,
+    "Extinction": 25,
     "Genetic Engineering": 29,
     "School": 64,
-    "Death": 261,
-    "Music": 107,
+    "Death": 266,
+    "Music": 114,
     "Alien Planet": 154,
-    "Control": 206,
+    "Control": 207,
     "Time Loop": 14,
     "Reincarnation": 7,
     "Ghosts": 47,
@@ -189,28 +189,28 @@
     "Invasion": 109,
     "Earth (Alternate)": 204,
     "Colonization": 31,
-    "Escape": 68,
-    "Dreamlike": 133,
-    "Meditative": 186,
-    "Uplifted Animals": 173,
+    "Escape": 72,
+    "Dreamlike": 136,
+    "Meditative": 187,
+    "Uplifted Animals": 177,
     "Immortality": 30,
     "Erotic": 29,
     "Mars": 23,
     "Dimensional Travel": 17,
-    "Evolution": 29,
+    "Evolution": 30,
     "Moon": 20,
     "Pandemic": 8,
     "First Contact": 27,
     "Surveillance": 40,
-    "Murder": 16,
-    "Underground": 22,
-    "Nature vs Technology": 72,
-    "Labor": 44,
+    "Murder": 17,
+    "Underground": 24,
+    "Nature vs Technology": 74,
+    "Labor": 45,
     "Dreams": 71,
     "Nuclear": 23,
     "Mutants": 40,
-    "Machine Consciousness": 24,
-    "Communication": 32,
+    "Machine Consciousness": 25,
+    "Communication": 33,
     "Clones": 22,
     "Space Station": 20,
     "Nanotechnology": 7,
@@ -219,17 +219,17 @@
     "Faster Than Light": 10,
     "Cryogenics": 3
   },
-  "watchable": 1859,
+  "watchable": 1861,
   "withSubtitles": 272,
   "byConfidence": {
-    "★★★★": 1357,
-    "★★★": 583,
-    "★★★★★": 676,
-    "★★": 11
+    "★★★★": 1375,
+    "★★★": 592,
+    "★★★★★": 678,
+    "★★": 12
   },
-  "studioCount": 916,
-  "directorCount": 1332,
-  "seriesCount": 73,
+  "studioCount": 931,
+  "directorCount": 1348,
+  "seriesCount": 74,
   "countriesSorted": [
     {
       "name": "Japan",
@@ -276,12 +276,20 @@
       "count": 42
     },
     {
+      "name": "Netherlands",
+      "count": 32
+    },
+    {
       "name": "Mexico",
       "count": 29
     },
     {
       "name": "Hungary",
       "count": 29
+    },
+    {
+      "name": "Egypt",
+      "count": 26
     },
     {
       "name": "Switzerland",
@@ -304,10 +312,6 @@
       "count": 22
     },
     {
-      "name": "Netherlands",
-      "count": 22
-    },
-    {
       "name": "Iran",
       "count": 22
     },
@@ -316,11 +320,15 @@
       "count": 21
     },
     {
+      "name": "Norway",
+      "count": 19
+    },
+    {
       "name": "Spain",
       "count": 19
     },
     {
-      "name": "Egypt",
+      "name": "Sweden",
       "count": 19
     },
     {
@@ -360,16 +368,8 @@
       "count": 14
     },
     {
-      "name": "Sweden",
-      "count": 13
-    },
-    {
       "name": "Bulgaria",
       "count": 13
-    },
-    {
-      "name": "Norway",
-      "count": 12
     },
     {
       "name": "Italy",
@@ -483,27 +483,27 @@
   "techniquesSorted": [
     {
       "name": "2D Cel",
-      "count": 1297
+      "count": 1302
     },
     {
       "name": "2D Digital",
-      "count": 646
+      "count": 650
     },
     {
       "name": "CGI",
-      "count": 354
+      "count": 366
     },
     {
       "name": "Mixed",
-      "count": 201
+      "count": 207
     },
     {
       "name": "Stop Motion",
-      "count": 184
+      "count": 186
     },
     {
       "name": "Puppet",
-      "count": 137
+      "count": 140
     },
     {
       "name": "Experimental",
@@ -515,7 +515,11 @@
     },
     {
       "name": "Rotoscope",
-      "count": 27
+      "count": 28
+    },
+    {
+      "name": "Documentary",
+      "count": 19
     },
     {
       "name": "Direct on Film",
@@ -526,10 +530,6 @@
       "count": 16
     },
     {
-      "name": "Documentary",
-      "count": 15
-    },
-    {
       "name": "Paper Cut",
       "count": 10
     },
@@ -538,11 +538,11 @@
       "count": 9
     },
     {
-      "name": "Pixilation",
-      "count": 8
+      "name": "Silhouette",
+      "count": 9
     },
     {
-      "name": "Silhouette",
+      "name": "Pixilation",
       "count": 8
     },
     {
@@ -573,61 +573,61 @@
     },
     {
       "decade": 1950,
-      "count": 130
+      "count": 131
     },
     {
       "decade": 1960,
-      "count": 216
+      "count": 217
     },
     {
       "decade": 1970,
-      "count": 271
+      "count": 273
     },
     {
       "decade": 1980,
-      "count": 408
-    },
-    {
-      "decade": 1990,
-      "count": 329
-    },
-    {
-      "decade": 2000,
-      "count": 401
-    },
-    {
-      "decade": 2010,
       "count": 411
     },
     {
+      "decade": 1990,
+      "count": 332
+    },
+    {
+      "decade": 2000,
+      "count": 408
+    },
+    {
+      "decade": 2010,
+      "count": 418
+    },
+    {
       "decade": 2020,
-      "count": 349
+      "count": 355
     }
   ],
   "genresSorted": [
     {
       "name": "Adventure",
-      "count": 1206
+      "count": 1215
     },
     {
       "name": "Comedy",
-      "count": 835
+      "count": 852
     },
     {
       "name": "Drama",
-      "count": 778
+      "count": 786
     },
     {
       "name": "Experimental",
-      "count": 315
+      "count": 322
     },
     {
       "name": "Satire",
-      "count": 273
+      "count": 279
     },
     {
       "name": "Philosophical",
-      "count": 268
+      "count": 271
     },
     {
       "name": "Space Opera",
@@ -639,7 +639,7 @@
     },
     {
       "name": "Thriller",
-      "count": 190
+      "count": 191
     },
     {
       "name": "Horror",
@@ -655,7 +655,7 @@
     },
     {
       "name": "Dystopia",
-      "count": 90
+      "count": 91
     },
     {
       "name": "Cyberpunk",
@@ -667,7 +667,7 @@
     },
     {
       "name": "Documentary",
-      "count": 57
+      "count": 62
     },
     {
       "name": "Anthology",
@@ -679,7 +679,7 @@
     },
     {
       "name": "Noir",
-      "count": 33
+      "count": 34
     },
     {
       "name": "Planetary Romance",
@@ -705,27 +705,27 @@
   "keywordsSorted": [
     {
       "name": "Hopeful",
-      "count": 688
+      "count": 690
     },
     {
       "name": "Childhood",
-      "count": 604
+      "count": 612
     },
     {
       "name": "War",
-      "count": 503
+      "count": 504
     },
     {
       "name": "Surreal",
-      "count": 489
+      "count": 495
     },
     {
       "name": "Family",
-      "count": 474
+      "count": 481
     },
     {
       "name": "Identity",
-      "count": 467
+      "count": 472
     },
     {
       "name": "Aliens",
@@ -733,7 +733,7 @@
     },
     {
       "name": "Survival",
-      "count": 386
+      "count": 388
     },
     {
       "name": "Robots",
@@ -741,31 +741,31 @@
     },
     {
       "name": "Space",
-      "count": 343
+      "count": 344
     },
     {
       "name": "Earth (Future)",
       "count": 313
     },
     {
-      "name": "Bleak",
-      "count": 261
+      "name": "Death",
+      "count": 266
     },
     {
-      "name": "Death",
-      "count": 261
+      "name": "Bleak",
+      "count": 262
     },
     {
       "name": "Connection",
-      "count": 248
+      "count": 255
     },
     {
       "name": "Monsters",
-      "count": 235
+      "count": 237
     },
     {
       "name": "Control",
-      "count": 206
+      "count": 207
     },
     {
       "name": "Earth (Alternate)",
@@ -773,26 +773,30 @@
     },
     {
       "name": "Rebellion",
-      "count": 197
+      "count": 199
     },
     {
       "name": "Violent",
-      "count": 188
+      "count": 192
     },
     {
       "name": "Meditative",
-      "count": 186
+      "count": 187
     },
     {
       "name": "Freedom",
-      "count": 179
+      "count": 182
     },
     {
       "name": "Government",
-      "count": 179
+      "count": 180
     },
     {
       "name": "Spaceship",
+      "count": 177
+    },
+    {
+      "name": "Uplifted Animals",
       "count": 177
     },
     {
@@ -804,12 +808,8 @@
       "count": 173
     },
     {
-      "name": "Uplifted Animals",
-      "count": 173
-    },
-    {
       "name": "Class",
-      "count": 163
+      "count": 167
     },
     {
       "name": "AI",
@@ -821,11 +821,15 @@
     },
     {
       "name": "Dreamlike",
-      "count": 133
+      "count": 136
     },
     {
       "name": "Wordless",
-      "count": 123
+      "count": 125
+    },
+    {
+      "name": "Music",
+      "count": 114
     },
     {
       "name": "Invasion",
@@ -836,24 +840,20 @@
       "count": 107
     },
     {
-      "name": "Music",
-      "count": 107
+      "name": "Ecological",
+      "count": 105
     },
     {
-      "name": "Ecological",
-      "count": 103
+      "name": "Memory",
+      "count": 101
     },
     {
       "name": "Gods",
       "count": 99
     },
     {
-      "name": "Memory",
-      "count": 97
-    },
-    {
       "name": "Consciousness",
-      "count": 91
+      "count": 93
     },
     {
       "name": "Cyborgs",
@@ -869,6 +869,10 @@
     },
     {
       "name": "Nature vs Technology",
+      "count": 74
+    },
+    {
+      "name": "Escape",
       "count": 72
     },
     {
@@ -876,12 +880,8 @@
       "count": 71
     },
     {
-      "name": "Escape",
-      "count": 68
-    },
-    {
       "name": "Psychological",
-      "count": 65
+      "count": 67
     },
     {
       "name": "School",
@@ -893,15 +893,15 @@
     },
     {
       "name": "Religion",
-      "count": 57
+      "count": 59
     },
     {
       "name": "Loneliness",
-      "count": 54
+      "count": 56
     },
     {
       "name": "Coexistence",
-      "count": 53
+      "count": 54
     },
     {
       "name": "Wasteland",
@@ -913,7 +913,7 @@
     },
     {
       "name": "Virtual World",
-      "count": 48
+      "count": 49
     },
     {
       "name": "Ghosts",
@@ -921,19 +921,19 @@
     },
     {
       "name": "Androids",
-      "count": 44
+      "count": 45
     },
     {
       "name": "Labor",
-      "count": 44
+      "count": 45
+    },
+    {
+      "name": "Detective",
+      "count": 42
     },
     {
       "name": "Underwater",
       "count": 41
-    },
-    {
-      "name": "Detective",
-      "count": 40
     },
     {
       "name": "Surveillance",
@@ -945,7 +945,7 @@
     },
     {
       "name": "Communication",
-      "count": 32
+      "count": 33
     },
     {
       "name": "Colonization",
@@ -956,15 +956,15 @@
       "count": 30
     },
     {
+      "name": "Evolution",
+      "count": 30
+    },
+    {
       "name": "Genetic Engineering",
       "count": 29
     },
     {
       "name": "Erotic",
-      "count": 29
-    },
-    {
-      "name": "Evolution",
       "count": 29
     },
     {
@@ -977,10 +977,14 @@
     },
     {
       "name": "Extinction",
-      "count": 24
+      "count": 25
     },
     {
       "name": "Machine Consciousness",
+      "count": 25
+    },
+    {
+      "name": "Underground",
       "count": 24
     },
     {
@@ -990,10 +994,6 @@
     {
       "name": "Nuclear",
       "count": 23
-    },
-    {
-      "name": "Underground",
-      "count": 22
     },
     {
       "name": "Clones",
@@ -1017,7 +1017,7 @@
     },
     {
       "name": "Murder",
-      "count": 16
+      "count": 17
     },
     {
       "name": "Time Loop",
