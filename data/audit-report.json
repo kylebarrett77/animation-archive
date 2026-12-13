@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-28T14:50:10.171Z",
-  "totalFilms": 2429,
+  "generatedAt": "2026-12-13T15:36:52.093Z",
+  "totalFilms": 2627,
   "missingData": {
     "noTitle": [],
     "noYear": [],
@@ -94,18 +94,18 @@
       "Silhouette",
       "Stop Motion"
     ],
-    "directors": 1689,
+    "directors": 1837,
     "formats": {
-      "Series": 1055,
-      "Feature": 627,
-      "Short": 726,
+      "Series": 1074,
+      "Feature": 675,
+      "Short": 857,
       "Segment": 21
     },
     "confidence": {
-      "★★★★": 1222,
-      "★★★": 537,
-      "★★★★★": 667,
-      "★★": 3
+      "★★★★": 1357,
+      "★★★": 583,
+      "★★★★★": 676,
+      "★★": 11
     }
   },
   "potentialDuplicates": [],
@@ -144,7 +144,8 @@
       "Li Yao (李耀)",
       "Leon Ding",
       "Yu Miao",
-      "Ou Xiao"
+      "Ou Xiao",
+      "Lortac"
     ],
     [
       "Jade Lien",
@@ -153,6 +154,7 @@
     [
       "Neko B",
       "Wei Qi",
+      "Zep",
       "Te Wei",
       "etc.)",
       "Te Wei (特伟)"
@@ -171,11 +173,13 @@
       "Gu Jie",
       "Su Da",
       "Yu Yang",
+      "Rosto",
       "A Da",
       "Ugarov",
       "Nazarov",
       "Yue Lu",
-      "Xi Jin"
+      "Xi Jin",
+      "Cavé"
     ],
     [
       "Shūkō Murase",
@@ -350,6 +354,10 @@
       "Szabolcs Szabó"
     ],
     [
+      "Phạm Hồng Sơn",
+      "Phùng Văn Hà"
+    ],
+    [
       "Yuki Watanabe",
       "Ayumu Watanabe",
       "Sumio Watanabe"
@@ -387,6 +395,10 @@
       "Mitsuo Iso",
       "Mitsuko Kase",
       "Mitsuyo Seo"
+    ],
+    [
+      "Marina Rosset",
+      "Martin Rosen"
     ],
     [
       "Lin Minghao (林铭浩)",
@@ -444,6 +456,7 @@
     ],
     [
       "Tensho",
+      "Lê Bình",
       "TSR)",
       "Tom Sito"
     ],
@@ -468,8 +481,22 @@
       "Naoyuki Onda"
     ],
     [
+      "Yonfan",
+      "Bu Sifan",
+      "Tony Tang",
+      "John Fox",
+      "You Lei"
+    ],
+    [
       "Genndy Tartakovsky",
       "Genndy Tartakovsky (creator/showrunner S1-2); Chris Savino (showrunner S3-4)"
+    ],
+    [
+      "Toe Yuen",
+      "Joe Ruby",
+      "Tony Bell",
+      "He Yumen",
+      "Nosyrev"
     ],
     [
       "MTJJ (木头)",
@@ -510,6 +537,10 @@
     [
       "Álvaro Curiel",
       "Álvaro Marins"
+    ],
+    [
+      "Hee Suet Er",
+      "Ted Sieger"
     ],
     [
       "Takayuki Inagaki",
@@ -582,6 +613,10 @@
     [
       "Shinji Ishihira",
       "Shinji Ushiro"
+    ],
+    [
+      "Hans Perk",
+      "Ken Spears"
     ],
     [
       "Hajime Katoki",
@@ -686,6 +721,10 @@
       "Hiroshi Ishiodori"
     ],
     [
+      "Karin Nilsson",
+      "Karen Willson"
+    ],
+    [
       "Hiroyuki Kakudō",
       "Hiroyuki Kitakubo"
     ],
@@ -783,6 +822,10 @@
       "Rich Rudish"
     ],
     [
+      "Ali Saad Muhib",
+      "Ali Muhib"
+    ],
+    [
       "Andrew Duncan",
       "Andrew Chan"
     ],
@@ -793,10 +836,6 @@
     [
       "Joe Pearson",
       "Ian Pearson"
-    ],
-    [
-      "John Fox",
-      "John Korty"
     ],
     [
       "Hisayuki Toriumi (original anime)",
@@ -856,6 +895,10 @@
       "Jean Chalopin (creator)"
     ],
     [
+      "Jón Axel Egilsson",
+      "Jon Axel Egilsson"
+    ],
+    [
       "Masayuki Oozeki",
       "Masayuki Akehi"
     ],
@@ -895,10 +938,6 @@
       "Bill Nunes"
     ],
     [
-      "Tony Love",
-      "Tony Bell"
-    ],
-    [
       "Claudio Biern Boyd (creator)",
       "Claudio Biern Boyd"
     ],
@@ -931,6 +970,10 @@
     [
       "John Kimball",
       "John Kimball (S1)"
+    ],
+    [
+      "Husam Muhib (attributed)",
+      "Husam Muhib"
     ],
     [
       "Tomoharu Katsumata",
@@ -1006,8 +1049,8 @@
       "Yūgo Serikawa"
     ],
     [
-      "Leonid Nosyrev",
-      "Nosyrev"
+      "Katja Georgi",
+      "Klaus Georgi"
     ],
     [
       "Vladimir Popov",
@@ -1015,7 +1058,12 @@
     ],
     [
       "József Haui",
-      "József Nepp"
+      "József Nepp",
+      "József Misik"
+    ],
+    [
+      "Donyo Donev",
+      "Donyo Donev (1929-2007)"
     ],
     [
       "Alina Kotowska",
@@ -1024,6 +1072,10 @@
     [
       "Abe Levitow",
       "Various (Abe Levitow"
+    ],
+    [
+      "Barinova",
+      "Marin Iorda"
     ],
     [
       "Jiří Trnka",

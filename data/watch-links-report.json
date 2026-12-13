@@ -1,68 +1,20 @@
 {
-  "date": "2026-11-28",
-  "total": 1992,
-  "verified": 1439,
+  "date": "2026-12-13",
+  "total": 2013,
+  "verified": 1455,
   "broken": 3,
-  "restricted": 451,
+  "restricted": 456,
   "unavailable": 98,
   "legacyDead": 0,
   "legacyRedirect": 0,
   "legacyUnverified": 1,
-  "statusChanges": 20,
+  "statusChanges": 4,
   "newlyBroken": [],
   "newlyVerified": [
     {
-      "id": "4269fae4-b254-8190-8aa5-d1c0a7602258",
-      "label": "YouTube - The Return of Dogtanian",
-      "url": "https://www.youtube.com/playlist?list=PL309113DA1693AE56",
-      "platform": "YouTube",
-      "currentStatus": "Unverified",
-      "lastVerified": null,
-      "newStatus": "Verified",
-      "code": 200,
-      "error": null,
-      "redirect": null
-    },
-    {
-      "id": "4269fae4-b254-81fc-bc30-cbb1d46a3afd",
-      "label": "YouTube - Wisdom of the Gnomes",
-      "url": "https://www.youtube.com/playlist?list=PL5D460643B1B0BBA5",
-      "platform": "YouTube",
-      "currentStatus": "Unverified",
-      "lastVerified": null,
-      "newStatus": "Verified",
-      "code": 200,
-      "error": null,
-      "redirect": null
-    },
-    {
-      "id": "4269fae4-b254-8171-b208-f37ed8aa20ca",
-      "label": "YouTube - Willy Fog 2",
-      "url": "https://www.youtube.com/playlist?list=PL546077F718E676AE",
-      "platform": "YouTube",
-      "currentStatus": "Unverified",
-      "lastVerified": null,
-      "newStatus": "Verified",
-      "code": 200,
-      "error": null,
-      "redirect": null
-    },
-    {
-      "id": "4269fae4-b254-815f-8a36-c115594d08c8",
-      "label": "YouTube - The Fruitties",
-      "url": "https://www.youtube.com/playlist?list=PLw_niDN0uLI7sMWzjz3AnkJEzm3lvsvzD",
-      "platform": "YouTube",
-      "currentStatus": "Unverified",
-      "lastVerified": null,
-      "newStatus": "Verified",
-      "code": 200,
-      "error": null,
-      "redirect": null
-    },
-    {
-      "id": "4269fae4-b254-8118-a845-fe9984e89bb1",
-      "label": "Vimeo - Kandittund!",
-      "url": "https://vimeo.com/645719996",
+      "id": "4359fae4-b254-8133-a0fd-dd6fa7bce22a",
+      "label": "Vimeo - Metalosis Maligna",
+      "url": "https://vimeo.com/1192666",
       "platform": "Vimeo",
       "currentStatus": "Unverified",
       "lastVerified": null,
@@ -72,33 +24,9 @@
       "redirect": null
     },
     {
-      "id": "4269fae4-b254-81a3-8218-e8d6befe80e1",
-      "label": "YouTube - The Epic of Gilgamesh, the King Who Tried to Conquer Death",
-      "url": "https://www.youtube.com/watch?v=BV9t3Cp18Rc",
-      "platform": "YouTube",
-      "currentStatus": "Unverified",
-      "lastVerified": null,
-      "newStatus": "Verified",
-      "code": null,
-      "error": null,
-      "redirect": null
-    },
-    {
-      "id": "4269fae4-b254-8146-a0cf-f2eebe8baaee",
-      "label": "YouTube - The Japanese Folktale of the Selfish Scholar",
-      "url": "https://www.youtube.com/watch?v=VixAX2IzaE4",
-      "platform": "YouTube",
-      "currentStatus": "Unverified",
-      "lastVerified": null,
-      "newStatus": "Verified",
-      "code": null,
-      "error": null,
-      "redirect": null
-    },
-    {
-      "id": "4269fae4-b254-81d9-9118-cce7a2d411af",
-      "label": "YouTube - Tinga Tinga Tales",
-      "url": "https://www.youtube.com/@TingaTingaTales",
+      "id": "4349fae4-b254-8105-b717-e720399e53de",
+      "label": "YouTube - Leading Ladies",
+      "url": "https://www.youtube.com/playlist?list=PLh4HdWUD1ICosceizaDQZDXrTkVEZ2QRb",
       "platform": "YouTube",
       "currentStatus": "Unverified",
       "lastVerified": null,
@@ -108,9 +36,9 @@
       "redirect": null
     },
     {
-      "id": "4269fae4-b254-8114-8c42-f8984a3fab76",
-      "label": "YouTube - Belly Flop",
-      "url": "https://www.youtube.com/watch?v=ls5J7caQj7A",
+      "id": "4349fae4-b254-81c0-ae24-c120118e503a",
+      "label": "YouTube - The Super",
+      "url": "https://www.youtube.com/watch?v=Y1C-MhVkRd8",
       "platform": "YouTube",
       "currentStatus": "Unverified",
       "lastVerified": null,
@@ -120,45 +48,9 @@
       "redirect": null
     },
     {
-      "id": "4269fae4-b254-81be-a4b6-ccaef1bc76eb",
-      "label": "YouTube - Troll Girl",
-      "url": "https://www.youtube.com/watch?v=kn2dxYYYoKw",
-      "platform": "YouTube",
-      "currentStatus": "Unverified",
-      "lastVerified": null,
-      "newStatus": "Verified",
-      "code": null,
-      "error": null,
-      "redirect": null
-    },
-    {
-      "id": "4269fae4-b254-8121-a2dd-cc0eaecbf697",
-      "label": "Vimeo - Yellow Fever",
-      "url": "https://vimeo.com/122574484",
-      "platform": "Vimeo",
-      "currentStatus": "Unverified",
-      "lastVerified": null,
-      "newStatus": "Verified",
-      "code": null,
-      "error": null,
-      "redirect": null
-    },
-    {
-      "id": "4259fae4-b254-8172-8b9d-ec129e3d6705",
-      "label": "YouTube - Amir Hamza the Lover and the Dancing Zebra",
-      "url": "https://www.youtube.com/watch?v=AEDuxwOvlf4",
-      "platform": "YouTube",
-      "currentStatus": "Unverified",
-      "lastVerified": null,
-      "newStatus": "Verified",
-      "code": null,
-      "error": null,
-      "redirect": null
-    },
-    {
-      "id": "4259fae4-b254-8183-b896-d59672013538",
-      "label": "YouTube - The Secret of the Sword",
-      "url": "https://www.youtube.com/watch?v=tf2PN9I-Ghc",
+      "id": "4349fae4-b254-8196-87bf-f543cc49ba7b",
+      "label": "YouTube - Twaano",
+      "url": "https://www.youtube.com/watch?v=qtahqt1RCJ0",
       "platform": "YouTube",
       "currentStatus": "Unverified",
       "lastVerified": null,
@@ -170,11 +62,221 @@
   ],
   "results": [
     {
+      "id": "4359fae4-b254-8133-a0fd-dd6fa7bce22a",
+      "label": "Vimeo - Metalosis Maligna",
+      "url": "https://vimeo.com/1192666",
+      "platform": "Vimeo",
+      "previousStatus": "Unverified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4349fae4-b254-8105-b717-e720399e53de",
+      "label": "YouTube - Leading Ladies",
+      "url": "https://www.youtube.com/playlist?list=PLh4HdWUD1ICosceizaDQZDXrTkVEZ2QRb",
+      "platform": "YouTube",
+      "previousStatus": "Unverified",
+      "newStatus": "Verified",
+      "code": 200,
+      "error": null
+    },
+    {
+      "id": "4349fae4-b254-81c0-ae24-c120118e503a",
+      "label": "YouTube - The Super",
+      "url": "https://www.youtube.com/watch?v=Y1C-MhVkRd8",
+      "platform": "YouTube",
+      "previousStatus": "Unverified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4349fae4-b254-8196-87bf-f543cc49ba7b",
+      "label": "YouTube - Twaano",
+      "url": "https://www.youtube.com/watch?v=qtahqt1RCJ0",
+      "platform": "YouTube",
+      "previousStatus": "Unverified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4349fae4-b254-81b0-bba4-f45ad8c77ff7",
+      "label": "YouTube - Tales from the Endless Roads",
+      "url": "https://www.youtube.com/watch?v=zwpJkpC2QW8",
+      "platform": "YouTube",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4349fae4-b254-8199-96e3-c8f2a568113f",
+      "label": "YouTube - Tales from the Endless Roads",
+      "url": "https://www.youtube.com/watch?v=LaAzLHXmgEQ",
+      "platform": "YouTube",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4349fae4-b254-81ce-aa6c-cd7b216b9b92",
+      "label": "NFB - Kali the Little Vampire",
+      "url": "https://www.nfb.ca/film/kali_the_little_vampire/",
+      "platform": "NFB",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4349fae4-b254-81cb-949d-ddd4de0d5d0f",
+      "label": "NFB - Uncle Thomas: Accounting for the Days",
+      "url": "https://www.nfb.ca/film/uncle-thomas-accounting-for-the-days/",
+      "platform": "NFB",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4349fae4-b254-8156-9dd1-d502489dcc52",
+      "label": "Disney+ - The Queen of the Foxes",
+      "url": "https://www.disneyplus.com/en-gb/movies/la-reine-des-renards/3eGDAXv4mHg6",
+      "platform": "Disney+",
+      "previousStatus": "Restricted",
+      "newStatus": "Restricted",
+      "code": null,
+      "error": "policy: policy"
+    },
+    {
+      "id": "4349fae4-b254-81b2-8215-eee3b90b02c6",
+      "label": "NFB - Play",
+      "url": "https://www.nfb.ca/film/jeu/",
+      "platform": "NFB",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4349fae4-b254-8164-9b49-e21be9dc5440",
+      "label": "NFB - Romance",
+      "url": "https://www.nfb.ca/film/romance/",
+      "platform": "NFB",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "42f9fae4-b254-8159-b3b5-f97290fec3a7",
+      "label": "YouTube - Rise and Fall of Art",
+      "url": "https://www.youtube.com/watch?v=wRw_ztQP-OE",
+      "platform": "YouTube",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "42f9fae4-b254-81bf-815c-ea31bfa7795d",
+      "label": "Other - The Yule Shoe",
+      "url": "https://www.ruv.is/sjonvarp/spila/jolaskorinn/34355/a7ka1h",
+      "platform": "Other",
+      "previousStatus": "Restricted",
+      "newStatus": "Restricted",
+      "code": null,
+      "error": "policy: policy"
+    },
+    {
+      "id": "42f9fae4-b254-8164-b0f0-ce864606cbc0",
+      "label": "Other - Ormhildur the Brave",
+      "url": "https://www.ruv.is/krakkaruv/spila/ormhildarsaga/35088/aek081",
+      "platform": "Other",
+      "previousStatus": "Restricted",
+      "newStatus": "Restricted",
+      "code": null,
+      "error": "policy: policy"
+    },
+    {
+      "id": "4269fae4-b254-81b1-b2b4-e42dffde845d",
+      "label": "NFB - Tragic Story with Happy Ending",
+      "url": "https://www.nfb.ca/film/tragic_story_with_happy_ending/",
+      "platform": "NFB",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4269fae4-b254-81f2-ba8d-ec01aef6f5c7",
+      "label": "YouTube - The Nightmare of António Maria",
+      "url": "https://www.youtube.com/watch?v=pfPZRFaiTGY",
+      "platform": "YouTube",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4269fae4-b254-81e5-9a50-ece36c847cff",
+      "label": "Netflix - Jumbo",
+      "url": "https://www.netflix.com/id/title/82093536",
+      "platform": "Netflix",
+      "previousStatus": "Restricted",
+      "newStatus": "Restricted",
+      "code": null,
+      "error": "policy: policy"
+    },
+    {
+      "id": "4269fae4-b254-81e7-98dc-c36a7aa12910",
+      "label": "YouTube - Nussa",
+      "url": "https://www.youtube.com/@NussaOfficialSeries",
+      "platform": "YouTube",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": 200,
+      "error": null
+    },
+    {
+      "id": "4269fae4-b254-815a-a404-ca3ba0fce48f",
+      "label": "Other - Our Little Sandman",
+      "url": "https://www.sandmann.de/videos/",
+      "platform": "Other",
+      "previousStatus": "Restricted",
+      "newStatus": "Restricted",
+      "code": null,
+      "error": "policy: policy"
+    },
+    {
+      "id": "4269fae4-b254-819b-baa1-dad70914525f",
+      "label": "YouTube - Till Eulenspiegel and the Baker of Brunswick",
+      "url": "https://www.youtube.com/watch?v=OAr2zs1yASE",
+      "platform": "YouTube",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
+      "id": "4269fae4-b254-8179-ab72-da68e7371f50",
+      "label": "YouTube - The Stolen Face",
+      "url": "https://www.youtube.com/watch?v=CYgUC1kYPy8",
+      "platform": "YouTube",
+      "previousStatus": "Verified",
+      "newStatus": "Verified",
+      "code": null,
+      "error": null
+    },
+    {
       "id": "4269fae4-b254-8190-8aa5-d1c0a7602258",
       "label": "YouTube - The Return of Dogtanian",
       "url": "https://www.youtube.com/playlist?list=PL309113DA1693AE56",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": 200,
       "error": null
@@ -184,7 +286,7 @@
       "label": "YouTube - Wisdom of the Gnomes",
       "url": "https://www.youtube.com/playlist?list=PL5D460643B1B0BBA5",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": 200,
       "error": null
@@ -194,7 +296,7 @@
       "label": "YouTube - Willy Fog 2",
       "url": "https://www.youtube.com/playlist?list=PL546077F718E676AE",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": 200,
       "error": null
@@ -204,7 +306,7 @@
       "label": "YouTube - The Fruitties",
       "url": "https://www.youtube.com/playlist?list=PLw_niDN0uLI7sMWzjz3AnkJEzm3lvsvzD",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": 200,
       "error": null
@@ -214,7 +316,7 @@
       "label": "Netflix - Ejen Ali: The Movie 2",
       "url": "https://www.netflix.com/title/82137606",
       "platform": "Netflix",
-      "previousStatus": "Unverified",
+      "previousStatus": "Restricted",
       "newStatus": "Restricted",
       "code": null,
       "error": "policy: policy"
@@ -224,7 +326,7 @@
       "label": "Vimeo - Kandittund!",
       "url": "https://vimeo.com/645719996",
       "platform": "Vimeo",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": null,
       "error": null
@@ -234,7 +336,7 @@
       "label": "Netflix - Chhota Bheem aur Hanuman",
       "url": "https://www.netflix.com/in/title/81450282",
       "platform": "Netflix",
-      "previousStatus": "Unverified",
+      "previousStatus": "Restricted",
       "newStatus": "Restricted",
       "code": null,
       "error": "policy: policy"
@@ -244,7 +346,7 @@
       "label": "YouTube - The Epic of Gilgamesh, the King Who Tried to Conquer Death",
       "url": "https://www.youtube.com/watch?v=BV9t3Cp18Rc",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": null,
       "error": null
@@ -254,7 +356,7 @@
       "label": "YouTube - The Japanese Folktale of the Selfish Scholar",
       "url": "https://www.youtube.com/watch?v=VixAX2IzaE4",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": null,
       "error": null
@@ -264,7 +366,7 @@
       "label": "YouTube - Tinga Tinga Tales",
       "url": "https://www.youtube.com/@TingaTingaTales",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": 200,
       "error": null
@@ -274,7 +376,7 @@
       "label": "HBO Max - Iyanu",
       "url": "https://www.hbomax.com/shows/iyanu/fe382a0a-e31b-4682-bb34-b5353bcd1c4d",
       "platform": "HBO Max",
-      "previousStatus": "Unverified",
+      "previousStatus": "Restricted",
       "newStatus": "Restricted",
       "code": null,
       "error": "policy: policy"
@@ -284,7 +386,7 @@
       "label": "Netflix - Lady Buckit and the Motley Mopsters",
       "url": "https://www.netflix.com/ng/title/81580009",
       "platform": "Netflix",
-      "previousStatus": "Unverified",
+      "previousStatus": "Restricted",
       "newStatus": "Restricted",
       "code": null,
       "error": "policy: policy"
@@ -294,7 +396,7 @@
       "label": "Disney+ - Kiya & the Kimoja Heroes",
       "url": "https://www.disneyplus.com/browse/entity-bca5e174-6bcb-45bf-aa77-dc69438640c8",
       "platform": "Disney+",
-      "previousStatus": "Unverified",
+      "previousStatus": "Restricted",
       "newStatus": "Restricted",
       "code": null,
       "error": "policy: policy"
@@ -304,7 +406,7 @@
       "label": "YouTube - Belly Flop",
       "url": "https://www.youtube.com/watch?v=ls5J7caQj7A",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": null,
       "error": null
@@ -314,7 +416,7 @@
       "label": "YouTube - Troll Girl",
       "url": "https://www.youtube.com/watch?v=kn2dxYYYoKw",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": null,
       "error": null
@@ -324,7 +426,7 @@
       "label": "Vimeo - Yellow Fever",
       "url": "https://vimeo.com/122574484",
       "platform": "Vimeo",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": null,
       "error": null
@@ -334,7 +436,7 @@
       "label": "YouTube - Amir Hamza the Lover and the Dancing Zebra",
       "url": "https://www.youtube.com/watch?v=AEDuxwOvlf4",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": null,
       "error": null
@@ -344,7 +446,7 @@
       "label": "Tubi - Courage the Cowardly Dog",
       "url": "https://tubitv.com/series/300019075/courage-the-cowardly-dog",
       "platform": "Tubi",
-      "previousStatus": "Unverified",
+      "previousStatus": "Restricted",
       "newStatus": "Restricted",
       "code": null,
       "error": "policy: policy"
@@ -354,7 +456,7 @@
       "label": "YouTube - The Secret of the Sword",
       "url": "https://www.youtube.com/watch?v=tf2PN9I-Ghc",
       "platform": "YouTube",
-      "previousStatus": "Unverified",
+      "previousStatus": "Verified",
       "newStatus": "Verified",
       "code": null,
       "error": null
@@ -364,7 +466,7 @@
       "label": "Tubi - The Last Unicorn",
       "url": "https://tubitv.com/movies/463838",
       "platform": "Tubi",
-      "previousStatus": "Unverified",
+      "previousStatus": "Restricted",
       "newStatus": "Restricted",
       "code": null,
       "error": "policy: policy"

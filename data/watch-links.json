@@ -1,5 +1,449 @@
 [
   {
+    "id": "4359fae4-b254-8133-a0fd-dd6fa7bce22a",
+    "label": "Vimeo - Metalosis Maligna",
+    "filmIds": [
+      "4359fae4-b254-8132-8a23-c5be91eb6969"
+    ],
+    "url": "https://vimeo.com/1192666",
+    "platform": "Vimeo",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-13",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-12-13 Added] Session 217 validation."
+  },
+  {
+    "id": "4349fae4-b254-8105-b717-e720399e53de",
+    "label": "YouTube - Leading Ladies",
+    "filmIds": [
+      "4349fae4-b254-81a4-838d-ec318f83d7a2"
+    ],
+    "url": "https://www.youtube.com/playlist?list=PLh4HdWUD1ICosceizaDQZDXrTkVEZ2QRb",
+    "platform": "YouTube",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-13",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-12-12 Added] Session 215 validation."
+  },
+  {
+    "id": "4349fae4-b254-81c0-ae24-c120118e503a",
+    "label": "YouTube - The Super",
+    "filmIds": [
+      "4349fae4-b254-812c-b75c-d4bb19bdac96"
+    ],
+    "url": "https://www.youtube.com/watch?v=Y1C-MhVkRd8",
+    "platform": "YouTube",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-13",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-12-12 Added] Session 215 validation."
+  },
+  {
+    "id": "4349fae4-b254-8196-87bf-f543cc49ba7b",
+    "label": "YouTube - Twaano",
+    "filmIds": [
+      "4349fae4-b254-81e2-8200-de2fe0fe1a98"
+    ],
+    "url": "https://www.youtube.com/watch?v=qtahqt1RCJ0",
+    "platform": "YouTube",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-13",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-12-12 Added] Session 215 validation."
+  },
+  {
+    "id": "4349fae4-b254-81b0-bba4-f45ad8c77ff7",
+    "label": "YouTube - Tales from the Endless Roads",
+    "filmIds": [
+      "4349fae4-b254-81d0-969a-f8e3a40b9ffd"
+    ],
+    "url": "https://www.youtube.com/watch?v=zwpJkpC2QW8",
+    "platform": "YouTube",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-12",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-12-12 Added] Session 210 validation."
+  },
+  {
+    "id": "4349fae4-b254-8199-96e3-c8f2a568113f",
+    "label": "YouTube - Tales from the Endless Roads",
+    "filmIds": [
+      "4349fae4-b254-81d0-969a-f8e3a40b9ffd"
+    ],
+    "url": "https://www.youtube.com/watch?v=LaAzLHXmgEQ",
+    "platform": "YouTube",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-12",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-12-12 Added] Session 210 validation."
+  },
+  {
+    "id": "4349fae4-b254-81ce-aa6c-cd7b216b9b92",
+    "label": "NFB - Kali the Little Vampire",
+    "filmIds": [
+      "4349fae4-b254-81d9-bac0-c3ebaa794bbe"
+    ],
+    "url": "https://www.nfb.ca/film/kali_the_little_vampire/",
+    "platform": "NFB",
+    "accessType": "RENT",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-12",
+    "qualityRank": null,
+    "region": [
+      "US"
+    ],
+    "notes": "[2026-12-12 Added] Session 209 validation. Checked 2026-12-12: the official NFB title page offers Rent and Buy from a US connection (with notices that rental can be unavailable); free streaming was not confirmed."
+  },
+  {
+    "id": "4349fae4-b254-81cb-949d-ddd4de0d5d0f",
+    "label": "NFB - Uncle Thomas: Accounting for the Days",
+    "filmIds": [
+      "4349fae4-b254-815c-83b7-e46791a61db1"
+    ],
+    "url": "https://www.nfb.ca/film/uncle-thomas-accounting-for-the-days/",
+    "platform": "NFB",
+    "accessType": "RENT",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-12",
+    "qualityRank": null,
+    "region": [
+      "US"
+    ],
+    "notes": "[2026-12-12 Added] Session 209 validation. Checked 2026-12-12: the official NFB title page offers Rent and Buy from a US connection (with notices that rental can be unavailable); free streaming was not confirmed."
+  },
+  {
+    "id": "4349fae4-b254-8156-9dd1-d502489dcc52",
+    "label": "Disney+ - The Queen of the Foxes",
+    "filmIds": [
+      "4349fae4-b254-8173-a6ce-fe1957708bc8"
+    ],
+    "url": "https://www.disneyplus.com/en-gb/movies/la-reine-des-renards/3eGDAXv4mHg6",
+    "platform": "Disney+",
+    "accessType": "SUB",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Restricted",
+    "lastVerified": null,
+    "qualityRank": null,
+    "region": [
+      "UK"
+    ],
+    "notes": "[2026-12-12 Added] Session 208 validation."
+  },
+  {
+    "id": "4349fae4-b254-81b2-8215-eee3b90b02c6",
+    "label": "NFB - Play",
+    "filmIds": [
+      "4349fae4-b254-813f-af81-d4e665d298a2"
+    ],
+    "url": "https://www.nfb.ca/film/jeu/",
+    "platform": "NFB",
+    "accessType": "BUY",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-12",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-12-12 Added] Session 208 validation."
+  },
+  {
+    "id": "4349fae4-b254-8164-9b49-e21be9dc5440",
+    "label": "NFB - Romance",
+    "filmIds": [
+      "4349fae4-b254-8138-aea4-eb2332b66d06"
+    ],
+    "url": "https://www.nfb.ca/film/romance/",
+    "platform": "NFB",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-12",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-12-12 Added] Session 208 validation."
+  },
+  {
+    "id": "42f9fae4-b254-8159-b3b5-f97290fec3a7",
+    "label": "YouTube - Rise and Fall of Art",
+    "filmIds": [
+      "42f9fae4-b254-819a-bec2-d154ebed56bc"
+    ],
+    "url": "https://www.youtube.com/watch?v=wRw_ztQP-OE",
+    "platform": "YouTube",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-12-08",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-12-07 Added] Session 206 validation."
+  },
+  {
+    "id": "42f9fae4-b254-81bf-815c-ea31bfa7795d",
+    "label": "Other - The Yule Shoe",
+    "filmIds": [
+      "42f9fae4-b254-8133-88ca-feccda5d5e9c"
+    ],
+    "url": "https://www.ruv.is/sjonvarp/spila/jolaskorinn/34355/a7ka1h",
+    "platform": "Other",
+    "accessType": "REGION",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Restricted",
+    "lastVerified": null,
+    "qualityRank": null,
+    "region": [
+      "Other"
+    ],
+    "notes": "[2026-12-07 Added] Session 206 validation."
+  },
+  {
+    "id": "42f9fae4-b254-8164-b0f0-ce864606cbc0",
+    "label": "Other - Ormhildur the Brave",
+    "filmIds": [
+      "42f9fae4-b254-8177-a75f-f09398a93587"
+    ],
+    "url": "https://www.ruv.is/krakkaruv/spila/ormhildarsaga/35088/aek081",
+    "platform": "Other",
+    "accessType": "REGION",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Restricted",
+    "lastVerified": null,
+    "qualityRank": null,
+    "region": [
+      "Other"
+    ],
+    "notes": "[2026-12-07 Added] Session 206 validation."
+  },
+  {
+    "id": "4269fae4-b254-81b1-b2b4-e42dffde845d",
+    "label": "NFB - Tragic Story with Happy Ending",
+    "filmIds": [
+      "4269fae4-b254-817d-a65d-d7fc39c3ac8a"
+    ],
+    "url": "https://www.nfb.ca/film/tragic_story_with_happy_ending/",
+    "platform": "NFB",
+    "accessType": "RENT",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-11-29",
+    "qualityRank": null,
+    "region": [
+      "US"
+    ],
+    "notes": "[2026-11-28 Added] Session 201 validation. Checked 2026-11-28: the official NFB title page offers Rent and Buy from a US connection; free streaming and availability in Canada or other territories were not confirmed."
+  },
+  {
+    "id": "4269fae4-b254-81f2-ba8d-ec01aef6f5c7",
+    "label": "YouTube - The Nightmare of António Maria",
+    "filmIds": [
+      "4269fae4-b254-810e-bc00-f849f4196f54"
+    ],
+    "url": "https://www.youtube.com/watch?v=pfPZRFaiTGY",
+    "platform": "YouTube",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-11-29",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-11-28 Added] Session 201 validation. Checked 2026-11-28 via YouTube oEmbed: uploaded by the channel of Paulo Cambraia (@paulocambraia, 'Um Percurso Pelo Cinema Português De Animação'), who made the reconstruction; it is the reconstruction (titled 2006), not the lost 1923 print. 1923 drawings are US public domain (pre-1931). Regional availability not tested."
+  },
+  {
+    "id": "4269fae4-b254-81e5-9a50-ece36c847cff",
+    "label": "Netflix - Jumbo",
+    "filmIds": [
+      "4269fae4-b254-8149-b735-e51235e22535"
+    ],
+    "url": "https://www.netflix.com/id/title/82093536",
+    "platform": "Netflix",
+    "accessType": "SUB",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Restricted",
+    "lastVerified": null,
+    "qualityRank": null,
+    "region": [
+      "Other",
+      "KR"
+    ],
+    "notes": "[2026-11-28 Added] Session 201 validation."
+  },
+  {
+    "id": "4269fae4-b254-81e7-98dc-c36a7aa12910",
+    "label": "YouTube - Nussa",
+    "filmIds": [
+      "4269fae4-b254-8190-b455-e1729edf5da6"
+    ],
+    "url": "https://www.youtube.com/@NussaOfficialSeries",
+    "platform": "YouTube",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-11-29",
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-11-28 Added] Session 201 validation."
+  },
+  {
+    "id": "4269fae4-b254-815a-a404-ca3ba0fce48f",
+    "label": "Other - Our Little Sandman",
+    "filmIds": [
+      "4269fae4-b254-8104-bee2-cefac84988c2"
+    ],
+    "url": "https://www.sandmann.de/videos/",
+    "platform": "Other",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Restricted",
+    "lastVerified": null,
+    "qualityRank": null,
+    "region": [
+      "Global"
+    ],
+    "notes": "[2026-11-28 Added] Session 198 validation."
+  },
+  {
+    "id": "4269fae4-b254-819b-baa1-dad70914525f",
+    "label": "YouTube - Till Eulenspiegel and the Baker of Brunswick",
+    "filmIds": [
+      "4269fae4-b254-8174-9d8b-d8610b641e48"
+    ],
+    "url": "https://www.youtube.com/watch?v=OAr2zs1yASE",
+    "platform": "YouTube",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-11-29",
+    "qualityRank": null,
+    "region": [
+      "EU",
+      "Other"
+    ],
+    "notes": "[2026-11-28 Added] Session 198 validation."
+  },
+  {
+    "id": "4269fae4-b254-8179-ab72-da68e7371f50",
+    "label": "YouTube - The Stolen Face",
+    "filmIds": [
+      "4269fae4-b254-8121-8819-e46237619001"
+    ],
+    "url": "https://www.youtube.com/watch?v=CYgUC1kYPy8",
+    "platform": "YouTube",
+    "accessType": "FREE",
+    "videoQuality": null,
+    "audio": null,
+    "subtitles": [],
+    "completeness": "Complete",
+    "linkStatus": "Verified",
+    "lastVerified": "2026-11-29",
+    "qualityRank": null,
+    "region": [
+      "EU",
+      "Other"
+    ],
+    "notes": "[2026-11-28 Added] Session 198 validation."
+  },
+  {
     "id": "4269fae4-b254-8190-8aa5-d1c0a7602258",
     "label": "YouTube - The Return of Dogtanian",
     "filmIds": [

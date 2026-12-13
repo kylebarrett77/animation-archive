@@ -1,5 +1,80 @@
 [
   {
+    "id": "4349fae4-b254-81a1-bd33-f5bc1441b287",
+    "url": "https://app.notion.com/p/Ploddy-the-Police-Car-Pelle-Politibil-4349fae4b25481a1bd33f5bc1441b287",
+    "name": "Ploddy the Police Car (Pelle Politibil)",
+    "type": "Duology",
+    "description": "Animated films about Pelle Politibil (Ploddy the Police Car), the talking Volkswagen Beetle police car of Bodø created by the Norwegian author Åge Magnussen. Both films were produced by Aage Aaberge's company Neofilm, animated in CGI by Qvisten Animation and written by Arthur Johansen. They share their characters (Pelle, Uncle Richard, Oda Oter, the Police Chief) and voice cast (Robert Stoltenberg as Pelle). A 2002 live-action film, Pelle Politibil, preceded them and is not in the archive.",
+    "watchOrder": "Ploddy the Police Car Makes a Splash (2009) → Ploddy the Police Car on the Case / Bold Eagles (2013)",
+    "totalEntries": 2,
+    "yearsActive": "2009–2013",
+    "country": "Norway",
+    "studioRelation": [
+      "4349fae4-b254-818c-aba6-dee8d2bbfd38",
+      "5033defa-146b-4f07-a1f5-050cae562e67"
+    ],
+    "filmRelations": [
+      "4349fae4-b254-8107-a40a-f9004a6d3bfe",
+      "4349fae4-b254-8124-839c-c739dbf4e731"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8157-8848-dc13f79caa8e",
+    "url": "https://app.notion.com/p/Captain-Sabertooth-4349fae4b25481578848dc13f79caa8e",
+    "name": "Captain Sabertooth",
+    "type": "Franchise",
+    "description": "Screen works of Terje Formoe's pirate franchise Kaptein Sabeltann, born in the stage shows at Kristiansand Dyrepark (from 1990) and extended into records, books, a themed park area, TV and film. The animated features involve Qvisten Animation: Kaptein Sabeltann (2003, Stig Bergqvist and Rasmus A. Sivertsen, with Seven Seas Production and Happy Life Animation), Captain Sabertooth and the Magic Diamond (2019, Sivertsen and Marit Moum Aune) and Captain Sabertooth and the Countess of Grel (2025). Shared characters (Sabertooth, Langemann, Pinky, the ship Den Sorte Dame), music and setting.",
+    "watchOrder": "Kaptein Sabeltann (2003; not yet in the archive) → Kaptein Sabeltann og skatten i Lama Rama (2014, live-action; out of scope) → Captain Sabertooth and the Magic Diamond (2019) → Captain Sabertooth and the Countess of Grel (2025).",
+    "totalEntries": 2,
+    "yearsActive": "2003–2025",
+    "country": "Norway",
+    "studioRelation": [
+      "5033defa-146b-4f07-a1f5-050cae562e67"
+    ],
+    "filmRelations": [
+      "4349fae4-b254-81f1-9129-c4526e38bb47",
+      "4349fae4-b254-81ff-816f-c0ee074c5ece"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-819d-bd08-e2abd8f65612",
+    "url": "https://app.notion.com/p/Louis-Luca-Fl-klypa-4349fae4b254819dbd08e2abd8f65612",
+    "name": "Louis & Luca (Flåklypa)",
+    "type": "Franchise",
+    "description": "Feature films set in cartoonist Kjell Aukrust's mountain village of Flåklypa (Pinchcliffe) and built around the magpie Solan (Louis) and the hedgehog Ludvig (Luca), friends of the inventor Reodor Felgen. After Ivo Caprino's puppet classic Flåklypa Grand Prix (1975), the characters were revived by Maipo Film and Qvisten Animation in a stop-motion trilogy directed by Rasmus A. Sivertsen and written by Karsten Fullu (2013, 2015, 2018); Qvisten followed with the CGI feature Rally – From Paris to the Pyramids (2025). Shared characters, setting, and (for the trilogy) director, writer and puppet technique.",
+    "watchOrder": "Flåklypa Grand Prix (1975, Ivo Caprino; not yet in the archive) → Louis & Luca and the Snow Machine (2013) → Louis & Luca: The Big Cheese Race (2015) → Louis & Luca - Mission to the Moon (2018) → Rally – From Paris to the Pyramids (2025; not yet in the archive).",
+    "totalEntries": 3,
+    "yearsActive": "1975–2025",
+    "country": "Norway",
+    "studioRelation": [
+      "5033defa-146b-4f07-a1f5-050cae562e67",
+      "d2896d6c-dfaf-4e2a-b778-113396a15717"
+    ],
+    "filmRelations": [
+      "4349fae4-b254-8198-a665-e83ccd0685d6",
+      "c4dccfcf-aa99-4bd9-a699-063656baf7a4",
+      "4349fae4-b254-8110-8087-d5c4632aefe2"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-81a5-a261-c63365490abf",
+    "url": "https://app.notion.com/p/Elpidio-Vald-s-4349fae4b25481a5a261c63365490abf",
+    "name": "Elpidio Valdés",
+    "type": "Franchise",
+    "description": "Juan Padrón's Elpidio Valdés saga, produced by the ICAIC: the adventures of a mambí colonel in Cuba's wars of independence against Spain, with his horse Palmiche, his companion María Silvia and the Spanish villain Colonel Resóplez. The character first appeared in the magazine Pionero in 1970 and on screen in 1974, followed by some 30 shorts and three features; the features share the same characters, designs and comic tone.",
+    "watchOrder": "1. Elpidio Valdés (1979); 2. Elpidio Valdés contra dólar y cañón (1983, not yet in Films); 3. Elpidio Valdés contra el águila y el león / Más se perdió en Cuba (1995)",
+    "totalEntries": 2,
+    "yearsActive": "1974–2015",
+    "country": "Cuba",
+    "studioRelation": [
+      "c92c32c9-bb1e-4586-aae1-f28b716ebee7"
+    ],
+    "filmRelations": [
+      "2dd9fae4-b254-81d4-aa75-f7730fdcbd18",
+      "4349fae4-b254-8135-a4b0-cd8487fbfff4"
+    ]
+  },
+  {
     "id": "4269fae4-b254-81ed-bf60-e94b07dad5ea",
     "url": "https://app.notion.com/p/Dogtanian-4269fae4b25481edbf60e94b07dad5ea",
     "name": "Dogtanian",

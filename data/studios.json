@@ -1,5 +1,1912 @@
 [
   {
+    "id": "4359fae4-b254-81a9-8235-c975dc2b7c01",
+    "url": "https://app.notion.com/p/Nico-Crama-Independent-4359fae4b25481a98235c975dc2b7c01",
+    "name": "Nico Crama (Independent)",
+    "country": "Netherlands",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Production banner of the Dutch filmmaker and producer Nico Crama (born 1935), credited as the production company of Børge Ring's Oh My Darling (1978). From the 1960s Crama produced shorts and animated films for Rupert van der Linden, Paul Driessen, Børge Ring, Gerrit van Dijk and Evert de Beijer, among them Ei om zeep (1977), Oh What a Knight (1982) and Spiegeleiland (1985). He was a co-organiser of the 1975 Dag van de Korte Film, founded Stichting Holland Animation and chaired Vereniging Holland Animation, and received Holland Animation's Chapeau! award in 1996. His last production, Paul Driessen's 3 Misses (1998, with CinéTé), was nominated for an Oscar, as was Oh My Darling. He gave his film collection to the Rijksvoorlichtingsdienst film archive in 1995. (Sources: Nederlands Film Festival – Oh My Darling (production company credit), Nederlands Film Festival – Nico Crama, Eye Filmmuseum – Nico Crama, Beeld en Geluid wiki – Oeuvre van Nico Crama, Delpher – Algemeen Dagblad 22 Nov 1995, 'Nico Crama draagt filmcollectie over', Delpher – Algemeen Dagblad 22 Nov 1996, 'Filmprijs voor animatieproducent')",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-8164-9312-f4562df534cf"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-818e-a968-fad0681d9a54",
+    "url": "https://app.notion.com/p/il-Luster-Productions-4359fae4b254818ea968fad0681d9a54",
+    "name": "il Luster Productions",
+    "country": "Netherlands",
+    "founded": 1997,
+    "closed": null,
+    "active": true,
+    "significance": "Utrecht animation production company founded in 1997 by former film-studies students Arnoud Rijken and Michiel Snijders (with Josmarien Jansen in its early years). Within a few years it became the largest Dutch producer of animated shorts, working mainly as a production office with independent directors and European co-producers such as Belgium's S.O.I.L. Its productions include Arjan Wilschut's Hard Boiled Chicken and Farmer Jack, the DICHT/VORM poetry-animation project, the features Trippel Trappel Dierensinterklaas, Woezel en Pip op zoek naar de Sloddervos, Anansie de Spin and Nayola, and the series OinkOink & Friends. (Sources: il Luster Productions (official site), DBNL – Tsjip/Letteren 2004 (on il Luster), Anim'est 2010 – ilLuster Productions presentation, Nederlands Film Festival – Boer Jansen)",
+    "notableTechniques": [
+      "2D Digital",
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": "https://illuster.nl/",
+    "filmRelations": [
+      "4359fae4-b254-81de-a696-eaaa9c759e7b"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8136-ae4d-c3a9e8bb7ff9",
+    "url": "https://app.notion.com/p/Higher-Institute-of-Cinema-4359fae4b2548136ae4dc3a9e8bb7ff9",
+    "name": "Higher Institute of Cinema",
+    "country": "Egypt",
+    "founded": 1959,
+    "closed": null,
+    "active": true,
+    "significance": "Egypt's state film school (المعهد العالي للسينما) in Giza, founded by decree in 1959 and part of the Academy of Arts since 1969; the oldest film school in the Middle East and Africa. Its animation department trains many of Egypt's animators, and its graduation films (e.g. Bahr, 2023) screen at Egyptian and international festivals. (Sources: Wikipedia: Higher Institute of Cinema, Ahram Gate: Hurghada festival celebrates Cinema Institute student films (2024), TMDB: Bahr (2023), production company, Al-Fanar Media: Options for studying cinema in Egypt and Iraq (2022))",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Higher_Institute_of_Cinema",
+    "website": "https://www.academyofarts.edu.eg",
+    "filmRelations": [
+      "4359fae4-b254-8113-97e1-c406f2485788"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-816a-ac68-c7e885b888d6",
+    "url": "https://app.notion.com/p/Mohamed-Omar-Independent-4359fae4b254816aac68c7e885b888d6",
+    "name": "Mohamed Omar (Independent)",
+    "country": "Egypt",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Self-production credit for Egyptian animator Mohamed Omar's short Kenopsia (2023); no production company is credited, and the film is distributed by Youhana Nassif (ANIMATEX/Fantoche). (Sources: Fantoche 2026 – 6 Editions of ANIMATEX, Ismailia International Film Festival – 2023 awards, Al Jazeera (Arabic, 21 Mar 2023))",
+    "notableTechniques": [],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-81c1-bb6b-e0a4058d6e2c"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8125-841a-dff876ad7aee",
+    "url": "https://app.notion.com/p/Adel-Elbadrawy-Independent-4359fae4b2548125841adff876ad7aee",
+    "name": "Adel Elbadrawy (Independent)",
+    "country": "Egypt",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Self-production credit of Egyptian animator Adel Elbadrawy, who produced, animated and scored Black Loop (2019/2020) alone (Annecy catalogue). (Sources: Annecy Festival – Black Loop (Wayback), El-Shai (14 Nov 2020), Letterboxd – Black Loop)",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-8190-a515-c096b0581ac7"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8137-a37e-f5768b767e93",
+    "url": "https://app.notion.com/p/A-Plus-Cartoon-4359fae4b2548137a37ef5768b767e93",
+    "name": "A Plus Cartoon",
+    "country": "Egypt",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Egyptian animation production company that made Hair Clip (Mashbak Shaar, c. 2016), billed as the first long Egyptian 3D cartoon, with support from the Ministry of Culture (Al-Jarida 2017; National Cinema Center release 2025). No other productions or company details were found. (Sources: Al-Jarida (2 Jan 2017), Maspero (15 Dec 2025), Al-Ahram Gate (Dec 2025))",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-8188-b567-c3702b1a031e"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-810f-a905-e91b42b7a8f5",
+    "url": "https://app.notion.com/p/Cinema-Palace-Egypt-4359fae4b254810fa905e91b42b7a8f5",
+    "name": "Cinema Palace (Egypt)",
+    "country": "Egypt",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Cinema Palace (قصر السينما, Qasr al-Cinema), a Ministry of Culture cultural venue in Cairo whose Animation Unit commissioned and funded short films on traditional Arabian stories. It gave Mohamed Ghazala about 1,000 euros for Honayn's Shoe (2009), which won Best Animation at the 2010 Africa Movie Academy Awards (ArtMatters 2010). en/es/fr Wikipedia credit the film's production to 'Cinema Palace – Ministry of Culture'. (Sources: ArtMatters.info (May 2010), 3dmotionn blog (Apr 2010), Wikipedia (en) – Honayn's Shoe)",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-81ee-bcbc-ede37f37388e"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8114-87d2-ee4b649e89b0",
+    "url": "https://app.notion.com/p/AKV-St-Joost-4359fae4b254811487d2ee4b649e89b0",
+    "name": "AKV|St. Joost",
+    "country": "Netherlands",
+    "founded": 2004,
+    "closed": null,
+    "active": true,
+    "significance": "Art and design academy of Avans University of Applied Sciences in Breda and 's-Hertogenbosch, formed in 2004 by merging the Academie voor Beeldende Kunsten Sint-Joost (Breda) with the Koninklijke Academie voor Kunst en Vormgeving ('s-Hertogenbosch). Its Illustration/Animation programme, known for combining computer animation with live action, is credited by the Nederlands Film Festival as production company of Floris Kaayk's graduation film Metalosis Maligna (2006). (Sources: Wikipedia (nl): AKV St. Joost, Nederlands Film Festival: Metalosis Maligna (production company AKV|St. Joost), hvg.hu (9 Nov 2006): St. Joost Academy, Breda, Wikipedia (nl): Floris Kaayk (education at St. Joost))",
+    "notableTechniques": [
+      "CGI",
+      "Mixed",
+      "2D Digital"
+    ],
+    "wikipedia": "https://nl.wikipedia.org/wiki/AKV_St._Joost",
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-8132-8a23-c5be91eb6969"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-81f1-85c0-e121f09b4c24",
+    "url": "https://app.notion.com/p/National-Center-for-Documentary-Films-4359fae4b25481f185c0e121f09b4c24",
+    "name": "National Center for Documentary Films",
+    "country": "Egypt",
+    "founded": 1968,
+    "closed": null,
+    "active": true,
+    "significance": "Egyptian state film body founded in 1968 by the Ministry of Culture at Madinat al-Funun, Pyramids Road, Cairo, as al-Markaz al-Qawmi lil-Aflam al-Tasjiliyya (National Center for Documentary Films); renamed al-Markaz al-Qawmi lil-Sinema (National Film Center) by decision of President Sadat in 1980 (successor name; same institution). It produces documentaries, short fiction, children's and animated films, has been the national film-deposit body since 1975, and runs the Ismailia festival and a Children's Cinema Club. In the late 1960s and 1970s it produced animated shorts by Noshi Iskandar, Rida Gibran and others; it resumed animation production in 2026 with Al-Kinda after a five-year pause. (Sources: Arabic Encyclopedia (Doha Institute) – المركز القومي للسينما, Torino Film Festival 2001 – Naznuz (producer credit), Youm7 (5 Feb 2024) – NCC-produced animation in Children's Cinema Club, Maspero (11 Mar 2026) – NCC produces first animation after 5 years)",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-81a8-9680-ce86ce618bc7",
+      "4359fae4-b254-81bc-82cf-fc20110a853e",
+      "4359fae4-b254-8169-9e82-fbe74e6d7640",
+      "4359fae4-b254-81cf-b09d-c98decc37fb8",
+      "4359fae4-b254-813c-b68e-fa5fbcc36290"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-81a1-951e-f2dd1ba92e75",
+    "url": "https://app.notion.com/p/Antoine-Selim-Ibrahim-Independent-4359fae4b25481a1951ef2dd1ba92e75",
+    "name": "Antoine Selim Ibrahim (Independent)",
+    "country": "Egypt",
+    "founded": 1935,
+    "closed": null,
+    "active": false,
+    "significance": "The private animation studio of the pioneer Antoine Selim Ibrahim in Cairo (elCinema: 'founded a private animation studio'), active from about 1935 until he joined Egyptian television around 1960; made the 1938 Arabic-soundtrack cartoon, Dokdok (1940), Kalila wa Dimna (1956) and Isam and Aziza (1959). No studio name is recorded. (Sources: elCinema – Antoine Selim (انطوان سليم), Torino Film Festival 2001 (19th TFF) – Isam wa Aziza, Mideast Animation blog – 'Antoine Selim Ibrahim' (29 Jan 2014), Noon Post (نون بوست), 28 Apr 2017)",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-81bd-9df6-f57fee808a91"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8178-ba59-d516c4a7077f",
+    "url": "https://app.notion.com/p/Egyptian-Television-4359fae4b2548178ba59d516c4a7077f",
+    "name": "Egyptian Television",
+    "country": "Egypt",
+    "founded": 1960,
+    "closed": null,
+    "active": true,
+    "significance": "Egypt's state television (التلفزيون المصري), on air from 21 July 1960 (as the television of the United Arab Republic until 1971; later part of the Egyptian Radio and Television Union, now the National Media Authority, Maspero). Its animation department, founded in July 1961 by Ali and Husam Muhib, was the first in the Arab world and produced The White Line (1962). (Sources: Wikipedia (en) – Egyptian Radio and Television Union, Wikipedia (ar) – الخط الأبيض (فلم), Masrawy (مصراوي), 9 Jul 2017 – داخل أروقة التلفزيون.. قصة أول قسم للرسوم المتحركة في مصر, Al Majalla – Yasmine El Geressi, 'Animating Egypt' (updated 21 Feb 2020), Wikipedia (ar) – علي مهيب)",
+    "notableTechniques": [
+      "2D Cel",
+      "Mixed"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Egyptian_Radio_and_Television_Union",
+    "website": "https://www.maspero.eg",
+    "filmRelations": [
+      "4359fae4-b254-81c1-81cf-fca72e094b88"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8140-8d52-eb7f598c3b6e",
+    "url": "https://app.notion.com/p/Muhib-Studio-4359fae4b25481408d52eb7f598c3b6e",
+    "name": "Muhib Studio",
+    "country": "Egypt",
+    "founded": 1966,
+    "closed": null,
+    "active": false,
+    "significance": "Studio Mohib (ستوديو مهيب للرسوم المتحركة), founded in Cairo in 1966 by Ali and Husam Muhib after they left Egyptian Television; described as the first private animation studio in Egypt and the Arab world. It produced about 1,800 works: commercials, title sequences, Ramadan fawazeer, propaganda films (Suez 73), the Saudi-commissioned series Mishqas the Tourist, effects for The Black Tiger (1984) and Walid the Egyptian (1999). Ali Saad Muhib opened Egypt's first computer-graphics unit there in 1989. It closed after Ali Muhib's death in 2010 (Masrawy). Spelled Mohib, Moheeb, Mahib. (Sources: Masrawy (مصراوي), 9 Jul 2017 – ستديو مهيب مصنع الرسوم المتحركة في الوطن العربي, Wikipedia (ar) – علي مهيب, Cairo 24 – Iman Yasser, 'حسام مهيب.. من الحقوق لرائد الرسوم المتحركة' (26 May 2021), Masrawy (مصراوي), 11 Jul 2017 – تلامذة وتراث ينتظر المنقذ.. كلمة النهاية في سيرة الأخوين مهيب, Cultural Development Fund – 11th National Festival of Egyptian Cinema (2005), Kalimat Mutaharrika entry (archived))",
+    "notableTechniques": [
+      "2D Cel",
+      "Mixed",
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-815d-a390-c3526628b91a",
+      "4359fae4-b254-8161-ac2f-cea08ca99237"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8139-ac1b-f87869b4b830",
+    "url": "https://app.notion.com/p/Filmlance-International-4359fae4b2548139ac1bf87869b4b830",
+    "name": "Filmlance International",
+    "country": "Sweden",
+    "founded": 1988,
+    "closed": null,
+    "active": true,
+    "significance": "Stockholm film and television production company founded in 1988 (now part of Banijay), best known for the crime series Bron/The Bridge. With Per Åhlin's PennFilm Studio, BOB Film Sweden, Film i Skåne and SVT it produced the animated children's films and series Lilla spöket Laban (2006–2009) and Lilla Anna och Långa farbrorn (2012). (Sources: Filmlance – About Filmlance, Svensk Filmdatabas – Filmlance International AB, San Sebastian Film Festival 2017 – Lilla spöket Laban, Danish Film Institute – Filmlance International AB)",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Filmlance_International",
+    "website": "https://www.filmlance.se",
+    "filmRelations": [
+      "4359fae4-b254-81d5-a3d8-f8c608d12058",
+      "4359fae4-b254-8199-85bd-f8cd9e696e6f"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8108-b55d-fd69b49a47bc",
+    "url": "https://app.notion.com/p/Memfis-Film-4359fae4b2548108b55dfd69b49a47bc",
+    "name": "Memfis Film",
+    "country": "Sweden",
+    "founded": 1989,
+    "closed": null,
+    "active": true,
+    "significance": "Stockholm production company founded by producer Lars Jönsson in 1989 (also Memfis Filmproduktion AB, AB Memfis Film & Television), known for the films of Lukas Moodysson, Josef Fares and co-productions with Lars von Trier's Zentropa. It was lead producer of Per Åhlin's hand-drawn animated feature Hundhotellet – En mystisk historia (2000), a Swedish–Danish–Norwegian co-production. (Sources: Wikipedia (en) – Memfis Film, Cineuropa – Memfis Film, Svensk Filmdatabas – Hundhotellet: En mystisk historia (2000), Salomonsson Agency – Hundhotellet)",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Memfis_Film",
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-8144-b6e6-d060f93d2626"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-815c-8a86-ff33819c72d4",
+    "url": "https://app.notion.com/p/Sveriges-Television-4359fae4b254815c8a86ff33819c72d4",
+    "name": "Sveriges Television",
+    "country": "Sweden",
+    "founded": 1979,
+    "closed": null,
+    "active": true,
+    "significance": "Swedish public-service television company (SVT), formed on 1 July 1979 when Sveriges Radio AB was reorganised and television (TV1 and TV2, broadcasting since 1956 and 1969) passed to a separate company. It has commissioned and co-produced much Swedish animation, broadcasts Per Åhlin's Sagan om Karl-Bertil Jonssons julafton every Christmas Eve, and co-produced Pennfilm/Filmlance children's films such as the Lilla spöket Laban series and Lilla Anna och Långa farbrorn (2012). (Sources: Wikipedia (en) – Sveriges Television, SVT – About SVT, San Sebastian Film Festival 2017 – Lilla spöket Laban, TMDB – Little Anna and the Tall Uncle (2012))",
+    "notableTechniques": [
+      "2D Cel",
+      "2D Digital"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Sveriges_Television",
+    "website": "https://www.svt.se",
+    "filmRelations": [
+      "4359fae4-b254-81d5-a3d8-f8c608d12058",
+      "4359fae4-b254-8199-85bd-f8cd9e696e6f"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-81e8-b8d0-c59ab685c120",
+    "url": "https://app.notion.com/p/Sveriges-Radio-4359fae4b25481e8b8d0c59ab685c120",
+    "name": "Sveriges Radio",
+    "country": "Sweden",
+    "founded": 1925,
+    "closed": null,
+    "active": true,
+    "significance": "Swedish public broadcaster, founded in 1925 as AB Radiotjänst and renamed Sveriges Radio in 1957. It ran Swedish television from the 1956 launch (TV1, and TV2 from 1969) until the 1979 reorganisation, when television passed to the subsidiary Sveriges Television; in that period it commissioned and co-produced animation such as Per Åhlin's Sagan om Karl-Bertil Jonssons julafton (1975). Today it is the radio-only public broadcaster. (Sources: Wikipedia (en) – Sveriges Radio, Wikipedia (en) – Television in Sweden, Svensk Filmdatabas – Sagan om Karl-Bertil Jonssons julafton (1975), SVT – Om SVT (About SVT))",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Sveriges_Radio",
+    "website": "https://sverigesradio.se",
+    "filmRelations": [
+      "4359fae4-b254-8173-ad3f-d5dd2bd2f7ab"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-81f7-9018-ec20fff3af88",
+    "url": "https://app.notion.com/p/AB-Svenska-Ord-4359fae4b25481f79018ec20fff3af88",
+    "name": "AB Svenska Ord",
+    "country": "Sweden",
+    "founded": 1961,
+    "closed": 1985,
+    "active": false,
+    "significance": "Production company of the comedy duo Hasse & Tage (Hans Alfredson and Tage Danielsson), registered 12 December 1961; it produced their revues, records (label Svenska Ljud), TV and films, including Svenska bilder (1964), I huvet på en gammal gubbe (1968, with Per Åhlin's animation), Äppelkriget (1971) and Picassos äventyr (1978), and co-produced Åhlin's Sagan om Karl-Bertil Jonssons julafton (1975). Wound up after Danielsson's death in 1985. (Sources: Wikipedia (sv) – AB Svenska Ord, Wikipedia (en) – Hasse & Tage, Danish Film Institute – Svenska Ord (company), Svensk Filmdatabas – Sagan om Karl-Bertil Jonssons julafton (1975))",
+    "notableTechniques": [
+      "Mixed",
+      "2D Cel"
+    ],
+    "wikipedia": "https://sv.wikipedia.org/wiki/AB_Svenska_Ord",
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-8173-ad3f-d5dd2bd2f7ab",
+      "4359fae4-b254-8181-a4e1-dc318006d849"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-81bb-a73f-ced99b7d1285",
+    "url": "https://app.notion.com/p/Women-s-History-Museum-of-Zambia-4349fae4b25481bba73fced99b7d1285",
+    "name": "Women's History Museum of Zambia",
+    "country": "Zambia",
+    "founded": 2016,
+    "closed": null,
+    "active": true,
+    "significance": "Largely digital museum of African women's history and indigenous knowledge in Lusaka (WHMZ), founded in 2016 by Samba Yonga and Mulenga Kapwepwe out of the Narratives of Silenced Voices project with Sweden's Kvinnohistoriskt museum. It holds more than 5,000 digital items and works with Swedish national museums on the digital return of Zambian artefacts. With Hivos R.O.O.M. funding it produced the animated series Leading Ladies (2019–2022, four seasons of ten episodes). It is listed as a production entity for that series. (Sources: , , , , )",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Women%27s_History_Museum_of_Zambia",
+    "website": "https://www.whmzambia.org",
+    "filmRelations": [
+      "4349fae4-b254-81a4-838d-ec318f83d7a2"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-81e7-883d-dbab225ea9b8",
+    "url": "https://app.notion.com/p/Colour-Culture-Arts-4349fae4b25481e7883ddbab225ea9b8",
+    "name": "Colour Culture Arts",
+    "country": "Zambia",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Lusaka arts organisation linked to the poet Musenga Katongo (also spelled 'Color Culture Arts'). It held the Hivos R.O.O.M. grant for, and produced, the animated mental-health anthology Twaano (2024), with Tabproduction Studios making the animation, and released the film on its YouTube channel. Katongo was its executive producer and co-writer. (Sources: , , , )",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-81e2-8200-de2fe0fe1a98"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8167-a3bf-ea1f76320d37",
+    "url": "https://app.notion.com/p/Tabproduction-Studios-4349fae4b2548167a3bfea1f76320d37",
+    "name": "Tabproduction Studios",
+    "country": "Zambia",
+    "founded": 2022,
+    "closed": null,
+    "active": true,
+    "significance": "Lusaka 2D animation studio led by Tabitha 'Tabs' Mwale. It first operated as 'Tabproductions' / 'Tabproduction Studios' in 2022, presenting the cinema launch of The Super (30 July 2022), billed as Zambia's first anime, and was incorporated as Tabproduction Studios Ltd on 27 January 2023. It describes itself as a full-service studio with a traditional frame-by-frame 2D division, a 3D division and a live-action unit. Its works include Twaano (2024, with Colour Culture Arts, funded by Hivos), the cholera-awareness cartoon Bad Water (with ZNPHI), and Parent Pause (Save the Children), with Prism and Haven in development. Its English Wikipedia article was deleted at AfD in June 2025. (Sources: , , , , )",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": "https://www.tabproductionstudios.com",
+    "filmRelations": [
+      "4349fae4-b254-81e2-8200-de2fe0fe1a98",
+      "4349fae4-b254-812c-b75c-d4bb19bdac96"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8121-ad04-f5cc0c7e8330",
+    "url": "https://app.notion.com/p/Joop-Geesink-s-Dollywood-4349fae4b2548121ad04f5cc0c7e8330",
+    "name": "Joop Geesink's Dollywood",
+    "country": "Netherlands",
+    "founded": 1942,
+    "closed": 1972,
+    "active": false,
+    "significance": "Puppet-animation studio of Joop Geesink, named from 'doll' and 'Hollywood', which grew out of Geesink's 1942–43 partnership with Marten Toonder and operated until 1972 (TMG Journal for Media History). It absorbed many Toonder staff in 1949 and former technicians of George Pal's Eindhoven studio, and from 1955 had a live-action arm, Starfilm, with agencies in Germany and Italy; 60–70% of its output was for foreign markets. Philips was its most important client, for whom it made prestige shorts such as Kermesse Fantastique (1951), Light and Mankind (1954), Het verhaal met de baard (1958) and The Travelling Tune (1962). It also made hundreds of commercials worldwide, the feature Het wonderlijke leven van Willem Parel (1955), the TV series Rick de Kikker and the STER mascot Loeki de Leeuw. In 1972 it became Joop Geesink Filmproduktie within the Toonder Studio's. The Geesink collection is held by the Netherlands Institute for Sound and Vision. (Sources: , , , , )",
+    "notableTechniques": [
+      "Puppet",
+      "Stop Motion",
+      "Paper Cut"
+    ],
+    "wikipedia": null,
+    "website": "https://dutch-vintage-animation.org/en/",
+    "filmRelations": [
+      "4349fae4-b254-8140-bf31-f5740dbeb577"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8187-9ac9-df2e5ed9b3ed",
+    "url": "https://app.notion.com/p/George-Pal-Studio-Eindhoven-4349fae4b25481879ac9df2e5ed9b3ed",
+    "name": "George Pal Studio (Eindhoven)",
+    "country": "Netherlands",
+    "founded": 1934,
+    "closed": 1940,
+    "active": false,
+    "significance": "Animation studio set up in Eindhoven in 1934 by the Hungarian animator George Pal after Philips guaranteed him enough commissions; it was housed first in a former butcher's shop and later at the villa-studio Suny Home, among other Eindhoven locations. Between 1934 and 1940 it made about twenty-five puppet and cartoon shorts, chiefly sponsored films for Philips radio (The Ship of the Ether, 1934; Aethersymphonie; Philips Broadcast 1938) as well as films for Horlicks, using Pal's patented replacement-puppet technique and colour processes such as Gasparcolor. Pal claimed in 1936 that it was the largest and best-equipped trick-film studio on the Continent, with about twenty regular staff; Mette Peters calls it the most professional animation studio in the Netherlands of its time. Work was wound down after Pal left for the United States in December 1939, and staff such as Jan Coolen, József Misik and Geert Knoef moved on to Joop Geesink's Dollywood and the Toonder studios. Dutch censorship records list its productions under 'George Pal (N)'. The name used here is descriptive. (Sources: , , , )",
+    "notableTechniques": [
+      "Puppet",
+      "Stop Motion"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-81e5-a73e-cb4e805c9598"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8172-ba7b-cb23004c8a72",
+    "url": "https://app.notion.com/p/Cin-T-Filmproductie-4349fae4b2548172ba7bcb23004c8a72",
+    "name": "CinéTé Filmproductie",
+    "country": "Netherlands",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Amsterdam production company (CinéTé Filmproduktie bv) of producer, writer and documentary director Willem Thijssen, a graduate of the Netherlands Film and Television Academy and the Dutch Film Fund's first animation intendant. It produced Michaël Dudok de Wit's Father and Daughter (2000, with Cloudrunner Ltd, London, and VPRO), winner of the Academy Award and BAFTA, and continues to produce animated shorts, among them Mind My Mind (2019); it is listed in the Netherlands Film Commission's 2022 animation industry guide under shorts. The Eye film database lists CinéTé on Dutch productions from earlier decades. Founding year not found. (Sources: , , , , )",
+    "notableTechniques": [
+      "2D Cel",
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-8134-aa68-d910e46e9010",
+      "4359fae4-b254-8103-967b-ee95e885e301",
+      "4359fae4-b254-810e-a257-dcaa18d7d19d",
+      "4359fae4-b254-8102-96af-fbca18a0c5fc"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-81a8-83ce-f0d94e3b78ea",
+    "url": "https://app.notion.com/p/Cilia-van-Dijk-Filmproductie-4349fae4b25481a883cef0d94e3b78ea",
+    "name": "Cilia van Dijk Filmproductie",
+    "country": "Netherlands",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Production company of Dutch producer Cilia van Dijk (born Cilia van Lieshout, Uden 1941 – Haarlem 2023), credited by the Annecy festival archive as producer of Børge Ring's Anna & Bella (1984), for which Van Dijk accepted the Academy Award for Best Animated Short Film on 24 March 1986. Van Dijk also produced Dutch auteur shorts such as Piet Kroon's DaDa (1997), Frieze Frame (1991) and Sjaak Meilink's Stiltwalkers (2002), and in 1978 founded the distributor Animated People, a forerunner of the Nederlands Instituut voor Animatiefilm. She was a Knight of the Order of Orange-Nassau and a member of the Academy of Motion Picture Arts and Sciences. Founding and closing dates of the company are not documented in the sources found. (Sources: , , , )",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-8189-8554-e63afe4d3193",
+      "4359fae4-b254-818f-b098-e63f8356d7c4"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-815c-af73-e1c8d0419c14",
+    "url": "https://app.notion.com/p/Telescreen-4349fae4b254815caf73e1c8d0419c14",
+    "name": "Telescreen",
+    "country": "Netherlands",
+    "founded": 1983,
+    "closed": null,
+    "active": true,
+    "significance": "Dutch children's television producer, distributor and animation studio (Telecable Benelux until 1994) behind Alfred J. Kwak, the Moomin and Miffy series and Miffy the Movie (2013). (Sources: Wikipedia (en) – Telescreen (company), Wikipedia (nl) – Nijntje de film, Brandora – Miffy the Movie wins at Cinekid, Wikidata – Q3517276)",
+    "notableTechniques": [
+      "2D Cel",
+      "Stop Motion"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Telescreen_(company)",
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-813b-a673-ced5b2804417",
+      "4359fae4-b254-8180-9751-dfd604652f05"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8182-9ef0-e837d349c612",
+    "url": "https://app.notion.com/p/Job-Joris-Marieke-4349fae4b25481829ef0e837d349c612",
+    "name": "Job, Joris & Marieke",
+    "country": "Netherlands",
+    "founded": 2007,
+    "closed": null,
+    "active": true,
+    "significance": "Utrecht animation studio of Job Roggeveen, Joris Oprins and Marieke Blaauw; made the Oscar-nominated A Single Life (2014) and the Emmy-winning Kop Op. (Sources: Wikipedia (en) – Job, Joris & Marieke, Wikipedia (nl) – Job, Joris & Marieke, Nederlands Film Festival – Ultrakort: A Single Life, Wikidata – Q21100099)",
+    "notableTechniques": [
+      "CGI",
+      "Stop Motion",
+      "2D Digital"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Job,_Joris_%26_Marieke",
+    "website": "https://www.jobjorisenmarieke.nl/",
+    "filmRelations": [
+      "4349fae4-b254-817f-8f99-fe2f954c76f3"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-81e4-95af-f94bc7a8ba14",
+    "url": "https://app.notion.com/p/Autour-de-Minuit-4349fae4b25481e495aff94bc7a8ba14",
+    "name": "Autour de Minuit",
+    "country": "France",
+    "founded": 2001,
+    "closed": null,
+    "active": true,
+    "significance": "Paris animation producer and short-film distributor founded by Nicolas Schmerkin; Oscar winner for Logorama (2010) and co-producer of Rosto's films and Unicorn Wars. (Sources: Unifrance – Autour de Minuit, CNC – Autour de Minuit fête ses 20 ans, Short of the Week – Meet the Gatekeepers: Nicolas Schmerkin, Nederlands Film Festival – Reruns)",
+    "notableTechniques": [
+      "CGI",
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": "https://www.autourdeminuit.com/",
+    "filmRelations": [
+      "4349fae4-b254-8102-932d-e768902f675c",
+      "4359fae4-b254-810e-a257-dcaa18d7d19d",
+      "9095eff2-9ec9-4f08-90b3-e7fc797091c1"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8147-a702-d8bb5201400c",
+    "url": "https://app.notion.com/p/Studio-Rosto-A-D-4349fae4b2548147a702d8bb5201400c",
+    "name": "Studio Rosto A.D",
+    "country": "Netherlands",
+    "founded": 1995,
+    "closed": null,
+    "active": false,
+    "significance": "Rosto's Amsterdam film production company, animation studio and atelier, which produced his Mind My Gap films, The Monster of Nix and the Thee Wreckers Tetralogy. (Sources: Wikipedia (nl) – Rosto, Wikipedia (en) – Rosto, Nederlands Film Festival – Reruns)",
+    "notableTechniques": [
+      "Mixed",
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-8102-932d-e768902f675c",
+      "4359fae4-b254-810e-a257-dcaa18d7d19d",
+      "4359fae4-b254-81d6-9663-c523b9870b0a"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-819e-a0f8-ec43829c7137",
+    "url": "https://app.notion.com/p/A-Private-View-4349fae4b254819ea0f8ec43829c7137",
+    "name": "A Private View",
+    "country": "Belgium",
+    "founded": 1994,
+    "closed": null,
+    "active": true,
+    "significance": "Ghent production company led by Dries Phlypo; frequent Belgian co-producer of Dutch and Flemish auteur cinema and animation, including Rosto's films and Oink (2022). (Sources: A Private View, European Producers Club – A Private View, Berlinale archive 2022 – Knor, Nederlands Film Festival – Reruns, Wikidata – Q47088762)",
+    "notableTechniques": [
+      "Stop Motion",
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": "https://aprivateview.be/",
+    "filmRelations": [
+      "4349fae4-b254-8174-865e-f2f8ff8d1ac6",
+      "4349fae4-b254-8102-932d-e768902f675c"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8158-92af-c4dcdd2d535e",
+    "url": "https://app.notion.com/p/Viking-Film-4349fae4b254815892afc4dcdd2d535e",
+    "name": "Viking Film",
+    "country": "Netherlands",
+    "founded": 2011,
+    "closed": null,
+    "active": true,
+    "significance": "Amsterdam production company of Marleen Slot, focused on arthouse and animation; produced Oink (2022), winner of the Golden Calf for Best Film, and co-produced international arthouse films. (Sources: Screen Daily – The Euro 75: Viking Film (Netherlands), Viking Film, Berlinale archive 2022 – Knor, Wikidata – Q47088763)",
+    "notableTechniques": [
+      "Stop Motion"
+    ],
+    "wikipedia": null,
+    "website": "https://www.vikingfilm.nl/",
+    "filmRelations": [
+      "4349fae4-b254-8174-865e-f2f8ff8d1ac6"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-819e-8158-da805c6e8a28",
+    "url": "https://app.notion.com/p/Toonder-Studio-s-4349fae4b254819e8158da805c6e8a28",
+    "name": "Toonder Studio's",
+    "country": "Netherlands",
+    "founded": 1944,
+    "closed": null,
+    "active": false,
+    "significance": "Marten Toonder's Amsterdam studio, the leading Dutch animation and comics studio of the 1940s–60s; made commercials and information films with Tom Poes and Panda and the 'free film' De gouden vis (1952), praised at Venice and Edinburgh. (Sources: Wikipedia (nl) – Toonder Studio's, Bzzlletin 153 (1987) – Johan Diepstraten, 'De Toonder Studio's' (DBNL), Cartoon Brew – When Amsterdam Went UPA, De Volkskrant, 30 Jan 1952 (Delpher), Wikidata – Q2446807)",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": "https://nl.wikipedia.org/wiki/Toonder_Studio's",
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-8122-8771-ed87b71816b4",
+      "4359fae4-b254-811b-9477-fb0e5dc7e064"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-818c-aba6-dee8d2bbfd38",
+    "url": "https://app.notion.com/p/Neofilm-4349fae4b254818caba6dee8d2bbfd38",
+    "name": "Neofilm",
+    "country": "Norway",
+    "founded": 2008,
+    "closed": null,
+    "active": true,
+    "significance": "Norwegian production company (Neofilm AS) set up within Nordisk Film Norway and announced in December 2007, with producer Aage Aaberge as managing director and minority shareholder from April 2008, based at the Filmparken studios at Jar near Oslo. Its stated brief was art-house film for adults, but it became best known for family films. It produced the CGI features Pelle Politibil går i vannet (Ploddy the Police Car Makes a Splash, 2009) and Pelle Politibil på sporet (Bold Eagles, 2013, Amanda for best children's film), both directed by Rasmus A. Sivertsen and animated by Qvisten Animation, and, per producer Aage Aaberge's ECFA interview, was developing the live-action Kon-Tiki (2012); Cineuropa's company listing also links it to Two Buddies and a Badger (2015). (Sources: , , , , )",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-8107-a40a-f9004a6d3bfe",
+      "4349fae4-b254-8124-839c-c739dbf4e731"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-81ab-b021-e8ec2da5e284",
+    "url": "https://app.notion.com/p/Copenhagen-Bombay-4349fae4b25481abb021e8ec2da5e284",
+    "name": "Copenhagen Bombay",
+    "country": "Denmark",
+    "founded": 2006,
+    "closed": 2023,
+    "active": false,
+    "significance": "Danish production, animation and distribution company for children and youth, founded in Copenhagen in 2006 by producer Sarita Christensen (formerly of Zentropa) and director Anders Morgenthaler; producer of The Great Bear (2011), Beyond Beyond (2014) and the series Kiwi & Strit, and Danish co-producer of Qvisten's Three Robbers and a Lion (2022). English Wikipedia reports that it went bankrupt in 2023; its website now states that OYA Copenhagen Group represents its titles from 2026. (Sources: Wikipedia (en) – Copenhagen Bombay, Copenhagen Bombay – About, Danish Film Institute database – Folk og røvere i Kardemommeby, Screen International – Princess team sets up new Danish production company)",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Copenhagen_Bombay",
+    "website": "https://copenhagenbombay.com",
+    "filmRelations": [
+      "4349fae4-b254-8107-a7de-f81b63531719"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-815b-8e4c-f681af1d017a",
+    "url": "https://app.notion.com/p/74-Entertainment-4349fae4b254815b8e4cf681af1d017a",
+    "name": "74 Entertainment",
+    "country": "Norway",
+    "founded": 2014,
+    "closed": null,
+    "active": true,
+    "significance": "Oslo production company of producers Kjetil Omberg and Jørgen Storm Rosenberg, known for commercially oriented Norwegian features such as Opportunity Knocks (2018) and Tommy Wirkola's The Trip (2021); lead producer of the adult animated feature Spermageddon (2024), animated by Qvisten Animation. Incorporated 2 May 2014 (Brønnøysund register); trade press dates its launch by the two partners to 2017. Signed a three-year output deal with Nordisk Film in 2019. (Sources: Brønnøysund Register Centre – 74 Entertainment AS (913632788), Nordisk Film & TV Fond – Nordisk Film signs output deal with 74 Entertainment (2019), Nordisk Film & TV Fond – After The Trip, 74 Entertainment turns to Spermageddon (2021), Norwegian Film Institute – Spermageddon)",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-81b0-91c5-fa1bd44a6262"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-81ef-a264-e331b622f2fd",
+    "url": "https://app.notion.com/p/Hodafilm-4349fae4b25481efa264e331b622f2fd",
+    "name": "Hodafilm",
+    "country": "Vietnam",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Hãng phim Hội Điện ảnh Việt Nam (Vietnam Cinema Association Film Studio, Hodafilm), the production arm of the Vietnam Cinema Association, run until 2010 by screenwriter Nguyễn Thị Hồng Ngát. It produced Son of the Dragon (Người con của Rồng, 2010), a 90-minute 3D animated feature about the childhood of Lý Công Uẩn commissioned by the Hanoi People's Committee for the Thăng Long millennium. The press called it Vietnam's first full-length 3D animated feature, and it won the 2010 Golden Kite and a Silver Lotus in 2011. Its founding date and current status were not found. (Sources: Báo Quốc tế (TTXVN/Vietnam+): Trình chiếu bộ phim hoạt hình 3D về Lý Công Uẩn (14/09/2010), VietnamPlus (TTXVN): Phim Hot boy nổi loạn đại thắng tại LHP lần thứ 17 (18/12/2011), Đại Đoàn Kết: Nguyễn Thị Hồng Ngát với phim Hồng Hà nữ sĩ, DTiNews (Dân Trí): Dragon's Son press preview (14/09/2010), Thể thao & Văn hóa: 'Người con của Rồng' trình làng (14/09/2010))",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-8154-ac08-e115037a47f1"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-81ce-8a95-eb974ebed757",
+    "url": "https://app.notion.com/p/Vietnam-Television-Film-Center-4349fae4b25481ce8a95eb974ebed757",
+    "name": "Vietnam Television Film Center",
+    "country": "Vietnam",
+    "founded": 1980,
+    "closed": null,
+    "active": true,
+    "significance": "The film and drama production centre of Vietnam Television (VTV), known as VFC (Trung tâm Sản xuất Phim truyền hình Việt Nam, since 2022 Trung tâm Phim truyền hình Việt Nam). Founded on 7 September 1980 as Công ty Nghe nhìn Việt Nam, it became Hãng phim truyền hình Việt Nam within VTV in 1996 and took the VFC name in 2003. Mainly a TV drama producer, it also ran an animation unit in the 2000s and early 2010s, led by Phạm Minh Trí, with Nguyễn Thị Phương Hoa as a director. It produced the series Cuộc phiêu lưu của chú ong vàng (Silver Kite 2002), The Lotus Lake Monster (Silver Lotus 2011) and the 3D preschool series Voi Cà chua và chim sẻ Su Su. (Sources: Wikipedia (VI): Trung tâm Phim truyền hình Việt Nam, VietnamPlus (TTXVN): Phim Hot boy nổi loạn đại thắng tại LHP lần thứ 17 (18/12/2011), Thanh Niên: Mèo của Nguyễn Nhật Ánh lên phim 3D (22/10/2012), Công an Nhân dân: 'Lão tướng' làng phim hoạt hình Việt – Sống và lao động để thăng hoa (11/07/2017), Giáo dục và Thời đại: NSND Phương Hoa tin vào phim hoạt hình Việt (30/07/2021), VietNamNet: The turning point in history of Vietnam television films)",
+    "notableTechniques": [
+      "CGI",
+      "2D Digital"
+    ],
+    "wikipedia": "https://vi.wikipedia.org/wiki/Trung_t%C3%A2m_Phim_truy%E1%BB%81n_h%C3%ACnh_Vi%E1%BB%87t_Nam",
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-81d8-8360-e26bd82b120b"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8130-9bd4-e94eca8bfea8",
+    "url": "https://app.notion.com/p/CAOZ-4349fae4b25481309bd4e94eca8bfea8",
+    "name": "CAOZ",
+    "country": "Iceland",
+    "founded": 2001,
+    "closed": null,
+    "active": true,
+    "significance": "Reykjavík 3D computer-animation studio founded in 2001. Its productions include the shorts The Lost Little Caterpillar (Litla lirfan ljóta, 2002, Edda short film of the year), Þröng sýn (2005) and Anna and the Moods (2006, with Björk, Sjón, Damon Albarn and Terry Jones), the CGI feature Legends of Valhalla: Thor (Hetjur Valhallar – Þór, 2011, co-produced with Ulysses and Magma Films), and Gísli Darri Halldórsson's Oscar-nominated Yes-People (2020). It has also made commercials and visual effects and the CGI series Elias: Rescue Team Adventures with Norway's Animando. Key figures include managing director and producer Hilmar Sigurðsson, producers Arnar Þórisson and Arnar Gunnarsson, and director Gunnar Karlsson. (Sources: CAOZ: About, Wikipedia (IS): CAOZ, Screen Daily: Björk joins voices on Icelandic animation (2003), Cartoon Brew: Gísli Darri Halldórsson on 'Yes-People', Vísir: Já-fólkið tilnefnd til Óskarsverðlauna)",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": "https://is.wikipedia.org/wiki/CAOZ",
+    "website": "https://caoz.com",
+    "filmRelations": [
+      "4349fae4-b254-81ec-884f-cb90ea6e65a5",
+      "4349fae4-b254-8131-a8e1-ed8faebdff1a",
+      "4349fae4-b254-8173-9038-fa7d00e48977"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8142-9597-f5ee92c2c9af",
+    "url": "https://app.notion.com/p/Inga-L-sa-Middleton-Independent-4349fae4b25481429597f5ee92c2c9af",
+    "name": "Inga Lísa Middleton (Independent)",
+    "country": "Iceland",
+    "founded": 1992,
+    "closed": null,
+    "active": true,
+    "significance": "Independent productions of Icelandic director Inga Lísa Middleton, through her company ILM Film Ltd., which produced the cut-out photo animation A Fairy Tale of Our Time (1992; producer Þorgeir Gunnarsson, Finnish coproducer Oy Carnival Films Ltd.), selected for the 1993 Cannes short-film competition. (Sources: Nordisk Panorama – A Fairytale of our Time (production company ILM Film Ltd.), Icelandic Film Centre (KMÍ) – Ævintýri á okkar tímum, Kvikmyndavefurinn (archived KMÍ) – Ævintýri á okkar tímum, Festival de Cannes – Aevintyri a okkar timum)",
+    "notableTechniques": [
+      "Cutout"
+    ],
+    "wikipedia": null,
+    "website": "https://ingalisamiddleton.com",
+    "filmRelations": [
+      "4349fae4-b254-8149-9c87-dcea8f715710"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8186-a368-ee5e227f65a2",
+    "url": "https://app.notion.com/p/Green-Door-Animation-4349fae4b2548186a368ee5e227f65a2",
+    "name": "Green Door Animation",
+    "country": "Iceland",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Græna gáttin (Green Door Animation / Græna Gáttin kvikmyndagerð), the Reykjavík production company of Jón Axel Egilsson. It is credited as producer of Landneminn (The Pioneer, 1974), the first Icelandic animated film, and of Hendur (1983); it produced the 26-minute Djákninn á Myrká (The Deacon of Dark River, 1993), animated in Latvia, and Egilsson's documentary Næsti hálftími verður þrjú korter (2010). (Sources: Kvikmyndavefurinn (archived KMÍ) – Landneminn (production company Green Door Animation), Kvikmyndavefurinn (archived KMÍ) – Hendur (production company Green Door Animation), kennarinn.is – Djákninn á Myrká (produced by Græna gáttin, 1993), Bendazzi – Icelandic Animation (AWN 1996), caption 'Jón Axel Egilsson, Green Door Animation', Kvikmyndavefurinn – Næsti hálftími verður þrjú korter (Græna Gáttin kvikmyndagerð))",
+    "notableTechniques": [
+      "2D Cel",
+      "Stop Motion",
+      "Clay"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-8172-b91a-df9a59523269"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8111-a4a1-fe1d840683da",
+    "url": "https://app.notion.com/p/Sigur-ur-rn-Brynj-lfsson-Independent-4349fae4b2548111a4a1fe1d840683da",
+    "name": "Sigurður Örn Brynjólfsson (Independent)",
+    "country": "Iceland",
+    "founded": 1970,
+    "closed": null,
+    "active": true,
+    "significance": "Independent productions of the Icelandic animator Sigurður Örn Brynjólfsson, who was his own main producer on Þrymskviða (Hammer of Thor, 1980), the first Icelandic drawn animated film in colour, and who initiated and designed Audun and the Polar Bear (1992), animated by a hired crew in Vilnius. Later films were made with the Swedish Film Institute and Nukufilm (Tallinn); Bendazzi also mentions his Tallinn company Siggi Animastudio (from 1993). (Sources: Icelandic Film Centre (KMÍ) – Þrymskviða (Brynjólfsson as aðalframleiðandi), Icelandic Film Centre (KMÍ) – Sigurður Örn Brynjólfsson, Bendazzi – Icelandic Animation (AWN 1996), Sigurður Örn Brynjólfsson – CV)",
+    "notableTechniques": [
+      "2D Cel",
+      "Puppet"
+    ],
+    "wikipedia": null,
+    "website": "http://www.myndasogur.is/CV_Sob.html",
+    "filmRelations": [
+      "4349fae4-b254-810b-ade6-c8cb729b8c3b",
+      "4349fae4-b254-81c4-b7c6-d4fdb42a573e"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8140-a4a0-f4bdc886463c",
+    "url": "https://app.notion.com/p/Pingu-Filmstudio-4349fae4b2548140a4a0f4bdc886463c",
+    "name": "Pingu Filmstudio",
+    "country": "Switzerland",
+    "founded": 1991,
+    "closed": null,
+    "active": false,
+    "significance": "Otmar Gutmann's animation studio in the Zürich Oberland, also known as Trickfilmstudio Otmar Gutmann, where the original Swiss Pingu series (104 episodes, 1990–2000) was animated in plasticine. SRF dates the opening of the Pingu Filmstudio in Russikon to 1991. It continued production after Gutmann's death in 1993 with the rights company Editoy / The Pygos Group, whose assets passed to HIT Entertainment in 2001. (Sources: , , , )",
+    "notableTechniques": [
+      "Clay",
+      "Stop Motion"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-81d3-9ef1-e7b0cc463ac4"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8193-b838-f21f8a72c8a2",
+    "url": "https://app.notion.com/p/MAX-LeFilm-4349fae4b2548193b838f21f8a72c8a2",
+    "name": "MAX-LeFilm",
+    "country": "Switzerland",
+    "founded": null,
+    "closed": 2008,
+    "active": false,
+    "significance": "Swiss production company (MAX-LeFilm Sàrl) of the Guillaume brothers, which initiated and produced the stop-motion feature Max & Co (2007), the most expensive Swiss film of its time. It filed for bankruptcy in August 2008 with its partner Cinémagination after the film's commercial failure. (Sources: , , , )",
+    "notableTechniques": [
+      "Stop Motion",
+      "Puppet"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-8107-b95a-cbf831c0c315"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8161-ade5-e5c1c72fe3a9",
+    "url": "https://app.notion.com/p/Sluggerfilm-4349fae4b2548161ade5e5c1c72fe3a9",
+    "name": "Sluggerfilm",
+    "country": "Sweden",
+    "founded": 2004,
+    "closed": null,
+    "active": true,
+    "significance": "Malmö animation studio (Sluggerfilm AB) founded in 2004 by Christian Ryltenius and Michael Ekblad. It produced and animated The Fourth King (2005) and worked on Bamse, Mamma Moo, Pelle No-tail, Molly Monster, Little Ghost Laban and Karlchen. (Sources: , , )",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": "https://sluggerfilm.com",
+    "filmRelations": [
+      "4349fae4-b254-8131-a664-dea7e38e279f",
+      "4359fae4-b254-8187-9568-ff35e0e02120",
+      "4359fae4-b254-81a1-919c-c05d9d5a6ec2"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-81bb-a1c1-e27fdabcefad",
+    "url": "https://app.notion.com/p/Dschoint-Ventschr-Filmproduktion-4349fae4b25481bba1c1e27fdabcefad",
+    "name": "Dschoint Ventschr Filmproduktion",
+    "country": "Switzerland",
+    "founded": 1987,
+    "closed": null,
+    "active": true,
+    "significance": "Zürich production company for fiction and documentary films on cross-cultural, political and social themes. It has been run since 1994 by Samir, Werner Schweizer and Karin Koch and has made more than 100 films, mostly international co-productions. It produced Anja Kofmel's animated documentary Chris the Swiss (2018). (Sources: , , , )",
+    "notableTechniques": [
+      "Mixed"
+    ],
+    "wikipedia": "https://de.wikipedia.org/wiki/Dschoint_Ventschr",
+    "website": "https://www.dschointventschr.ch/",
+    "filmRelations": [
+      "4349fae4-b254-818c-9f41-ec5e813bb26b"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-81de-9a3e-ca59ad5c7bdc",
+    "url": "https://app.notion.com/p/Kinoproduction-Oy-4349fae4b25481de9a3eca59ad5c7bdc",
+    "name": "Kinoproduction Oy",
+    "country": "Finland",
+    "founded": 1977,
+    "closed": 2016,
+    "active": false,
+    "significance": "Helsinki production company of director-producer Claes Olsson, originally named Kinotuotanto, active 1977–2016 (fi.wikipedia). It produced feature films, documentaries, TV films and programmes, animation and children's films, many as Nordic co-productions (MTV Uutiset 2003), and went into debt restructuring in 2003 after the costs of the feature Raid. In the 1990s it produced Katariina Lillqvist's Finnish–Czech puppet films, including the Kafka trilogy and the Berlin Silver Bear winner The Country Doctor (1996), which makes it a key Finnish producer of 1990s auteur animation. (Sources: fi.wikipedia – Claes Olsson, MTV Uutiset (15 Apr 2003) – Raid-elokuvan tuotantoyhtiö velkasaneeraukseen, Nordisk Panorama – Rider on the Bucket (production Kinoproduction Oy), Torino Film Festival 1996 – Tyttö ja sotamies (Kinotuotanto Oy, Katajanokankatu 6, Helsinki))",
+    "notableTechniques": [
+      "Puppet",
+      "Stop Motion"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-817e-9711-e790d101a5a4",
+      "4349fae4-b254-8133-b67d-ebff41fc8589",
+      "4349fae4-b254-81f7-9c68-e6e3e6ed256a",
+      "4349fae4-b254-8125-8c7e-f5b39e2e1d05",
+      "4349fae4-b254-8178-832f-c3203404b804"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8111-a63f-da5cd277db65",
+    "url": "https://app.notion.com/p/Bando-Parte-4349fae4b2548111a63fda5cd277db65",
+    "name": "Bando à Parte",
+    "country": "Portugal",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Film production and distribution company in Guimarães founded by director-producer Rodrigo Areias (reported as newly created in a 2009 Cineuropa interview). Its catalogue of more than a hundred titles spans fiction features, shorts, documentaries and animation, with coproductions across Europe, Brazil, Mozambique and Japan. Its Porto animation cooperative BAP – Animation Studio produced the shorts of Laura Gonçalves and Alexandra Ramires, including Água Mole (2017) and O Homem do Lixo (2022). (Sources: , , , )",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": "https://www.bandoaparte.net/",
+    "filmRelations": [
+      "4349fae4-b254-813d-90a0-e18197be6938",
+      "4349fae4-b254-8122-ac8e-ef6d867d3ff8"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-813e-949b-dd0ef2a280c0",
+    "url": "https://app.notion.com/p/Pra-a-Filmes-4349fae4b254813e949bdd0ef2a280c0",
+    "name": "Praça Filmes",
+    "country": "Portugal",
+    "founded": 2012,
+    "closed": null,
+    "active": true,
+    "significance": "Independent animation production company in Montemor-o-Novo (Alentejo), founded in 2012 by director José Miguel Ribeiro and producer Ana Carina Estróia after Ribeiro left Sardinha em Lata. It produced Ribeiro's shorts such as A Energia da Terra Chega para Todos (2012), Papel de Natal (2014) and Estilhaços (2016), and was lead producer (about 40% of a ~€3 million plan) of his feature Nayola (2022), coproduced with Belgium, France and the Netherlands. (Sources: , , , )",
+    "notableTechniques": [
+      "2D Digital",
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-8173-a18d-dcb362752852"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-811d-93e4-fc40ca3129c7",
+    "url": "https://app.notion.com/p/Film-grafo-4349fae4b254811d93e4fc40ca3129c7",
+    "name": "Filmógrafo",
+    "country": "Portugal",
+    "founded": 1987,
+    "closed": null,
+    "active": false,
+    "significance": "Filmógrafo – Estúdio de Cinema de Animação do Porto, the Porto animation studio created by Abi Feijó after his 1984 internship at the National Film Board of Canada and run, by his account, on an amateur basis from 1987 before it obtained funding during The Outlaws (Os Salteadores, 1993). Modelled on the NFB's auteur approach, it produced Feijó's The Outlaws, which competed at Cannes Critics' Week in 1994, and Fado Lusitano (1995), and Regina Pessoa's first film The Night (1999), as well as many Portuguese auteur shorts. Feijó's lighter company Ciclope Filmes, created in 2002, took over its production role; the Cinemateca Portuguesa describes Ciclope as resulting from Filmógrafo. (Sources: Cinemateca Portuguesa: Curtas de Regina Pessoa programme note (4 Nov 2022), Agência da Curta Metragem: Abi Feijó, Ciclope Filmes: Abi Feijó CV, Revista Doc On-line (UBI): interview with Abi Feijó, Agência da Curta Metragem: A Noite)",
+    "notableTechniques": [
+      "Experimental",
+      "Cutout",
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-8176-8a4a-decbc06ce2d6"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8100-8f23-e1da84163aac",
+    "url": "https://app.notion.com/p/COLA-Animation-4349fae4b25481008f23e1da84163aac",
+    "name": "COLA Animation",
+    "country": "Portugal",
+    "founded": 2015,
+    "closed": null,
+    "active": true,
+    "significance": "COLA – Coletivo Audiovisual, a Portuguese animation collective founded in 2015 that became a cultural production cooperative in 2018 with its first film, Bruno Caetano's O Peculiar Crime do Estranho Sr. Jacinto. Its members, working between Lisbon, Porto, Poland and Hong Kong, make shorts, music videos, teaching and commissioned work. As lead producer (Bruno Caetano) of João Gonzalez's Ice Merchants (2022), co-produced with Wild Stream and the Royal College of Art, it became the first Portuguese production company to receive an Academy Award nomination (2023). (Sources: Observador: COLA Animation, a cooperativa de Ice Merchants (12 Mar 2023), BSF (Slovenian film database): COLA – Colectivo Audiovisual, COLA Animation: about, British Council Films & Festivals: Ice Merchants)",
+    "notableTechniques": [
+      "2D Digital",
+      "Stop Motion"
+    ],
+    "wikipedia": null,
+    "website": "https://colaanimation.com/",
+    "filmRelations": [
+      "4349fae4-b254-816d-956f-e07279f7befa"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-813f-9ced-c2a46c90c30f",
+    "url": "https://app.notion.com/p/Sardinha-em-Lata-4349fae4b254813f9cedc2a46c90c30f",
+    "name": "Sardinha em Lata",
+    "country": "Portugal",
+    "founded": 2007,
+    "closed": null,
+    "active": true,
+    "significance": "Lisbon animation production company co-founded in 2007 by the director Nuno Beato to take Portuguese auteur animation abroad. Its productions include Beato's My Life in Your Hands (2009) and the series Ema & Gui, Pedro Serrazina's Eyes of the Lighthouse (2010), José Miguel Ribeiro's Journey to Cape Verde (2010), Vasco Sá and David Doutel's The Shoemaker (2012), Joana Toste's A Menina Parada (2021) and Degelo (2022), and it was majority producer (50%) of Beato's first feature My Grandfather's Demons (2022), co-produced with Spain and France. Producers include Nuno Beato and Diogo Carvalho. (Sources: Imaxinaria: Nuno Beato, Zippy Frames: interview with Nuno Beato, Spain Audiovisual Hub: Os demos de barro, CinePT: Ema & Gui)",
+    "notableTechniques": [
+      "Stop Motion",
+      "2D Digital",
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4349fae4-b254-81e1-b058-f7af4bfc03e4",
+      "4349fae4-b254-8196-b7ea-f72ca4053b7a"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8183-8e7c-c8f5d1ed588e",
+    "url": "https://app.notion.com/p/Radio-T-l-vision-Suisse-4349fae4b25481838e7cc8f5d1ed588e",
+    "name": "Radio Télévision Suisse",
+    "country": "Switzerland",
+    "founded": 2010,
+    "closed": null,
+    "active": true,
+    "significance": "Public broadcaster of French-speaking Switzerland, a unit of SRG SSR headquartered in Geneva, formed on 1 January 2010 by the merger of Télévision Suisse Romande (TSR, 1954) and Radio Suisse Romande. As RTS (and earlier as TSR) it co-produces many Romandy animated shorts, including works by Georges Schwizgebel, Marina Rosset and Élodie Dermange. (Sources: , , )",
+    "notableTechniques": [],
+    "wikipedia": "https://en.wikipedia.org/wiki/Radio_T%C3%A9l%C3%A9vision_Suisse",
+    "website": "https://www.rts.ch/",
+    "filmRelations": [
+      "4349fae4-b254-81e9-86dd-f63002afc941",
+      "4349fae4-b254-8173-a6ce-fe1957708bc8",
+      "4349fae4-b254-8107-b95a-cbf831c0c315",
+      "4349fae4-b254-8173-be28-d5526a1fd880"
+    ]
+  },
+  {
+    "id": "4349fae4-b254-8179-9f4b-dabac11d89b9",
+    "url": "https://app.notion.com/p/Catpics-4349fae4b25481799f4bdabac11d89b9",
+    "name": "Catpics",
+    "country": "Switzerland",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Independent film production company in Zürich (Catpics AG, also credited as Catpics Coproductions AG), producing Swiss fiction, documentary and animation; producers include Sarah Born and Rajko Jazbec, and earlier Alfi Sinniger. Produced Lena von Döhren's Bats & Bugs (2026). Directory listings give a founding year of 1984, not confirmed by a primary source. (Sources: , , , )",
+    "notableTechniques": [],
+    "wikipedia": null,
+    "website": "https://www.catpics.ch/",
+    "filmRelations": [
+      "4349fae4-b254-81f1-b434-f64ecc308aeb"
+    ]
+  },
+  {
+    "id": "4319fae4-b254-816d-82e5-d5e2a5b3e9c5",
+    "url": "https://app.notion.com/p/Hanoi-Academy-of-Theatre-and-Cinema-4319fae4b254816d82e5d5e2a5b3e9c5",
+    "name": "Hanoi Academy of Theatre and Cinema",
+    "country": "Vietnam",
+    "founded": 1980,
+    "closed": null,
+    "active": true,
+    "significance": "Vietnam's national school of theatre, film, television and design (Trường Đại học Sân khấu – Điện ảnh Hà Nội), founded by Government Council Decision 372/CP of 17 December 1980 from the merger of the national theatre and film secondary schools. Its Art Design faculty trains animation designers, and it also produces films: its animated short Smile (2023), directed by lecturer Nguyễn Quang Trung, won a Silver Lotus and best animation director at the 23rd Vietnam Film Festival. Entered as 'Production' because it is credited as producer; it is primarily an educational institution. (Sources: Báo Văn hóa: Trường Đại học Sân khấu - Điện ảnh Hà Nội (12 Dec 2017), VTC News: 45th anniversary (17 Dec 2025), HANIFF catalogue: Smile (Nụ cười), Vietnam News Agency (TTXVN): LHP Việt Nam lần thứ XXIII, 26 Nov 2023)",
+    "notableTechniques": [],
+    "wikipedia": "https://vi.wikipedia.org/wiki/Tr%C6%B0%E1%BB%9Dng_%C4%90%E1%BA%A1i_h%E1%BB%8Dc_S%C3%A2n_kh%E1%BA%A5u_%E2%80%93_%C4%90i%E1%BB%87n_%E1%BA%A3nh_H%C3%A0_N%E1%BB%99i",
+    "website": null,
+    "filmRelations": [
+      "4319fae4-b254-8114-a7d7-ef68bc954ee9"
+    ]
+  },
+  {
+    "id": "4319fae4-b254-813b-ba85-ce6e691b66fd",
+    "url": "https://app.notion.com/p/RMIT-University-Vietnam-4319fae4b254813bba85ce6e691b66fd",
+    "name": "RMIT University Vietnam",
+    "country": "Vietnam",
+    "founded": 2000,
+    "closed": null,
+    "active": true,
+    "significance": "Vietnamese campus of the Australian RMIT University (Ho Chi Minh City and Hanoi); its School of Communication & Design supports student animation through the RMIT Digital Design & Art Grants, which funded the Annecy 2025 graduation film The Tale of Tran Thanh Duong. (Sources: RMIT Vietnam: Our heritage, RMIT Vietnam: Digital Art and Design Grant at VFCD 2024, Annecy Festival 2025: The Tale of Tran Thanh Duong)",
+    "notableTechniques": [
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": "https://www.rmit.edu.vn",
+    "filmRelations": [
+      "4319fae4-b254-817a-83cf-e84e292084c0"
+    ]
+  },
+  {
+    "id": "4319fae4-b254-8143-8ed4-d46c2e0e6a52",
+    "url": "https://app.notion.com/p/CinePlus-4319fae4b25481438ed4d46c2e0e6a52",
+    "name": "CinePlus",
+    "country": "Vietnam",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Vietnamese animation company (about ten years in online animated content by 2025) that produced its first theatrical feature, Dế Mèn: Cuộc phiêu lưu tới Xóm Lầy Lội (2025), at a digital film studio set up with Thai Nguyen University of Information and Communication Technology. (Sources: Nhân Dân: Phiêu lưu cùng Dế Mèn trên màn ảnh rộng, Báo Văn hóa: 'Dế Mèn' ra rạp, Nhân Dân: Ra mắt bộ phim hoạt hình đầu tiên sản xuất tại phim trường số Thái Nguyên, Vietnamese Wikipedia: Dế Mèn: Cuộc phiêu lưu tới Xóm Lầy Lội)",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4319fae4-b254-8187-bf6c-c8b6eb216209"
+    ]
+  },
+  {
+    "id": "4319fae4-b254-81b8-969f-cd96f561a526",
+    "url": "https://app.notion.com/p/Alpha-Animation-Studio-4319fae4b25481b8969fcd96f561a526",
+    "name": "Alpha Animation Studio",
+    "country": "Vietnam",
+    "founded": 2017,
+    "closed": null,
+    "active": true,
+    "significance": "Hanoi studio founded by Trịnh Lâm Tùng (from a studio he set up in 2017); producer of the 3D web series Trạng Quỳnh thời nhí nhố and the Golden Lotus-winning feature Trạng Quỳnh nhí: Truyền thuyết Kim Ngưu (2025), presented at Annecy 2026. (Sources: Việt Nam News: The creative world of Trịnh Lâm Tùng, Nhân Dân: interview with Trịnh Lâm Tùng, Annecy Festival 2026: The Legend of the Golden Buffalo, Tuổi Trẻ: Trạng Quỳnh nhí review)",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4319fae4-b254-81b6-9fb8-db314e2698d6"
+    ]
+  },
+  {
+    "id": "42f9fae4-b254-815c-930d-f99581a8f641",
+    "url": "https://app.notion.com/p/Aleksa-Gaji-Independent-42f9fae4b254815c930df99581a8f641",
+    "name": "Aleksa Gajić (Independent)",
+    "country": "Serbia",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Placeholder for self-produced work by Belgrade comics artist and animator Aleksa Gajić (Technotise) where no production company is credited, e.g. the CGI short Rđaj u miru (2005), which is in the Kinoteka/Martovski anthology Srpski animirani film 6. (Sources: Dom omladine Beograda: Martovski festival programme (2024), Vreme (3 Apr 2024), TMDB: Rust in Peace, English Wikipedia: Aleksa Gajić)",
+    "notableTechniques": [
+      "CGI",
+      "Mixed"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Aleksa_Gaji%C4%87",
+    "website": "https://aleksagajic.blogspot.com/",
+    "filmRelations": [
+      "42f9fae4-b254-8139-be99-cb89b2d1d47d"
+    ]
+  },
+  {
+    "id": "42f9fae4-b254-81e1-a93b-e501f5e5c2a6",
+    "url": "https://app.notion.com/p/Kinematika-42f9fae4b25481e1a93be501f5e5c2a6",
+    "name": "Kinematika",
+    "country": "Serbia",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Serbian production company of producer Milan Milosavljević. Its FCS-registered films include Aleksa Gajić's animated short Kralj ničega (2024), Heterotopija (2024) and Skriveno u lišću (2025). (Sources: FCS: Kinematika, Serbia, FCS: Kralj ničega, FCS: Milan Milosavljević, TMDB: The King of Nothing)",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "42f9fae4-b254-812b-a90f-f914d2ebc695"
+    ]
+  },
+  {
+    "id": "42f9fae4-b254-81a1-bd2d-c8969ff338f5",
+    "url": "https://app.notion.com/p/Studio-1234-42f9fae4b25481a1bd2dc8969ff338f5",
+    "name": "Studio 1234",
+    "country": "Serbia",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Belgrade animation studio around Aleksa Gajić's Technotise team. It produced his short Uspon i pad umetnosti (Rise and Fall of Art, 2013) with Erste Bank sponsorship. (Sources: FCS: Uspon i pad umetnosti, FCS news (27 Apr 2020), Cinema City 2013: Rise and Fall of Art, Studio 1234 YouTube channel)",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": "https://www.youtube.com/@WorkOfStudio1234",
+    "filmRelations": [
+      "42f9fae4-b254-819a-bec2-d154ebed56bc"
+    ]
+  },
+  {
+    "id": "42f9fae4-b254-8176-83c8-cd5eaf078238",
+    "url": "https://app.notion.com/p/Neoplanta-Film-42f9fae4b254817683c8cd5eaf078238",
+    "name": "Neoplanta Film",
+    "country": "Yugoslavia",
+    "founded": 1966,
+    "closed": 1986,
+    "active": false,
+    "significance": "Novi Sad production house founded in September 1966 by decree of the Vojvodina provincial assembly. It produced more than 200 titles (13 features; 173 shorts, documentaries and animated films), including Želimir Žilnik's Golden Bear winner Rani radovi (1969), Dušan Makavejev's work and Borislav Šajtinac's 'Novi Sad cartoon' animations such as the Annecy Grand Prix winner Nevesta (1971). It later became Tera film. (Sources: Serbian Wikipedia: Неопланта филм, Slovenian Film Database (bsf.si): Neoplanta film, Vreme: Duh ravničarskog weltschmerza (4 Dec 2013), Novi Sad 2022: 100 srpskih animiranih filmova)",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": "https://sr.wikipedia.org/wiki/Неопланта_филм",
+    "website": null,
+    "filmRelations": [
+      "42f9fae4-b254-8158-ba7c-d8e811f56cef"
+    ]
+  },
+  {
+    "id": "42f9fae4-b254-8128-a02b-ed8ae75c8bcf",
+    "url": "https://app.notion.com/p/Compass-Films-42f9fae4b2548128a02bed8ae75c8bcf",
+    "name": "Compass Films",
+    "country": "Iceland",
+    "founded": 2012,
+    "closed": null,
+    "active": true,
+    "significance": "Reykjavík production company founded in 2012 by Heather Millard and run with Þórður Jónsson, known for documentaries (Yarn) and fiction co-productions; lead producer of the animated series Ormhildarsaga (2026). (Sources: Business Doc Europe: CPH:FORUM profile Compass Films, CEE Animation: Compass Films, Icelandic Film Centre: Ormhildarsaga, Klapptré: Ormhildarsaga hefst á RÚV)",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "42f9fae4-b254-8177-a75f-f09398a93587"
+    ]
+  },
+  {
+    "id": "42f9fae4-b254-818f-b90f-c43c7eb42802",
+    "url": "https://app.notion.com/p/Nukufilm-42f9fae4b254818fb90fc43c7eb42802",
+    "name": "Nukufilm",
+    "country": "Estonia",
+    "founded": 1957,
+    "closed": null,
+    "active": true,
+    "significance": "Tallinn puppet and stop-motion studio founded in 1957 and independent of Tallinnfilm since 1993, which describes itself as the oldest still-running stop-motion company in the world and has made over 200 animated films; production base of the Icelandic advent-calendar series Jól á leið til jarðar (1994). (Sources: Nukufilm: official site, English Wikipedia: Nukufilm, Wikidata Q16409342, Estonian Wikipedia: Sigurður Örn Brynjólfsson)",
+    "notableTechniques": [
+      "Puppet",
+      "Stop Motion",
+      "Cutout"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Nukufilm",
+    "website": "https://www.nukufilm.ee/",
+    "filmRelations": [
+      "42f9fae4-b254-819f-8f9a-ce7562407ecb",
+      "4349fae4-b254-81b9-ac1a-e4189c0b3c4c"
+    ]
+  },
+  {
+    "id": "42f9fae4-b254-81f0-98c7-dc87f79545c1",
+    "url": "https://app.notion.com/p/RVK-Studios-42f9fae4b25481f098c7dc87f79545c1",
+    "name": "RVK Studios",
+    "country": "Iceland",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Icelandic film and television production company headed by Baltasar Kormákur, successor to Blueeyes Productions; producer of Everest, Adrift and Trapped, and of the adult animated series Hulli (2013, 2017) for RÚV. (Sources: English Wikipedia: RVK Studios, Icelandic Wikipedia: RVK Studios, Icelandic Film Centre: Hulli (Wayback))",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/RVK_Studios",
+    "website": null,
+    "filmRelations": [
+      "42f9fae4-b254-814d-a9a5-ece41c799191"
+    ]
+  },
+  {
+    "id": "42f9fae4-b254-81d1-bb78-e2beeb863912",
+    "url": "https://app.notion.com/p/GunHil-42f9fae4b25481d1bb78e2beeb863912",
+    "name": "GunHil",
+    "country": "Iceland",
+    "founded": 2012,
+    "closed": null,
+    "active": true,
+    "significance": "Reykjavík CGI animation studio founded in 2012 by director Gunnar Karlsson and producer Hilmar Sigurðsson after Legends of Valhalla: Thor; producer of Ploey: You Never Fly Alone (2018), the short Jólaskórinn (2022) and Ploey 2 (2027). Owned by Sagafilm 2017–2023, then bought back by its founders. (Sources: GunHil: About, Icelandic Film Centre: Ploey (Wayback), Vísir: Ný stikla úr teiknimyndinni Lói (2017), Wikidata Q113112268)",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": "https://gunhil.com/",
+    "filmRelations": [
+      "42f9fae4-b254-8133-88ca-feccda5d5e9c",
+      "42f9fae4-b254-81f2-8059-e34c797b6da0"
+    ]
+  },
+  {
+    "id": "42c9fae4-b254-81f1-b4f1-d5df43521a86",
+    "url": "https://app.notion.com/p/Atelier-Lortac-42c9fae4b25481f1b4f1d5df43521a86",
+    "name": "Atelier Lortac",
+    "country": "France",
+    "founded": 1916,
+    "closed": null,
+    "active": false,
+    "significance": "Paris animation workshop of Robert Lortac, in the 1920s the main training ground of French animators (André Rigal, Antoine Payen, Chaval, Raymond Savignac); made fables later issued on Pathé-Baby, the animated newsreel Le Canard en ciné (1921–23), many advertising films and the 43-minute Töpffer adaptation Histoire de Monsieur Vieux-Bois (1921) for Geneva backers. It declined from 1936; Lortac's last film dates from 1940. (Sources: French Wikipedia: Robert Lortac, 1895 revue d'histoire du cinéma no. 59: Robert Lortac filmography, Fantoche archive: Histoire de Mr. Vieux-Bois, 1895 revue d'histoire du cinéma no. 59: Le Canard en ciné)",
+    "notableTechniques": [
+      "Cutout",
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "42c9fae4-b254-8150-97c8-c1c7a5ed9910"
+    ]
+  },
+  {
+    "id": "42c9fae4-b254-8183-b9ae-e7626bb2b583",
+    "url": "https://app.notion.com/p/Montreux-Color-Film-42c9fae4b2548183b9aee7626bb2b583",
+    "name": "Montreux-Color-Film",
+    "country": "Switzerland",
+    "founded": 1938,
+    "closed": 1940,
+    "active": false,
+    "significance": "Small advertising-cartoon studio run by the musicalist painter Charles Blanc-Gatti in Montreux from 1938 to 1940; credited with his colour-music film Chromophony (1939), one of the earliest Swiss experimental animated films. (Sources: Historical Dictionary of Switzerland: Charles Blanc-Gatti, French Wikipedia: Charles Blanc-Gatti, German Wikipedia: Charles Blanc-Gatti, Wikidata: Montreux-Color-Film (Q72281685))",
+    "notableTechniques": [
+      "2D Cel",
+      "Experimental"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "42c9fae4-b254-8163-89da-c3c4c3edc2ab"
+    ]
+  },
+  {
+    "id": "42c9fae4-b254-810f-85cb-d8b70fc7b4d6",
+    "url": "https://app.notion.com/p/MotionWorks-42c9fae4b254810f85cbd8b70fc7b4d6",
+    "name": "MotionWorks",
+    "country": "Germany",
+    "founded": 1998,
+    "closed": null,
+    "active": false,
+    "significance": "Animation production company in Halle (Saale), founded in 1998 by former DEFA cameraman Tony Loeser; produced children's animation including the Swiss-German-Luxembourg feature Globi und der Schattenräuber (2003) and later Mullewapp (2009) and stereoscopic 3D work. (Sources: filmportal.de: Tony Loeser, culture360 (ASEF): MotionWorks GmbH, Digital Production: MotionWorks produziert Fanta-Vier-Konzerttrailer in S3D, filmportal.de: Globi und der Schattenräuber)",
+    "notableTechniques": [
+      "2D Digital",
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "42c9fae4-b254-81b3-975f-f12c34e9ab6f"
+    ]
+  },
+  {
+    "id": "42c9fae4-b254-81a9-852e-fe099de02ea7",
+    "url": "https://app.notion.com/p/SRF-Schweizer-Radio-und-Fernsehen-42c9fae4b25481a9852efe099de02ea7",
+    "name": "SRF Schweizer Radio und Fernsehen",
+    "country": "Switzerland",
+    "founded": 2011,
+    "closed": null,
+    "active": true,
+    "significance": "German-language Swiss public broadcaster (part of SRG SSR), formed in 2011 from Schweizer Radio DRS and Schweizer Fernsehen (SF DRS, founded 1953); a regular co-producer of Swiss animated shorts and features, including La différence (1999, as SF DRS), Globi und der Schattenräuber (2003) and Der grosse Bruder (2011). (Sources: German Wikipedia: Schweizer Radio und Fernsehen, English Wikipedia: Schweizer Radio und Fernsehen, Swiss Films: SRF Schweizer Radio und Fernsehen, filmportal.de: Globi und der Schattenräuber)",
+    "notableTechniques": [],
+    "wikipedia": "https://en.wikipedia.org/wiki/Schweizer_Radio_und_Fernsehen",
+    "website": "https://www.srf.ch/",
+    "filmRelations": [
+      "42c9fae4-b254-8175-bc88-f2605e26509b",
+      "42c9fae4-b254-81b3-975f-f12c34e9ab6f",
+      "42c9fae4-b254-81f3-8bb5-ebf36ce3132f",
+      "4349fae4-b254-8120-a47a-e14c509508ca",
+      "4349fae4-b254-818c-9f41-ec5e813bb26b",
+      "4349fae4-b254-81d3-9ef1-e7b0cc463ac4"
+    ]
+  },
+  {
+    "id": "42c9fae4-b254-812f-bc36-e18b4488fea4",
+    "url": "https://app.notion.com/p/Gerd-Gockell-Filmproduktion-42c9fae4b254812fbc36e18b4488fea4",
+    "name": "Gerd Gockell Filmproduktion",
+    "country": "Switzerland",
+    "founded": 2009,
+    "closed": null,
+    "active": true,
+    "significance": "Lucerne production company founded in 2009 by animator Gerd Gockell, producer of his own and Jesús Pérez's shorts, including Patch (2014), Cats & Dogs (2015, Berlinale Generation Kplus) and Black & White (2020). (Sources: Swiss Films: Gerd Gockell Filmproduktion, German Wikipedia: Gerd Gockell, Fantoche archive: Cats & Dogs, Hochschule Luzern: Berlinale 2016)",
+    "notableTechniques": [
+      "Experimental",
+      "Mixed",
+      "Pixilation"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "42c9fae4-b254-810d-81bf-fbb369212e57",
+      "42c9fae4-b254-8175-bc88-f2605e26509b"
+    ]
+  },
+  {
+    "id": "42c9fae4-b254-8126-aa0a-e30b86086655",
+    "url": "https://app.notion.com/p/Hochschule-Luzern-Design-Kunst-42c9fae4b2548126aa0ae30b86086655",
+    "name": "Hochschule Luzern – Design & Kunst",
+    "country": "Switzerland",
+    "founded": 1877,
+    "closed": null,
+    "active": true,
+    "significance": "The Lucerne School of Art and Design (HSLU Design Film Kunst), descended from the Kunstgewerbeschule Luzern founded in 1877, runs the leading Swiss-German bachelor and master programmes in animation; its graduation films, such as Ivan's Need (2015), regularly win at Fantoche and international festivals, and Animafest Zagreb honoured it with a Best Animation School programme in 2021. (Sources: Hochschule Luzern: Ivan's Need im Kulturplatz, Animafest Zagreb 2021: Best Animation School: Lucerne, German Wikipedia: Hochschule Luzern)",
+    "notableTechniques": [
+      "2D Digital",
+      "Stop Motion",
+      "Mixed"
+    ],
+    "wikipedia": "https://de.wikipedia.org/wiki/Hochschule_Luzern",
+    "website": "https://www.hslu.ch/de-ch/design-film-kunst/",
+    "filmRelations": [
+      "42c9fae4-b254-8153-815b-e51755d5455c"
+    ]
+  },
+  {
+    "id": "42c9fae4-b254-8167-acff-e6862c770239",
+    "url": "https://app.notion.com/p/Nadasdy-Film-42c9fae4b2548167acffe6862c770239",
+    "name": "Nadasdy Film",
+    "country": "Switzerland",
+    "founded": 2001,
+    "closed": null,
+    "active": true,
+    "significance": "Geneva animation studio founded in 2001 by producer Zoltán Horváth and later run with producer Nicolas Burlet; one of the most prominent Swiss animation producers, with over 100 projects (shorts, features, series, specials, documentaries, VR), including Marcel Barelli's films, Bémol, and coproductions with French studios such as Folimage. (Sources: Nadasdy Film (official site), Swiss Films: Zoltán Horváth, Cinando: Nadasdy Film, Fantoche archive: Dans la nature)",
+    "notableTechniques": [
+      "2D Digital",
+      "Stop Motion",
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": "https://www.nadasdyfilm.ch/",
+    "filmRelations": [
+      "42c9fae4-b254-81a0-a63b-caf14bd66a68",
+      "42c9fae4-b254-81b3-8cfc-c572b1928343",
+      "42c9fae4-b254-8101-9984-c7527352bb56",
+      "4349fae4-b254-8144-89e6-f4daa4254b5c",
+      "4349fae4-b254-81ce-98f1-f70cc92479da",
+      "4349fae4-b254-81e9-86dd-f63002afc941"
+    ]
+  },
+  {
+    "id": "4279fae4-b254-81cc-b08a-d07badde845c",
+    "url": "https://app.notion.com/p/MRP-Matila-R-hr-Productions-4279fae4b25481ccb08ad07badde845c",
+    "name": "MRP Matila Röhr Productions",
+    "country": "Finland",
+    "founded": 1990,
+    "closed": 2025,
+    "active": false,
+    "significance": "Major Finnish production company of Marko Röhr and Ilkka Matila (MRP Matila Röhr Productions Oy), known for features such as Rukajärven tie, Ikitie and Äideistä parhain, nature films and the Rölli films; producer of the hand-drawn animated feature Röllin sydän (2007). It filed for bankruptcy in December 2025 (fi.wikipedia). (Sources: fi.wikipedia: MRP Matila Röhr Productions, Wikidata Q5486858, Elonet (KAVI): Röllin sydän, Suomen elokuvasäätiö: Röllin sydän record (archived 2007))",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": "https://fi.wikipedia.org/wiki/MRP_Matila_R%C3%B6hr_Productions",
+    "website": "https://matilarohr.com/",
+    "filmRelations": [
+      "4279fae4-b254-8147-9d71-cd818c12ecf5"
+    ]
+  },
+  {
+    "id": "4279fae4-b254-818e-98e5-f7747ed8eaa6",
+    "url": "https://app.notion.com/p/Epidem-ZOT-4279fae4b254818e98e5f7747ed8eaa6",
+    "name": "Epidem ZOT",
+    "country": "Finland",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Helsinki production company (Epidem/Zot Oy) of producer Mikael Wahlforss, creator of the Red Caps multimedia concept, and lead producer of the Finnish–Belgian CG feature Maaginen kristalli (2011). (Sources: Elonet (KAVI): Maaginen kristalli, Suomen elokuvasäätiö: Maaginen kristalli record (archived 2009), Wikidata Q113793974, fi.wikipedia: Maaginen kristalli)",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4279fae4-b254-8135-a7a5-c1985bb9dbaf"
+    ]
+  },
+  {
+    "id": "4279fae4-b254-81f1-b647-f11f590d828c",
+    "url": "https://app.notion.com/p/Yleisradio-4279fae4b25481f1b647f11f590d828c",
+    "name": "Yleisradio",
+    "country": "Finland",
+    "founded": 1926,
+    "closed": null,
+    "active": true,
+    "significance": "Yle (Yleisradio Oy), Finland's national public broadcaster. Its TV2 children's department produced Joulupukki ja noitarumpu (1996), and its co-production unit backed much Finnish animation, including Itse valtiaat, Uralin perhonen and Röllin sydän. (Sources: fi.wikipedia: Yleisradio, Wikidata Q54718, Elonet (KAVI): Joulupukki ja noitarumpu, Elonet (KAVI): Uralin perhonen)",
+    "notableTechniques": [
+      "2D Cel",
+      "Puppet",
+      "CGI"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Yle",
+    "website": "https://yle.fi/",
+    "filmRelations": [
+      "4279fae4-b254-8144-9b8b-fcbdb978868d",
+      "4279fae4-b254-81a4-acde-d84166994c31",
+      "4349fae4-b254-81d0-969a-f8e3a40b9ffd"
+    ]
+  },
+  {
+    "id": "4279fae4-b254-8184-9dff-da4b81796668",
+    "url": "https://app.notion.com/p/Anima-Vitae-4279fae4b25481849dffda4b81796668",
+    "name": "Anima Vitae",
+    "country": "Finland",
+    "founded": 2000,
+    "closed": null,
+    "active": true,
+    "significance": "Helsinki 3D character-animation studio founded in 2000 (Antti Haikala among the founding partners). It animated the TV satire Itse valtiaat, the first Finnish CG feature Keisarin salaisuus (2006), Maaginen kristalli (2011) and the internationally successful Niko films, and later the Yle Moomin Valley series. (Sources: fi.wikipedia: Anima Vitae, Wikidata Q11851432, Elonet (KAVI): Keisarin salaisuus, Elonet (KAVI): Maaginen kristalli)",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Anima_Vitae",
+    "website": "http://www.anima.fi/",
+    "filmRelations": [
+      "4279fae4-b254-81e3-a41a-cd6fe8c245e1",
+      "4279fae4-b254-8135-a7a5-c1985bb9dbaf"
+    ]
+  },
+  {
+    "id": "4279fae4-b254-81c4-801f-cd8afa5e0714",
+    "url": "https://app.notion.com/p/Helsinki-filmi-4279fae4b25481c4801fcd8afa5e0714",
+    "name": "Helsinki-filmi",
+    "country": "Finland",
+    "founded": 2002,
+    "closed": null,
+    "active": true,
+    "significance": "One of Finland's largest film and television production companies (Helsinki-filmi Oy), led by Aleksi Bardy; producer of more than 30 theatrical features and of Keisarin salaisuus (2006), the first Finnish CG-animated feature. It has been a subsidiary of Aurora Studios since 2021. (Sources: fi.wikipedia: Helsinki-filmi, Elonet (KAVI): Keisarin salaisuus, Animation World Network: The Emperor's Secret (2006))",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": "https://fi.wikipedia.org/wiki/Helsinki-filmi",
+    "website": "https://www.helsinkifilmi.fi/",
+    "filmRelations": [
+      "4279fae4-b254-81e3-a41a-cd6fe8c245e1"
+    ]
+  },
+  {
+    "id": "4279fae4-b254-8126-aa08-ebcd62e796c0",
+    "url": "https://app.notion.com/p/Camera-Cagliostro-4279fae4b2548126aa08ebcd62e796c0",
+    "name": "Camera Cagliostro",
+    "country": "Finland",
+    "founded": 1999,
+    "closed": null,
+    "active": true,
+    "significance": "Tampere film cooperative (Osuuskunta Camera Cagliostro) founded by Katariina Lillqvist on her return from Prague in 1999; producer of her puppet animations and documentaries, including Uralin perhonen (2008). (Sources: fi.wikipedia: Katariina Lillqvist, Elonet (KAVI): Uralin perhonen, Annecy Festival archive 2008: Uralin Perhonen, Camera Cagliostro: Uralin Perhonen page (archived 2008))",
+    "notableTechniques": [
+      "Puppet",
+      "Stop Motion"
+    ],
+    "wikipedia": null,
+    "website": "http://www.cameracagliostro.fi/",
+    "filmRelations": [
+      "4279fae4-b254-81a4-acde-d84166994c31",
+      "4349fae4-b254-8108-a86d-cc6f88685049",
+      "4349fae4-b254-81fc-a39f-eab24b09ea36",
+      "4349fae4-b254-8171-9793-d9b9438e9d09",
+      "4349fae4-b254-81d3-b3d9-feea021d0a90",
+      "4349fae4-b254-81d0-969a-f8e3a40b9ffd"
+    ]
+  },
+  {
+    "id": "4279fae4-b254-81f5-b6b9-c77fed16fad3",
+    "url": "https://app.notion.com/p/Far-Sun-Film-4279fae4b25481f5b6b9c77fed16fad3",
+    "name": "Far Sun Film",
+    "country": "Hong Kong",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Yonfan's Hong Kong production and distribution company, producer of No.7 Cherry Lane (2019) and a home-video label for his films, such as the double-DVD Peony Pavilion. (Sources: La Biennale di Venezia: Ji Yuan Tai Qi Hao (No. 7 Cherry Lane), English Wikipedia: No.7 Cherry Lane, Cinemasie: Far Sun (label))",
+    "notableTechniques": [
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4279fae4-b254-8142-997f-e39ddc842a2e"
+    ]
+  },
+  {
+    "id": "4279fae4-b254-8151-9ab5-ce7ea000b1df",
+    "url": "https://app.notion.com/p/DCDC-Productions-4279fae4b25481519ab5ce7ea000b1df",
+    "name": "DCDC Productions",
+    "country": "Hong Kong",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Hong Kong production company (特思數碼製作有限公司, credited in English as DCDC) behind DragonBlade: The Legend of Lang (2005), described as the first Hong Kong 3D CGI animated feature. (Sources: Chinese Wikipedia: 龍刀奇緣, Hong Kong Film Critics Society: 香港電影未死！ (陳嘉銘), English Wikipedia: DragonBlade: The Legend of Lang, Apple TV: DragonBlade)",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4279fae4-b254-8102-abd0-c8e3945a55ac"
+    ]
+  },
+  {
+    "id": "4279fae4-b254-8143-ae4c-f172180b6c30",
+    "url": "https://app.notion.com/p/SIMAGE-Animation-Media-4279fae4b2548143ae4cf172180b6c30",
+    "name": "SIMAGE Animation & Media",
+    "country": "Hong Kong",
+    "founded": 2004,
+    "closed": null,
+    "active": true,
+    "significance": "Kowloon Bay animation studio (線美動畫) co-founded by Matthew Chow, specialising in 3D and 2D/3D hybrid animation, motion capture, commercials and games; animated The Great Detective Sherlock Holmes: The Great Jail-Breaker (2019) and announced its sequel in 2025. (Sources: SIMAGE: About, HKTDC: Simage Animation & Media Limited, inCG Media: The making of The Great Detective Sherlock Holmes, HKPC: TBS DigiCon6 press release (2010))",
+    "notableTechniques": [
+      "CGI",
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": "https://simage.hk",
+    "filmRelations": [
+      "4279fae4-b254-819f-850a-cbbaaff09aa6"
+    ]
+  },
+  {
+    "id": "4279fae4-b254-8143-8226-eff57f31db5b",
+    "url": "https://app.notion.com/p/Point-Five-Creations-4279fae4b25481438226eff57f31db5b",
+    "name": "Point Five Creations",
+    "country": "Hong Kong",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Hong Kong independent animation studio (點五製作) founded by Tommy Ng Kai-chung; made the short (2019) and feature (2025) Another World, the feature winning Best Animated Film at the 62nd Golden Horse Awards. (Sources: Sing Tao Daily: 世外專訪導演Tommy, Chinese Wikipedia: 世外, 1111 News: 北商大師生參與《世外》奪最佳動畫, English Wikipedia: Another World (2025 film))",
+    "notableTechniques": [
+      "2D Digital",
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4279fae4-b254-8120-bf51-d6891953d5dd"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-8117-9bf4-cf83e8c5c483",
+    "url": "https://app.notion.com/p/Zeppelin-Filmes-4269fae4b25481179bf4cf83e8c5c483",
+    "name": "Zeppelin Filmes",
+    "country": "Portugal",
+    "founded": 1997,
+    "closed": null,
+    "active": false,
+    "significance": "Portuguese animation production and distribution company in Carnaxide, run by the producer Luís da Matta Almeida (pt.wikipedia gives its founding as 1997, unsourced). It produced José Miguel Ribeiro's plasticine series As Coisas lá de Casa (2002–03), sold to Teletoon, YLE and Buena Vista International, and co-produced his short Passeio de Domingo (2009) with SOIL, Il Iluster and Folimage. Its old website ran to 2007 and a newer one existed by 2016; its current activity is unconfirmed. (Sources: Zeppelin Filmes: As Coisas Lá de Casa, ficha (archived 2018), Diário Digital (Ana de Oliveira Suspiro): 'Série portuguesa de animação vendida para o estrangeiro' (May 2004, archived), Cinemateca Portuguesa: Centenário do Cinema de Animação Português, session sheet 11 May 2023 (António Rodrigues), pt.wikipedia: Zeppelin Filmes (Portugal))",
+    "notableTechniques": [
+      "Clay",
+      "Stop Motion"
+    ],
+    "wikipedia": "https://pt.wikipedia.org/wiki/Zeppelin_Filmes_(Portugal)",
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-815f-9ec3-fc1b029abe4c",
+      "4349fae4-b254-81cf-b7ae-e94bbfa8a747"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-81e8-81c7-ff50a723952a",
+    "url": "https://app.notion.com/p/Ciclope-Filmes-4269fae4b25481e881c7ff50a723952a",
+    "name": "Ciclope Filmes",
+    "country": "Portugal",
+    "founded": 2002,
+    "closed": null,
+    "active": true,
+    "significance": "Porto animation production company founded in 2002 by Abi Feijó, the founder of Filmógrafo (1987), to produce Regina Pessoa's Tragic Story with Happy Ending (2005, Annecy Cristal). It has since produced Pessoa's Kali, o Pequeno Vampiro (2012) and Tio Tomás, a Contabilidade dos Dias (2019), through co-productions with Folimage, the National Film Board of Canada and other French partners. It also publishes books and educational materials on animation and is linked to the Casa-Museu de Vilar in Lousada. (Sources: Ciclope Filmes: Abi Feijó (biography), Ciclope Filmes: História Trágica com Final Feliz, ficha técnica, CinePT: História Trágica com Final Feliz (2005), Público (Sérgio C. Andrade): 'Um museu de animação no espaço rural' (18 May 2014), Agência da Curta Metragem: História Trágica com Final Feliz (film sheet PDF))",
+    "notableTechniques": [
+      "Experimental",
+      "Sand",
+      "Cutout"
+    ],
+    "wikipedia": null,
+    "website": "https://www.ciclopefilmes.com/",
+    "filmRelations": [
+      "4269fae4-b254-817d-a65d-d7fc39c3ac8a",
+      "4349fae4-b254-815c-83b7-e46791a61db1",
+      "4349fae4-b254-81d9-bac0-c3ebaa794bbe"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-811a-8b28-c69f340d6260",
+    "url": "https://app.notion.com/p/Ulyssea-Filme-4269fae4b254811a8b28c69f340d6260",
+    "name": "Ulyssea Filme",
+    "country": "Portugal",
+    "founded": 1929,
+    "closed": null,
+    "active": false,
+    "significance": "Small Lisbon film production company and laboratory of the late 1920s and early 1930s (also spelled Ulysseia Filme). It produced and processed the silhouette animation A Lenda de Miragaia (1931) by Raul Faria da Fonseca and António Cunhal, recovered by the Cinemateca in 2026, and is listed among the Lisbon film firms of the period in histories of Portuguese cinema. Wikidata gives its founding as 1929 in Lisbon; its closing date is unknown. (Sources: CinePT (Universidade da Beira Interior): A Lenda de Miragaia (1931), Magazine HD: 'A Lenda de Miragaia' at the Cinemateca for the World Day for Audiovisual Heritage (27 Oct 2026), Carla Ribeiro, 'Um Cinema Nacional de Projecção Internacional: António Lopes Ribeiro nas décadas de 1930 e 1940', Aniki (2024), Wikidata: Ulyssea Filme (Q64827846))",
+    "notableTechniques": [
+      "Silhouette"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-814e-bcda-e2cae63048ee"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-8147-b56d-cadcb861ea70",
+    "url": "https://app.notion.com/p/Fred-Netto-Independent-4269fae4b2548147b56dcadcb861ea70",
+    "name": "Fred Netto (Independent)",
+    "country": "Portugal",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Independent credit for the Lisbon amateur Fred Netto, who made the lost cartoon Tip-Top (c. 1925) with a camera he had modified or built himself and showed it at the Salão Central, apparently as publicity. No producer, laboratory or distributor is recorded. (Sources: Giannalberto Bendazzi, Animation: A World History, Vol. I (CRC Press, 2016), p. 71 (Google Books), Cinéfilo (Lisbon film weekly), 1929 volume (Google Books), Corto circuito (1992) (Google Books), Centro Nacional de Banda Desenhada e Imagem: Exposição Cinemanimação / 80 anos do cinema de animação em Portugal (2003) (Google Books))",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-81a7-afeb-c3807cf6ea98"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-81e3-8529-d60c8501e768",
+    "url": "https://app.notion.com/p/Joaquim-Guerreiro-Independent-4269fae4b25481e38529d60c8501e768",
+    "name": "Joaquim Guerreiro (Independent)",
+    "country": "Portugal",
+    "founded": 1923,
+    "closed": null,
+    "active": false,
+    "significance": "Independent credit for the caricaturist Joaquim Guerreiro, who drew and animated O Pesadelo do António Maria (1923), generally regarded as the first Portuguese animated film, as a number for the revue Tiro ao Alvo at the Eden-Teatro in Lisbon. No production company is recorded for the film (CinePT names none; the 2001 reconstruction is credited to Megatoon). (Sources: Cinemateca Portuguesa: Centenário do Cinema de Animação Português, session sheet 5 Jan 2023 (João Antunes), CinePT (Universidade da Beira Interior): O Pesadelo do António Maria (1923), Lambiek Comiclopedia: Joaquim Guerreiro, pt.wikipedia: O Pesadelo do António Maria)",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-810e-bc00-f849f4196f54"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-81ee-a42e-f721e670fe7c",
+    "url": "https://app.notion.com/p/Visinema-Studios-4269fae4b25481eea42ef721e670fe7c",
+    "name": "Visinema Studios",
+    "country": "Indonesia",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Kids-and-family and animation arm of the Jakarta group Visinema (Visinema Pictures, founded 2008 by Angga Dwimas Sasongko and Anggia Kharisma). It grew out of Visinema Kids and Family, led by Anggia Kharisma, with its animation lines Visinema Animation and Afterlab (in which Visinema invested in 2020). It produced Jumbo (2025), the most-watched Indonesian film ever, and is developing Kancil and a Jumbo sequel. Visinema Pictures also co-produced Nussa (2021). (Sources: SWA: Tekad Visinema Majukan Industri Animasi Lewat Karya Film (15 Nov 2021), Kontan: Jumbo Pecahkan Rekor! (23 May 2025), ANTARA: Visinema berinvestasi di studio animasi dan efek visual di Bandung (25 Aug 2020), filmindonesia.or.id: Jumbo (kredit), Wikipedia: Visinema Pictures)",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": "https://visinema.co",
+    "filmRelations": [
+      "4269fae4-b254-8149-b735-e51235e22535"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-81f9-89c9-d64a485d2d0c",
+    "url": "https://app.notion.com/p/Produksi-Film-Negara-4269fae4b25481f989c9d64a485d2d0c",
+    "name": "Produksi Film Negara",
+    "country": "Indonesia",
+    "founded": 1945,
+    "closed": null,
+    "active": true,
+    "significance": "Indonesia's state film company. It traces its roots to Java Pacific Film (1934) and was founded as Berita Film Indonesia on 6 October 1945, then renamed PFN, PPFN (1975) and Perum PFN (1988); it became a Persero in 2023. It produced the hand-puppet series Si Unyil (TVRI, 1981), the 1983 series Si Huma (described as animated, with UNICEF) and the 3D animated revival Petualangan Si Unyil (2017), funded by Telkom. Since 2021 it has been repositioned as a film-financing enterprise. (Sources: Wikipedia (Indonesian): Produksi Film Negara, ANTARA: Dua BUMN sinergi garap animasi Petualangan Si Unyil (2 Apr 2017), Kompas: Pada Hari Film Nasional PFN Persembahkan 'Petualangan Si Unyil 3D' (30 Mar 2017), Wikidata Q17997316, indonesiabaik.id: Animasi Ini Ternyata Asli Punya Indonesia)",
+    "notableTechniques": [
+      "CGI",
+      "Puppet"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Produksi_Film_Negara",
+    "website": "https://www.pfn.co.id",
+    "filmRelations": [
+      "4269fae4-b254-81f5-aea1-ea90b6d6b7d5"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-8140-a3d1-fda8dd462360",
+    "url": "https://app.notion.com/p/The-Little-Giantz-4269fae4b2548140a3d1fda8dd462360",
+    "name": "The Little Giantz",
+    "country": "Indonesia",
+    "founded": 2016,
+    "closed": null,
+    "active": true,
+    "significance": "Indonesian animation studio co-founded by CEO Aditya Triantoro. It worked as an animation-service house from 2016 and opened a Nussa division in July 2018. It created the YouTube-first CGI series Nussa (2018–2021), one of the first Indonesian original animated properties to reach a mass audience, and co-produced the feature Nussa (2021) with Visinema Pictures; the feature won the FFI's first Best Animated Feature award. In 2020 the pandemic forced it to lay off up to 70 percent of its staff. (Sources: SWA: Kiat Aditya Triantoro Orbitkan The Little Giantz (12 May 2019), detikHot: Nussa di Balik Istilah 'Nusantara' (20 Dec 2018), ANTARA: Kolaborasi kunci penting perkuat industri animasi (20 Nov 2021), filmindonesia.or.id: Nussa (2021) credits)",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-8190-b455-e1729edf5da6"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-81c0-936c-c987674a931a",
+    "url": "https://app.notion.com/p/Infinite-Frameworks-4269fae4b25481c0936cc987674a931a",
+    "name": "Infinite Frameworks",
+    "country": "Indonesia",
+    "founded": 2005,
+    "closed": null,
+    "active": true,
+    "significance": "Batam-based animation studio and trade name of PT Kinema Systrans Multimedia, founded around 2005 by the Indonesian producer Mike Wiluan after he took over a Singapore post-production studio. It animated Sing to the Dawn / Meraih Mimpi (2008/2009) with a largely Indonesian crew. It service-animated European series including The Garfield Show, Franklin and Friends and Leonard/Dr. Contraptus, and produced Eric Khoo's Tatsumi (2011). Its Nongsa studio complex became the base of the Infinite Studios group. English Wikipedia describes a Singapore main studio with an Indonesian sister company, while Indonesian sources place its headquarters in Batam. (Sources: The Jakarta Post: Batam movie industry products reach int'l markets (12 Nov 2014), Good News From Indonesia: Animasi Kelas Dunia dari Batam (25 Mar 2015), Kompas: Indonesia Berhasil Buat Film Animasi Layar Lebar Pertama (27 Jul 2009), Wikipedia: Infinite Frameworks)",
+    "notableTechniques": [
+      "CGI",
+      "2D Digital"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Infinite_Frameworks",
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-81a5-97da-d073ac2b545e"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-817d-b553-c5f1be0886ba",
+    "url": "https://app.notion.com/p/Aparte-Film-4269fae4b254817db553c5f1be0886ba",
+    "name": "Aparte Film",
+    "country": "Romania",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Bucharest production company of the director Anca Damian, which describes itself as \"an art film company\". It produced Crulic: The Path to Beyond (2011, Annecy Cristal for best feature), The Magic Mountain (2015), Marona's Fantastic Tale (2019) and The Island (2021), as well as Damian's live-action features and art documentaries. It works mainly through co-productions with France, Poland and Belgium, and describes itself as the leader of the Romanian animated-feature market on the basis of CNC statistics. Its website gives a 1992 trade-register number (J40/32333/1992), but no founding date is stated. (Sources: Aparte Film: Our Culture (official site), Annecy Festival archives: Crulic - drumul spre dincolo (film index), AARC.ro (UCIN): Muntele Magic (2014), Mediafax: \"Crulic – Drumul spre dincolo... a câştigat marele premiu la Festivalul de la Annecy\" (10 Jun 2012), Screen Daily: \"Anca Damian’s Annecy competition title The Island secures French distribution\")",
+    "notableTechniques": [
+      "Mixed",
+      "Cutout",
+      "2D Digital",
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": "https://apartefilm.net/",
+    "filmRelations": [
+      "4269fae4-b254-816d-8f32-d6493b65258e",
+      "4269fae4-b254-81d7-9145-ed7765e420ce",
+      "4269fae4-b254-8185-8e4e-f8f140061282"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-813a-b79e-dc3cfa270ef6",
+    "url": "https://app.notion.com/p/Theodore-Ushev-Independent-4269fae4b254813ab79edc3cfa270ef6",
+    "name": "Theodore Ushev (Independent)",
+    "country": "Canada",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Independent credit for work that the Montreal-based, Bulgarian-born animator Theodore Ushev produced outside the National Film Board of Canada. It covers the music video Demoni (2012), which Ushev co-produced with Nikola Gruev (Kottarashky) and Henry Ernst (Asphalt Tango Records). The video won best animated music film at the Golden Kuker in Sofia (2012) and was nominated for a Canadian Screen Award (2013). (Sources: National Film Board of Canada: Demoni (credits), Wikipedia: Theodore Ushev, Animafest Zagreb 2014: Demoni, Golden Kuker – Sofia 2012: awards (English))",
+    "notableTechniques": [
+      "Experimental",
+      "Stop Motion"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Theodore_Ushev",
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-8155-8903-f18e9d698796"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-8169-ad27-cee846d57df1",
+    "url": "https://app.notion.com/p/Marin-Iorda-Independent-4269fae4b2548169ad27cee846d57df1",
+    "name": "Marin Iorda (Independent)",
+    "country": "Romania",
+    "founded": 1926,
+    "closed": 1928,
+    "active": false,
+    "significance": "Independent credit for Marin Iorda, who drew, shot and directed Haplea (1927), the oldest surviving Romanian animated film, alone over about a year with a camera bought from Aurel Petrescu. No production company is recorded. (Sources: ro.wikipedia: Haplea (film), Playtech.ro (2023), goEast: Haplea)",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Marin_Iorda",
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-8120-8ca3-e327548d700d"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-817e-afca-fd1a2c4f2985",
+    "url": "https://app.notion.com/p/Aurel-Petrescu-Independent-4269fae4b254817eafcafd1a2c4f2985",
+    "name": "Aurel Petrescu (Independent)",
+    "country": "Romania",
+    "founded": 1920,
+    "closed": 1948,
+    "active": false,
+    "significance": "Independent credit for the work of the caricaturist Aurel Petrescu, who drew and shot Păcală în Lună (1920), credited as the first Romanian animated film, and some 80 later cartoons and advertising animations. ro.wikipedia and Playtech say the 1920 film was made at the \"Soarele\" production house (attributed to Erich Pommer, unverified), but no studio is otherwise documented for his work. (Sources: ro.wikipedia: Aurel Petrescu, Playtech.ro (2025), Animest: 100 Years of Romanian Animation)",
+    "notableTechniques": [
+      "Cutout",
+      "2D Cel"
+    ],
+    "wikipedia": "https://ro.wikipedia.org/wiki/Aurel_Petrescu",
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-81de-8617-efe081d7218b",
+      "4269fae4-b254-814c-b136-d4b4271330d7"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-8178-ab06-fda945083e29",
+    "url": "https://app.notion.com/p/ICRT-4269fae4b2548178ab06fda945083e29",
+    "name": "ICRT",
+    "country": "Cuba",
+    "founded": 1962,
+    "closed": 2021,
+    "active": false,
+    "significance": "The Instituto Cubano de Radio y Televisión, Cuba's state broadcasting authority, created on 24 May 1962 as the Instituto Cubano de Radiodifusión (renamed in 1975-76) and replaced in August 2021 by the Instituto de Información y Comunicación Social. Its film studios (Estudios Cinematográficos de la Televisión, with an animation unit known as the Estudios Fílmicos de Animación del ICRT) produced animation for Cuban television from the late 1960s: drawn full and limited animation, puppet animation, a cut-out technique that originated there, and mixtures with live action. Directors such as Hugo Alea and Elisa Rivas worked there; its best-known film is Hugo Alea's puppet feature Papobo (1987), selected for the Annecy feature competition in 1989. (Sources: es.wikipedia: Instituto Cubano de Radio y Televisión, Cubaperiodistas: Abel Molina y los animados de la televisión cubana (2024), ENDAC: Papobo (1987), La Jiribilla: El arte de la animación en Cuba: breve historia (2021), en.wikipedia: Cuban Institute of Radio and Television)",
+    "notableTechniques": [
+      "2D Cel",
+      "Puppet",
+      "Cutout"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Cuban_Institute_of_Radio_and_Television",
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-81f0-9187-e9427122317a"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-81eb-aed6-fd066ef33e20",
+    "url": "https://app.notion.com/p/Rundfunk-Berlin-Brandenburg-4269fae4b25481ebaed6fd066ef33e20",
+    "name": "Rundfunk Berlin-Brandenburg",
+    "country": "Germany",
+    "founded": 2003,
+    "closed": null,
+    "active": true,
+    "significance": "Public broadcaster for Berlin and Brandenburg (rbb) and member of the ARD, formed on 1 May 2003 by merging the SFB and the ORB. It leads production of Unser Sandmännchen with MDR and NDR, continuing the ORB's role from 1992, and runs the official site sandmann.de. (Sources: de.wikipedia: Rundfunk Berlin-Brandenburg, en.wikipedia: Rundfunk Berlin-Brandenburg, rbb Presse: Zahlen und Fakten, Unser Sandmännchen wird 60 (rbb as lead producer))",
+    "notableTechniques": [
+      "Puppet",
+      "Stop Motion",
+      "CGI"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Rundfunk_Berlin-Brandenburg",
+    "website": "https://www.rbb-online.de/",
+    "filmRelations": [
+      "4269fae4-b254-8104-bee2-cefac84988c2"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-8149-97ef-e3d262a6c1de",
+    "url": "https://app.notion.com/p/Deutscher-Fernsehfunk-4269fae4b254814997efe3d262a6c1de",
+    "name": "Deutscher Fernsehfunk",
+    "country": "East Germany",
+    "founded": 1952,
+    "closed": 1991,
+    "active": false,
+    "significance": "The state television of the GDR (DFF; called Fernsehen der DDR 1972–1990), based in Berlin-Adlershof. It began test broadcasts in December 1951 and a public programme in December 1952, and it ended broadcasting on 31 December 1991. Its own puppet and trick-film studio, set up by Gerhard Behrendt from 1958, produced Unser Sandmännchen from 22 November 1959 and many Abendgruß series. (Sources: de.wikipedia: Deutscher Fernsehfunk, en.wikipedia: Deutscher Fernsehfunk, rbb Presse: Die Geschichte vom Sandmännchen (DFF, last broadcast day 31 Dec 1991), sandmann.de: Der Fahrzeugbauer Harald Serowski (Trickfilmstudio des Deutschen Fernsehfunks))",
+    "notableTechniques": [
+      "Puppet",
+      "Stop Motion"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Deutscher_Fernsehfunk",
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-8104-bee2-cefac84988c2"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-8189-ae34-cb0fcd7efce0",
+    "url": "https://app.notion.com/p/Demo-Film-4269fae4b2548189ae34cb0fcd7efce0",
+    "name": "Demo-Film",
+    "country": "Germany",
+    "founded": 1945,
+    "closed": 1951,
+    "active": false,
+    "significance": "Short-lived Berlin production company (Demo-Film GmbH), founded in 1945 under a Soviet film licence by director Werner Hochbaum, dramaturge Franz Friedrich Graf Treuberg and producer Alf Teichs. It dubbed foreign films and produced Sergej Sesin's animated satire Dob, der Stallhase (premiered January 1946), billed as the first German post-war film, and the short documentary Befreite Musik (1946). It made no other animated film, passed to Hans Joachim Jahn in 1948 and was deleted from the commercial register on 2 February 1951. (Sources: filmportal.de: Jeanpaul Goergen on Dob, der Stallhase (Demo-Film history), de.wikipedia: Dob, der Stallhase (Produktionsunternehmen Demo-Film GmbH, Berlin), de.wikipedia: Werner Hochbaum (Demo-Film co-productions 1945–46))",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-8106-824a-daa634b7931e"
+    ]
+  },
+  {
+    "id": "4269fae4-b254-8195-b511-ea38aad86eb1",
+    "url": "https://app.notion.com/p/DEFA-Studio-f-r-Trickfilme-4269fae4b2548195b511ea38aad86eb1",
+    "name": "DEFA-Studio für Trickfilme",
+    "country": "East Germany",
+    "founded": 1955,
+    "closed": 1992,
+    "active": false,
+    "significance": "The GDR's only animation studio: founded in Dresden-Gorbitz by decision of the Council of Ministers with effect from 1 April 1955, it produced about 950 cinema animated films (some 2,000 productions in all) until 1990, working in silhouette, puppet, drawn, cut-out, clay and sand animation; its silhouette films in particular won international recognition. Founding members included Otto Sacher, Katja and Klaus Georgi, Christl and Hans-Ulrich Wiemer, Lothar Barke, Kurt Weiler, Günter Rätz, Herbert K. Schulz and Gerhard Behrendt; staff grew from about 80 to about 250. After 1990 its clients (Progress Film, GDR television) fell away; under the Treuhandanstalt it became DEFA Dresden GmbH, its directors were laid off in 1991 and it was dissolved on 30 June 1992. Its heritage is held by the Deutsches Institut für Animationsfilm (DIAF) in Dresden, with the rights managed by the DEFA-Stiftung. (Sources: de.wikipedia: DEFA-Studio für Trickfilme, DEFA-Stiftung: Animation film (studio history), DIAF: Animation made in Dresden - Das DEFA-Studio für Trickfilme, Progress Film: DEFA Animation archive)",
+    "notableTechniques": [
+      "Silhouette",
+      "Puppet",
+      "2D Cel",
+      "Cutout",
+      "Clay",
+      "Sand"
+    ],
+    "wikipedia": "https://de.wikipedia.org/wiki/DEFA-Studio_f%C3%BCr_Trickfilme",
+    "website": null,
+    "filmRelations": [
+      "4269fae4-b254-8120-aec4-ec3e0372cd2f",
+      "4269fae4-b254-8122-8e0c-d0953754d21d",
+      "4269fae4-b254-8121-8819-e46237619001",
+      "4269fae4-b254-8154-b6aa-d24422c4df6f",
+      "4269fae4-b254-8162-b84b-f74cacf5e677",
+      "4269fae4-b254-8140-89d9-dc162ab0faa6"
+    ]
+  },
+  {
     "id": "4269fae4-b254-811a-9f99-cdcb619c851c",
     "url": "https://app.notion.com/p/Estudios-Cruz-Delgado-4269fae4b254811a9f99cdcb619c851c",
     "name": "Estudios Cruz Delgado",
@@ -408,7 +2315,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Royal_College_of_Art",
     "website": "https://www.rca.ac.uk",
     "filmRelations": [
-      "4269fae4-b254-81bd-9c6d-d805d516c39b"
+      "4269fae4-b254-81bd-9c6d-d805d516c39b",
+      "4349fae4-b254-816d-956f-e07279f7befa"
     ]
   },
   {
@@ -1755,7 +3663,7 @@
     "id": "e8e89e38-9e6a-49ea-b09c-b8bd04bbcf01",
     "url": "https://app.notion.com/p/Imagi-Animation-Studios-e8e89e389e6a49eab09cb8bd04bbcf01",
     "name": "Imagi Animation Studios",
-    "country": "China",
+    "country": "Hong Kong",
     "founded": 2000,
     "closed": 2010,
     "active": false,
@@ -1766,7 +3674,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Imagi_Animation_Studios",
     "website": null,
     "filmRelations": [
-      "7e6fd118-15fc-4039-979b-96e405a0d0b4"
+      "7e6fd118-15fc-4039-979b-96e405a0d0b4",
+      "4279fae4-b254-8164-bcff-e4609aa41ddc"
     ]
   },
   {
@@ -3777,7 +5686,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/MoonScoop",
     "website": null,
     "filmRelations": [
-      "a1ba98f3-af00-477f-9801-142b5841b546"
+      "a1ba98f3-af00-477f-9801-142b5841b546",
+      "4349fae4-b254-8173-be28-d5526a1fd880"
     ]
   },
   {
@@ -4771,7 +6681,31 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Brothers_Quay",
     "website": null,
     "filmRelations": [
-      "3fd3601b-fc37-4343-ba08-8235a7b86c49"
+      "3fd3601b-fc37-4343-ba08-8235a7b86c49",
+      "15f088e3-7f6c-4708-b38c-4a8be15588f4",
+      "ad4ec073-f9db-44b2-a710-f852354e2b74",
+      "6e743a21-b842-488d-9108-9f778bb6104f",
+      "f8a18dc6-aac6-42dc-b731-d3afac1c2c46",
+      "97c6a4db-7d6f-4d74-bc5a-55ed371a2347",
+      "f06ed88a-18bb-4202-8371-2fea23b3b228",
+      "df905862-d2c9-48f3-a0e0-930bbb9eb9c8",
+      "bd210b9f-1296-4aa7-901f-c95a87115a5a",
+      "49508496-ed67-4831-bd91-1bb3915b5725",
+      "4a0446da-8c78-4619-9d8d-1eb8f25d28ae",
+      "d3a224d5-0387-4c41-a82c-e3a918961439",
+      "73ac7f51-22bb-4b15-a151-2fe5b9475bb3",
+      "75b42d8d-929c-4473-8c63-d92d0ce9cf0b",
+      "cc6f8417-9b96-4edb-8e6c-e6d6b56c66da",
+      "d3f20356-dd6f-4547-9982-8315f53da40b",
+      "ef8fd72c-e6b0-4fcc-b750-5613aa6683c7",
+      "9e3e55ef-a61e-462d-b975-6bda914a1138",
+      "26062493-8607-41aa-8253-a932deca21e2",
+      "757e7977-4cd6-4df5-8789-8fc42e15fa53",
+      "860778a0-a248-42ec-b050-760e71d4d466",
+      "2e44369f-4ecf-4ddb-9dab-88ba4e6e6ae7",
+      "856fb177-002d-4088-a0ff-00511cda7a23",
+      "914d05f3-f7aa-41ae-a689-8108fa0606ba",
+      "a336bbc3-693d-4b1c-8d6d-29e760325c06"
     ]
   },
   {
@@ -6456,7 +8390,9 @@
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Les_Armateurs",
     "website": "https://lesarmateurs-lesite.fr/",
-    "filmRelations": []
+    "filmRelations": [
+      "4349fae4-b254-815c-83b7-e46791a61db1"
+    ]
   },
   {
     "id": "7fb6663a-5b30-4162-b569-8df7b3b67d7f",
@@ -7080,7 +9016,8 @@
       "e5841b9e-68d3-42af-aca4-847d6fd660cc",
       "320a3550-bcd1-4e00-b0f0-b6b6d773c64d",
       "0952577d-e2d8-4aaa-a75e-9b21da599c4f",
-      "5fddd78e-44ae-4f4c-9c45-0b15b14c7e24"
+      "5fddd78e-44ae-4f4c-9c45-0b15b14c7e24",
+      "61f9de57-fa9d-4b1c-9868-0336ddc532bb"
     ]
   },
   {
@@ -8163,7 +10100,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Nordisk_Film",
     "website": "https://nordiskfilm.com/",
     "filmRelations": [
-      "2de9fae4-b254-8121-bd16-d1d3b93bdbff"
+      "2de9fae4-b254-8121-bd16-d1d3b93bdbff",
+      "4349fae4-b254-8110-8f19-c83aaa502df5"
     ]
   },
   {
@@ -8458,7 +10396,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Arte",
     "website": "https://www.arte.tv/",
     "filmRelations": [
-      "96f6389c-bacc-4aa0-9590-2ab6523f2c2b"
+      "96f6389c-bacc-4aa0-9590-2ab6523f2c2b",
+      "4349fae4-b254-81e8-aa00-e74e4360cbae"
     ]
   },
   {
@@ -8518,7 +10457,8 @@
     "filmRelations": [
       "2e29fae4-b254-8106-a2ef-d70000fe4b5d",
       "2dc9fae4-b254-8125-9c89-fbd17f9fa4db",
-      "f45015d7-4b7c-462f-982a-9e4437924079"
+      "f45015d7-4b7c-462f-982a-9e4437924079",
+      "4269fae4-b254-8174-8f6a-f2248fdb1045"
     ]
   },
   {
@@ -9508,7 +11448,10 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Folimage",
     "website": "https://www.folimage.fr/en/",
     "filmRelations": [
-      "2de9fae4-b254-816f-8aea-d768961cd841"
+      "2de9fae4-b254-816f-8aea-d768961cd841",
+      "4269fae4-b254-817d-a65d-d7fc39c3ac8a",
+      "42c9fae4-b254-8101-9984-c7527352bb56",
+      "4349fae4-b254-81d9-bac0-c3ebaa794bbe"
     ]
   },
   {
@@ -9541,7 +11484,9 @@
       "4269fae4-b254-8170-8ec2-feff885927aa",
       "4269fae4-b254-8117-af81-d14a681fa92b",
       "4269fae4-b254-81c0-8676-fb0a2dc5d73e",
-      "4269fae4-b254-818b-81aa-e1b1ea4602e7"
+      "4269fae4-b254-818b-81aa-e1b1ea4602e7",
+      "2de9fae4-b254-8180-b8c1-d5a917509ad9",
+      "2de9fae4-b254-8143-9e36-fa9c4ab5ba8e"
     ]
   },
   {
@@ -10214,7 +12159,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Frenkel_brothers",
     "website": null,
     "filmRelations": [
-      "2dc9fae4-b254-819b-bbed-e801e2dd6dc6"
+      "2dc9fae4-b254-819b-bbed-e801e2dd6dc6",
+      "4359fae4-b254-81c0-b05e-f413e5d10f92"
     ]
   },
   {
@@ -10412,7 +12358,8 @@
     "wikipedia": null,
     "website": "https://bapstudio.com/",
     "filmRelations": [
-      "1c819d9a-66bc-4f06-b9c9-10305bb65ea8"
+      "1c819d9a-66bc-4f06-b9c9-10305bb65ea8",
+      "4349fae4-b254-813d-90a0-e18197be6938"
     ]
   },
   {
@@ -10450,8 +12397,7 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Sky_Blue_(film)",
     "website": null,
     "filmRelations": [
-      "0e0092b2-f05f-4859-a383-28561dc0e5a6",
-      "ede78849-5cca-4dc1-8eb1-63372cd63d7c"
+      "0e0092b2-f05f-4859-a383-28561dc0e5a6"
     ]
   },
   {
@@ -11441,7 +13387,8 @@
     "wikipedia": null,
     "website": "https://www.take-five.be/",
     "filmRelations": [
-      "c60835c7-30b4-4f8c-84d3-7371542f6ed8"
+      "c60835c7-30b4-4f8c-84d3-7371542f6ed8",
+      "4269fae4-b254-8185-8e4e-f8f140061282"
     ]
   },
   {
@@ -11496,7 +13443,8 @@
     "wikipedia": null,
     "website": "https://dolcevita-films.com/",
     "filmRelations": [
-      "fcf289bd-35e6-47b0-adce-e785a452a84f"
+      "fcf289bd-35e6-47b0-adce-e785a452a84f",
+      "4349fae4-b254-81ce-98f1-f70cc92479da"
     ]
   },
   {
@@ -12015,7 +13963,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Trickompany",
     "website": null,
     "filmRelations": [
-      "a1023186-ac8b-41e6-ac97-e2b60f093dcc"
+      "a1023186-ac8b-41e6-ac97-e2b60f093dcc",
+      "4359fae4-b254-817e-9e3c-c288fc8e6205"
     ]
   },
   {
@@ -12075,7 +14024,9 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Maipo_Film",
     "website": "https://www.maipo.no/",
     "filmRelations": [
-      "c4dccfcf-aa99-4bd9-a699-063656baf7a4"
+      "c4dccfcf-aa99-4bd9-a699-063656baf7a4",
+      "4349fae4-b254-8198-a665-e83ccd0685d6",
+      "4349fae4-b254-8110-8087-d5c4632aefe2"
     ]
   },
   {
@@ -12396,7 +14347,12 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Georges_Schwizgebel",
     "website": "https://www.studio-gds.ch/",
     "filmRelations": [
-      "f0834609-7d99-49bf-8f42-7c3ba9a90d64"
+      "f0834609-7d99-49bf-8f42-7c3ba9a90d64",
+      "4349fae4-b254-8142-a7dd-d461ba28b49a",
+      "4349fae4-b254-8138-aea4-eb2332b66d06",
+      "4349fae4-b254-813f-af81-d4e665d298a2",
+      "4349fae4-b254-81e8-aa00-e74e4360cbae",
+      "4349fae4-b254-81d9-bac0-c3ebaa794bbe"
     ]
   },
   {
@@ -12986,7 +14942,20 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Vietnamese_animation",
     "website": null,
     "filmRelations": [
-      "2dc9fae4-b254-813c-b1d0-ea6a9c59b3a0"
+      "2dc9fae4-b254-813c-b1d0-ea6a9c59b3a0",
+      "4319fae4-b254-8192-8e32-f4775a58c7d8",
+      "4319fae4-b254-81c3-bf41-c4f5a7d9eb08",
+      "4319fae4-b254-8184-a3d0-ebca7f98a584",
+      "4319fae4-b254-81cc-aa97-fed2eb7410ac",
+      "4319fae4-b254-81c0-8044-cc91ac49f580",
+      "4349fae4-b254-81e9-ab85-f8f5ea8e3c74",
+      "4349fae4-b254-8138-ad92-de837a69d5a2",
+      "4349fae4-b254-81ec-aad2-ef815a1e6462",
+      "4349fae4-b254-81ef-a1ec-fbbb23abc76d",
+      "4349fae4-b254-8180-9e22-ce7b619fce1c",
+      "4349fae4-b254-81aa-ba55-e7e1984bbd9b",
+      "4349fae4-b254-810b-bfd9-d61a223023f0",
+      "4349fae4-b254-8123-a0b8-f0500a54affe"
     ]
   },
   {
@@ -13273,7 +15242,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Gerasimov_Institute_of_Cinematography",
     "website": null,
     "filmRelations": [
-      "2dc9fae4-b254-81fe-86c9-fe78fd9562d4"
+      "2dc9fae4-b254-81fe-86c9-fe78fd9562d4",
+      "2dc9fae4-b254-8149-918f-efb37a99d250"
     ]
   },
   {
@@ -13386,7 +15356,14 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Donyo_Donev",
     "website": null,
     "filmRelations": [
-      "4f8befbd-e3ea-4a38-80f8-5f50c2259925"
+      "4f8befbd-e3ea-4a38-80f8-5f50c2259925",
+      "4269fae4-b254-8170-bd51-cf9cdc4ce60a",
+      "4269fae4-b254-81da-96da-d75c13429752",
+      "4269fae4-b254-8155-90b2-d7cd123f97a5",
+      "4269fae4-b254-815d-bee6-fbb7ad046893",
+      "4269fae4-b254-815c-8b18-d897a15e575c",
+      "4269fae4-b254-8141-9726-d411ec115695",
+      "4269fae4-b254-81a4-852a-d3067e053473"
     ]
   },
   {
@@ -13854,7 +15831,8 @@
     "wikipedia": null,
     "website": "http://www.cairocartoon.com/",
     "filmRelations": [
-      "2dd9fae4-b254-8106-b276-fa3b604c0941"
+      "2dd9fae4-b254-8106-b276-fa3b604c0941",
+      "4359fae4-b254-81ca-a394-f96086b04ea8"
     ]
   },
   {
@@ -13989,7 +15967,18 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Qvisten_Animation",
     "website": "https://www.qvisten.no/",
     "filmRelations": [
-      "c4dccfcf-aa99-4bd9-a699-063656baf7a4"
+      "c4dccfcf-aa99-4bd9-a699-063656baf7a4",
+      "42f9fae4-b254-8133-88ca-feccda5d5e9c",
+      "4349fae4-b254-81b0-91c5-fa1bd44a6262",
+      "4349fae4-b254-81f1-9129-c4526e38bb47",
+      "4349fae4-b254-8198-a665-e83ccd0685d6",
+      "4349fae4-b254-8170-9f89-eb558253dcb5",
+      "4349fae4-b254-8107-a7de-f81b63531719",
+      "4349fae4-b254-8110-8f19-c83aaa502df5",
+      "4349fae4-b254-8107-a40a-f9004a6d3bfe",
+      "4349fae4-b254-8124-839c-c739dbf4e731",
+      "4349fae4-b254-8110-8087-d5c4632aefe2",
+      "4349fae4-b254-81ff-816f-c0ee074c5ece"
     ]
   },
   {
@@ -14029,7 +16018,8 @@
     "filmRelations": [
       "2dd9fae4-b254-81d9-b781-cae0c4b99e6d",
       "a7fac3b1-8383-4657-9658-5e9ee4c44b5f",
-      "c8f8daf3-dd51-42b0-b733-fa4e7b0a7224"
+      "c8f8daf3-dd51-42b0-b733-fa4e7b0a7224",
+      "4349fae4-b254-813b-a673-ced5b2804417"
     ]
   },
   {
@@ -14313,7 +16303,7 @@
     "founded": 1970,
     "closed": 2023,
     "active": false,
-    "significance": "Sweden's most established animation studio, founded in 1970 by Per Åhlin in Hököpinge. Created five feature films including Dunderklumpen! (1974), Journey to Melonia (1989), and That Boy Emil (2013). Best known for Sagan om Karl-Bertil Jonssons julafton (1975), broadcast every Christmas Eve in Sweden, Norway, and Finland. Åhlin (1931-2020) was one of Sweden's most prominent animators.",
+    "significance": "Sweden's most established animation studio, founded in 1970 by Per Åhlin in Hököpinge. Created five feature films including Dunderklumpen! (1974), Journey to Melonia (1989), and That Boy Emil (2013). Best known for Sagan om Karl-Bertil Jonssons julafton (1975), broadcast every Christmas Eve in Sweden, Norway, and Finland. Åhlin (1931-2020) was one of Sweden's most prominent animators.\n[2026-12-13 session 216] DISPUTED: Founded 1970 and Per Åhlin (1931–2020) are contradicted — Swedish Wikipedia gives Pennfilm founded 1967; Cartoon Brew (2023 obituary) and Swedish Wikipedia give Åhlin's death as 1 May 2023.",
     "notableTechniques": [
       "2D Cel",
       "Mixed"
@@ -14322,7 +16312,14 @@
     "website": "https://pennfilm.se/",
     "filmRelations": [
       "2dd9fae4-b254-8199-9459-d9a74495d26f",
-      "2de9fae4-b254-81e1-a51e-e2b16d0556a6"
+      "2de9fae4-b254-81e1-a51e-e2b16d0556a6",
+      "4359fae4-b254-8173-ad3f-d5dd2bd2f7ab",
+      "4359fae4-b254-8144-b6e6-d060f93d2626",
+      "4359fae4-b254-8181-a4e1-dc318006d849",
+      "4359fae4-b254-818f-ac6a-d05bf87baca5",
+      "4359fae4-b254-81d5-a3d8-f8c608d12058",
+      "4359fae4-b254-8169-abd5-c83e26a8c1f5",
+      "4359fae4-b254-8199-85bd-f8cd9e696e6f"
     ]
   },
   {
@@ -14369,7 +16366,7 @@
     "id": "7a1a3331-942a-42c4-8931-516d2cf92877",
     "url": "https://app.notion.com/p/Film-Workshop-7a1a3331942a42c48931516d2cf92877",
     "name": "Film Workshop",
-    "country": "China",
+    "country": "Hong Kong",
     "founded": 1984,
     "closed": null,
     "active": true,
@@ -15146,7 +17143,8 @@
       "2dc9fae4-b254-8110-8c8c-c772815c7e5a",
       "2dc9fae4-b254-81f8-a7c7-fb3e335d75c6",
       "2dd9fae4-b254-8181-afd7-c6416f4c2373",
-      "a48a7475-4b4a-4c4e-acce-0e839ce86441"
+      "a48a7475-4b4a-4c4e-acce-0e839ce86441",
+      "4359fae4-b254-818f-a61a-d42b6b535a36"
     ]
   },
   {
@@ -15474,7 +17472,13 @@
     "website": "https://nuboyana.com/",
     "filmRelations": [
       "4f8befbd-e3ea-4a38-80f8-5f50c2259925",
-      "bdf8076b-83e3-4f59-aab2-801e60354ee2"
+      "bdf8076b-83e3-4f59-aab2-801e60354ee2",
+      "4269fae4-b254-8102-a436-c04255e3d655",
+      "4269fae4-b254-815d-bee6-fbb7ad046893",
+      "4269fae4-b254-81a4-852a-d3067e053473",
+      "4269fae4-b254-8117-a4cb-e5806e740b70",
+      "4269fae4-b254-811c-95fa-d4e26edd3689",
+      "4269fae4-b254-815e-96ce-cf1bf31aed12"
     ]
   },
   {
@@ -15549,7 +17553,9 @@
       "a9bb0332-2fdb-4c62-96c4-8cf3c9193c09",
       "e8228455-03ab-402c-9c41-a0f077002246",
       "f5e66732-f323-485e-a847-6a8a3d5a2b05",
-      "91a66604-dc64-4787-94a0-9d935553abec"
+      "91a66604-dc64-4787-94a0-9d935553abec",
+      "4349fae4-b254-817e-9711-e790d101a5a4",
+      "4349fae4-b254-81f7-9c68-e6e3e6ed256a"
     ]
   },
   {
@@ -15592,7 +17598,8 @@
       "2dd9fae4-b254-8191-9748-d40d9b1cbed6",
       "2de9fae4-b254-8146-8995-f97cd324bb31",
       "d591c1cd-94aa-4aa1-92c5-2616479d67b7",
-      "2de9fae4-b254-8138-b36b-c82fefbf9d80"
+      "2de9fae4-b254-8138-b36b-c82fefbf9d80",
+      "4349fae4-b254-810b-a134-e1098b8ea32c"
     ]
   },
   {
@@ -15677,7 +17684,9 @@
     "website": "https://www.defa-stiftung.de/",
     "filmRelations": [
       "2dc9fae4-b254-815e-9bf1-e46ad5742f06",
-      "7653238c-382f-4314-991b-39d6838fbfc0"
+      "7653238c-382f-4314-991b-39d6838fbfc0",
+      "4269fae4-b254-8162-b5cb-f93cb5e2e1a5",
+      "4269fae4-b254-8174-9d8b-d8610b641e48"
     ]
   },
   {
@@ -16384,7 +18393,10 @@
     "filmRelations": [
       "2dc9fae4-b254-8110-afc2-e8ef3740f691",
       "e67f83c0-6eb0-45a0-88c4-cb47365f0f43",
-      "776d4bfc-2c75-4bd5-973d-7e25e52a0b05"
+      "776d4bfc-2c75-4bd5-973d-7e25e52a0b05",
+      "4269fae4-b254-8174-8f6a-f2248fdb1045",
+      "4269fae4-b254-818e-839b-d0884e1dcb5d",
+      "4269fae4-b254-8126-9205-c786edad2688"
     ]
   },
   {
@@ -16489,7 +18501,14 @@
       "2de9fae4-b254-8116-b7f4-c0602f7d9c94",
       "2de9fae4-b254-8136-ab4c-ec8eb860f00a",
       "2de9fae4-b254-81ae-ba50-e693dbe2721c",
-      "2de9fae4-b254-81fa-9864-e7caa82b650d"
+      "2de9fae4-b254-81fa-9864-e7caa82b650d",
+      "4269fae4-b254-81f0-9187-e9427122317a",
+      "4269fae4-b254-815d-9bfd-fdd60a48460b",
+      "4269fae4-b254-819e-ac4a-d5fcc7768644",
+      "4349fae4-b254-815a-88fa-e148d7525676",
+      "4349fae4-b254-8179-98bb-ef58b2909aa4",
+      "4349fae4-b254-8135-a4b0-cd8487fbfff4",
+      "4349fae4-b254-81db-bae7-ef1fd6dcdf10"
     ]
   },
   {
