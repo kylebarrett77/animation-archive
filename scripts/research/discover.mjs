@@ -34,7 +34,7 @@ const C = {
   Hungary: ['Q28', 'hu'], Czechoslovakia: ['Q33946', 'cs'], 'Czech Republic': ['Q213', 'cs'], Slovakia: ['Q214', 'sk'], USSR: ['Q15180', 'ru'], Russia: ['Q159', 'ru'],
   China: ['Q148', 'zh'], Taiwan: ['Q865', 'zh'], 'South Korea': ['Q884', 'ko'], 'North Korea': ['Q423', 'ko'], India: ['Q668', 'hi'], Brazil: ['Q155', 'pt'], Italy: ['Q38', 'it'],
   Spain: ['Q29', 'es'], France: ['Q142', 'fr'], Germany: ['Q183', 'de'], Nigeria: ['Q1033', 'en'], Kenya: ['Q114', 'en'], 'South Africa': ['Q258', 'en'], Malaysia: ['Q833', 'ms'],
-  Singapore: ['Q334', 'en'], Venezuela: ['Q717', 'es'], Uruguay: ['Q77', 'es'], Bolivia: ['Q750', 'es'], Albania: ['Q222', 'sq'], 'North Macedonia': ['Q221', 'mk'], Kazakhstan: ['Q232', 'kk'],
+  Singapore: ['Q334', 'en'], 'New Zealand': ['Q664', 'en'], Australia: ['Q408', 'en'], Venezuela: ['Q717', 'es'], Uruguay: ['Q77', 'es'], Bolivia: ['Q750', 'es'], Albania: ['Q222', 'sq'], 'North Macedonia': ['Q221', 'mk'], Kazakhstan: ['Q232', 'kk'],
 };
 if (!C[country]) { console.error(`No Wikidata mapping for "${country}". Add it to the C table.`); process.exit(2); }
 const [qid, nativeLang] = C[country];
