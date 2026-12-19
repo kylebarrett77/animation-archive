@@ -13,6 +13,7 @@
 import { readdirSync, readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
 import { getNotion } from '../lib/notion.js';
 import { loadEnv, WORK_DIR, plain, hostOf, stamp } from './lib.mjs';
+import { offLimitsFor } from './archive-search.mjs';
 
 loadEnv();
 const a = process.argv.slice(2); const opt = (k, d) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : d; };
@@ -56,7 +57,7 @@ groups.forEach((g, gi) => {
   const out = `${dir}/audit-${gi + 1}.json`;
   const md = `You are an independent fact-checker for a curated animation archive. Re-verify the core facts of ${g.length} works that were entered earlier by a different researcher. Do NOT write to Notion or edit code: write only ${out}.
 
-**Method:** for each fact, find confirmation or contradiction in sources OTHER than the hosts the original researcher used (listed per work). Search in the work's own language and script first: national film archives and databases, festival catalogues, contemporary press (Wayback), Google Books. One strong primary source (a national archive record, the festival's own catalogue) outweighs several aggregators. Wikipedia, IMDb, TMDB and Letterboxd don't count as independent confirmation on their own.
+**Method:** for each fact, find confirmation or contradiction in sources OTHER than the hosts the original researcher used (listed per work). Search in the work's own language and script first: national film archives and databases, festival catalogues, contemporary press (Wayback), Google Books. Then search in English as well: a fact only English sources can confirm is still confirmed. Query archives directly with \`node --env-file-if-exists=.env scripts/research/archive-search.mjs "<original title>" --country "<country>" --with "<director>"\` (run from the repo root; ERROR or SKIPPED means not searched).${offLimitsFor(g.map(w => w.country)) ? ` Do not fetch ${offLimitsFor(g.map(w => w.country))}: they refuse automated access.` : ''} One strong primary source (a national archive record, the festival's own catalogue) outweighs several aggregators. Wikipedia, IMDb, TMDB and Letterboxd don't count as independent confirmation on their own.
 
 **Verdicts:** "confirmed" (an independent source agrees), "contradicted" (independent sources disagree; give the value they support in "correct"), "unverified" (you found nothing independent either way; say what you searched). Be strict: a plausible value with no independent source is "unverified", not "confirmed".
 

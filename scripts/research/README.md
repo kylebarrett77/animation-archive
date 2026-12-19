@@ -48,6 +48,23 @@ node scripts/research/sources-sync.mjs --sessions 190-195      # → reports/res
 node scripts/research/sources-sync.mjs --add reviewed.json     # [{Name, URL, Type, Reliability, "Region Focus", Language, Specialty, Notes}]
 ```
 
+## Direct archive search
+
+General web search favours English pages, so briefs also give agents a command that queries national archives directly. Every work gets a native-language pass and an English pass: native sources win conflicts, English fills gaps.
+
+```bash
+node --env-file-if-exists=.env scripts/research/archive-search.mjs "Flåklypa Grand Prix" --with Caprino --country Norway
+```
+
+| Archive | Covers | Access |
+|---|---|---|
+| `nb` Nasjonalbiblioteket | Norway: books, newspapers, journals, with text excerpts | open API |
+| `bnf` BnF Catalogue général | France and French-language | open API |
+| `europeana` Europeana | European film archives and museums, incl. filmportal/DFF | needs a free `EUROPEANA_API_KEY` in `.env`; skipped without it |
+| `ia` Internet Archive | worldwide | open API |
+
+Sites that refuse automated access (robots.txt or a bot check) are listed in `OFF_LIMITS` in the script, and briefs tell agents not to fetch them. To add an archive, check its robots.txt and API terms first.
+
 ## Discovery (roadmap stage 4)
 
 Find animated works from a country that are in neither Films nor the Queue (Wikidata, including predecessor states such as the People's Republic of Bulgaria), ranked by native-language Wikipedia coverage. Writes nothing without `--add`.

@@ -16,6 +16,7 @@
 import { writeFileSync, mkdirSync } from 'fs';
 import { queryAll } from '../lib/notion.js';
 import { loadEnv, DB, WORK_DIR, plain, schemaOptions, entityIndex, resolve, filmsIndex, findDuplicates, stamp, sourcesIndex, sourcesFor, rulesIndex, rulesFor, queueReliability, batchOf } from './lib.mjs';
+import { offLimitsFor } from './archive-search.mjs';
 
 loadEnv();
 const args = process.argv.slice(2);
@@ -93,6 +94,16 @@ const reliability = queueReliability();
 const reliabilityNote = q => { const r = reliability.get(batchOf(q.src)); return r && r.works >= 5 ? ` [Queue notes from "${batchOf(q.src)}" had a fact overturned in ${Math.round(100 * r.overturned / r.works)}% of ${r.works} researched works: verify every field.]` : ''; };
 const nativeLine = g => { const cs = [...new Set(g.map(p => p.queue.country).filter(c => NATIVE[c]))]; return cs.length ? cs.map(c => `  - ${c}: ${NATIVE[c]}`).join('\n') : '  - (no native-language list for these countries; use the national film archive/database and Wikipedia in the original language)'; };
 
+// ---- direct archive queries (archive-search.mjs), one ready-made command per work, plus hosts that refuse us
+const sh = s => `'${String(s).replace(/'/g, `'\\''`)}'`;
+const archiveBlock = g => {
+  const off = offLimitsFor(g.map(p => p.queue.country));
+  return [`- **Search in two passes, every work.** Pass 1, native: the work's own language and original script, including the archive queries below. Pass 2, English: always run it too, to fill gaps and cross-check. When they conflict, prefer the native source closest to the original, because an English account is often a translation of it, unless stronger evidence says otherwise. Getting a documented result matters most: if native sources are missing, use what English sources support and set Confidence to match; never drop or thin out a work only because native sources are scarce.`,
+    `- **Query archives directly** (general web search rarely surfaces them). Run from the repo root, replacing the title with the ORIGINAL-language title once you know it; retry with variants and without --with. Results are leads: open the record before citing it. ERROR or SKIPPED means not searched, not "nothing exists". An Internet Archive hit is not a watch link unless the film is public domain.`,
+    ...g.map(p => `  - \`node --env-file-if-exists=.env scripts/research/archive-search.mjs ${sh(p.queue.title)}${p.queue.country ? ` --country ${sh(p.queue.country)}` : ''}${p.queue.director ? ` --with ${sh(p.queue.director.split(/[,;&]/)[0].trim())}` : ''}\``),
+    ...(off ? [`- **Do not fetch:** ${off}. These sites refuse automated access, even if listed as a source here. Don't work around it; use the archives above or other sources.`] : [])].join('\n');
+};
+
 // ---- brief(s)
 const knownDirectors = [...new Set(ok.flatMap(p => p.directors.filter(d => d.entity).map(d => d.entity.name)))];
 const opts = k => schema.films[k].join(', ');
@@ -110,6 +121,7 @@ ${g.map((p, i) => `${i + 1}. "${p.queue.title}"${queue.filter(x => x.title === p
 **Research rules:**
 - 3+ independent sources per work. Native-language sources first for non-English works, searched in the original script; they outrank English aggregators. Aim for at least 2 native-language sources per work beyond Wikipedia filmographies. For these works:
 ${nativeLine(g)}
+${archiveBlock(g)}
 - The archive's Sources DB (curated; reliability in brackets). Check these first and prefer High:\n${curatedLine(g)}\n- If a source turns out to be wrong on a fact (a false award, wrong year or credit), add a line to that work's "conflicts": "OVERRULED: <source name or URL> — <the claim and what disproved it>". The Sources DB counts these to rate sources.\n- English: Wikipedia, BCDB, Letterboxd, Cartoon Research, festival catalogues. Fan wikis support only.
 - Verify the year, format, episode count, runtime and director across 2+ sources.
 - If a work cannot be verified to exist as described after three levels of research (archive data, native-language web, festival or archive records), keep it in the draft but begin its "conflicts" with "CANNOT FIND: <what you searched>"; promote then routes it to Queue status Cannot Find instead of Films. If the work is already in Films (e.g. as an episode or season of an existing series entry), begin "conflicts" with "DUPLICATE OF: <Films title> (<page id or year>) — <why>"; promote routes it to Queue status Duplicate. If it exists but has not been released yet (announced, in development or production), begin "conflicts" with "IN PRODUCTION: <evidence and expected release>"; promote routes it to Queue status In Production for release tracking.
