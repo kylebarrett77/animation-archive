@@ -4,6 +4,7 @@ import { createHash } from 'crypto';
 import { generateWatchLinksHTML, WATCH_LINKS_CSS } from './watch-links-renderer.js';
 import { explainLink } from './lib/link-explainer.js';
 import { generateTagFacetPages } from './lib/facet-builder.js';
+import { siteNav, SITE_NAV_CSS } from './lib/site-nav.js';
 
 /**
  * Batch D2: content-hashed asset helpers.
@@ -261,6 +262,9 @@ const seriesMap = new Map(seriesData.map(s => [s.id, s]));
 const BUILD_DATE = new Date().toISOString().split('T')[0];
 const BUILD_TIMESTAMP = new Date().toISOString();
 const SITE_URL = 'https://animationarchive.netlify.app';
+// IndexNow key (public by design: search engines fetch /<key>.txt to confirm
+// the site owns pings sent by scripts/indexnow.js).
+const INDEXNOW_KEY = 'c6a2b272388336cdb1e443b6bb691637';
 /** Split a comma/semicolon list on top-level separators only, so
  *  "Wikipedia (Payut Ngaokrachang, Thai animation)" stays one item. */
 function splitTopLevel(text) {
@@ -2212,7 +2216,7 @@ function generateIndexPage() {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Global Animation Archive — Watch World Animation</title>
+<title>Global Animation Archive — Where to Watch World Animation</title>
 <meta name="description" content="${stats.watchable.toLocaleString()} animated films you can watch right now &mdash; from ${Object.keys(stats.countries).length} countries, across ${stats.platformsSorted.length} platforms. Verified watch links from free archives to streaming services you already have.">
 <meta name="keywords" content="watch animated films, world animation streaming, international animation database, free animated films, where to watch anime, animation archive, world cinema">
 <link rel="canonical" href="${SITE_URL}/">
@@ -2251,6 +2255,7 @@ ${FONT_HEAD}
   <div class="masthead-top"><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
   <div class="masthead-main"><h1 class="masthead-title">Global Animation Archive</h1><p class="masthead-subtitle"><strong>${stats.watchable.toLocaleString()} animated films you can watch right now.</strong></p></div>
 </header>
+${siteNav('', '')}
 ${/* Rec #2 (2026-05-03): featured-picks panel moved here from inside main-
      content. The picks deliver on the masthead's "watch right now" promise
      more directly than the stats summary does, so they sit immediately
@@ -2267,7 +2272,6 @@ ${/* Rec #2 (2026-05-03): featured-picks panel moved here from inside main-
   <div class="stat-block"><span class="stat-label">Countries</span><span class="stat-value">${Object.keys(stats.countries).length}</span></div>
   <div class="stat-block"><span class="stat-label">Platforms</span><span class="stat-value">${stats.platformsSorted.length}</span></div>
 </div>
-<nav class="main-nav" aria-label="Main navigation"><a href="index.html" class="active" aria-current="page">Collection</a><a href="countries/">Countries</a><a href="techniques/">Techniques</a><a href="studios/">Studios</a><a href="directors/">Directors</a><a href="series/">Series</a><a href="decades/">Decades</a><a href="platforms/">Platforms</a><a href="about.html">About</a></nav>
 <div class="main-layout">
   <aside class="sidebar" role="complementary" aria-label="Browse and filter">
     <button class="drawer-close-bar" id="drawer-close" aria-label="Close filters">Apply Filters</button>
@@ -2505,6 +2509,50 @@ function linkifySource(raw) {
   return `<span class="source-chip source-chip--plain">${escapeHtml(trimmed)}</span>`;
 }
 
+
+// ---------- Search titles & descriptions ----------
+// What people type: "<title> <year> animated film", "where to watch <title>",
+// "<country> animation". Titles put those words first and stay near 60
+// characters (Google cuts longer ones and shows the site name itself);
+// descriptions lead with the facts and where to watch, then the synopsis,
+// cut at a word boundary.
+const THE_COUNTRIES = new Set(['Netherlands', 'USA', 'United States', 'UK', 'United Kingdom', 'UAE', 'Philippines', 'Czech Republic', 'Soviet Union', 'Dominican Republic', 'Democratic Republic of the Congo', 'Central African Republic', 'Ivory Coast', 'Bahamas', 'Gambia', 'Maldives']);
+const fromCountry = c => c ? `${THE_COUNTRIES.has(c) ? 'the ' : ''}${c}` : '';
+function cutWords(text, max) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  return cut.slice(0, Math.max(cut.lastIndexOf(' '), max * 0.6)).replace(/[\s,;:–—-]+$/, '') + '…';
+}
+function filmKind(film) {
+  const f = film.format === 'Series' ? 'animated series' : film.format === 'Short' ? 'animated short' : film.format === 'Feature' ? 'animated feature' : 'animated film';
+  return f;
+}
+function filmSearchTitle(film) {
+  const name = `${film.titleEnglish || 'Untitled'}${film.year ? ` (${film.year})` : ''}`;
+  const kind = filmKind(film);
+  const options = [
+    `${name} — ${kind} from ${fromCountry(film.country)}`,
+    `${name} — ${kind}`,
+    name,
+  ].filter(o => !o.endsWith('from '));
+  return options.find(o => o.length <= 66) || options[options.length - 1];
+}
+function filmSearchDescription(film) {
+  const techs = (film.technique || []).filter(t => t && !/unknown|other/i.test(t));
+  const orig = film.originalTitle && film.originalTitle !== 'N/A' && film.originalTitle !== film.titleEnglish ? `${film.originalTitle} (${film.titleEnglish})` : (film.titleEnglish || 'Untitled');
+  const by = film.director && !/^(unknown|n\/a)$/i.test(film.director) ? ` by ${film.director.split(',').slice(0, 2).join(' and ').trim()}` : '';
+  let lead = `${orig}${film.year ? `, ${film.year}` : ''}: ${techs.length ? techs.slice(0, 2).join(' / ') + ' ' : ''}${filmKind(film).replace('animated ', 'animated ')}${film.country ? ` from ${fromCountry(film.country)}` : ''}${by}.`;
+  const links = (film.watchLinks || []).filter(isVisible);
+  const free = links.filter(l => /free/i.test(l.accessType || '')).map(l => l.platform);
+  const where = links.length
+    ? (free.length ? ` Watch free on ${[...new Set(free)].slice(0, 2).join(' and ')}.` : ` Where to watch: ${[...new Set(links.map(l => l.platform))].slice(0, 2).join(', ')}.`)
+    : '';
+  return cutWords(`${lead}${where} ${film.synopsis || ''}`, 158);
+}
+
+const UX_FIXES_CSS = `.main-nav a{padding:10px 12px;letter-spacing:.12em}.main-nav-links{gap:0}.main-nav-links{gap:0}@media(min-width:901px){.nav-search input{width:190px}}@media(max-width:600px){.masthead-top .masthead-back{display:none}.detail-hero-flex{flex-direction:row;flex-wrap:nowrap;gap:16px;align-items:flex-start}.detail-poster{flex:0 0 108px;max-width:108px;margin:0}.detail-poster figcaption{font-size:10px}.detail-hero-flex .detail-header{flex:1;min-width:0;gap:12px}.detail-header .detail-title-section{order:-1}.detail-year-block{padding:8px 12px;gap:8px;justify-content:flex-start}.detail-year{font-size:24px}.detail-title{font-size:26px;line-height:1.15}}`;
+
 function generateFilmPage(film) {
   const techniques = film.technique?.join(', ') || 'Unknown';
   const specs = [film.format, film.color, film.sound].filter(Boolean).join(' · ');
@@ -2523,15 +2571,15 @@ function generateFilmPage(film) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(film.titleEnglish || 'Untitled')} (${film.year || '?'}) — Global Animation Archive</title>
-<meta name="description" content="${escapeHtml(description.substring(0, 160))}">
+<title>${escapeHtml(filmSearchTitle(film))}</title>
+<meta name="description" content="${escapeHtml(filmSearchDescription(film))}">
 <link rel="canonical" href="${SITE_URL}/${getFilmUrl(film)}">
 ${FAVICON}
 
 <!-- Open Graph -->
 <meta property="og:type" content="video.movie">
 <meta property="og:title" content="${escapeHtml(film.titleEnglish || 'Untitled')} (${film.year || '?'})">
-<meta property="og:description" content="${escapeHtml(description.substring(0, 200))}">
+<meta property="og:description" content="${escapeHtml(filmSearchDescription(film))}">
 <meta property="og:url" content="${SITE_URL}/${getFilmUrl(film)}">
 <meta property="og:site_name" content="Global Animation Archive">
 ${film.poster && film.poster.file
@@ -2559,8 +2607,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', null)}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Films', url: 'index.html' },
@@ -2712,7 +2761,8 @@ function coreDesignTokens() {
 }`;
 }
 
-function generateCSS() {
+function generateCSS() { return generateBaseCSS() + SITE_NAV_CSS + UX_FIXES_CSS; }
+function generateBaseCSS() {
   return `*{margin:0;padding:0;box-sizing:border-box}${coreDesignTokens()}
 html{scroll-behavior:smooth}body{font-family:var(--font-prose);background:var(--cream);color:var(--ink);font-size:var(--type-body-sm);line-height:1.6;-webkit-font-smoothing:antialiased}a{color:inherit}.skip-link{position:absolute;top:-40px;left:0;background:var(--ink);color:var(--cream);padding:var(--space-2) var(--space-4);z-index:1000;font-family:var(--mono);font-size:var(--type-data);text-decoration:none}.skip-link:focus{top:0}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.masthead{background:var(--paper);border-bottom:1px solid var(--rule)}.masthead-top{display:flex;justify-content:space-between;align-items:center;padding:10px var(--space-6);border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data-sm);color:var(--ink-muted)}.masthead-main{text-align:center;padding:28px var(--space-6) var(--space-5)}.masthead-title{font-family:var(--font-display);font-size:36px;font-weight:400;letter-spacing:.02em;margin-bottom:var(--space-1)}.masthead-subtitle{font-family:var(--font-prose);font-size:var(--type-meta);font-style:italic;color:var(--ink-muted)}.stats-bar{background:var(--ink);color:var(--cream);font-family:var(--mono);font-size:var(--type-data-sm);display:flex}.stat-block{flex:1;padding:var(--space-2) 20px;border-right:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}.stat-block:last-child{border-right:none}.stat-label{opacity:.6;text-transform:uppercase;letter-spacing:.1em;font-size:var(--type-data-xs)}.stat-value{font-size:var(--type-meta);font-weight:600}.stat-block--headline{flex:1.6;background:linear-gradient(90deg,rgba(159,18,57,.18) 0%,rgba(159,18,57,.04) 100%);padding-top:var(--space-3);padding-bottom:var(--space-3);position:relative;border-left:3px solid var(--accent)}.stat-block--headline::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}.stat-block--headline .stat-label{opacity:1;color:var(--accent-on-dark);font-weight:700}.stat-block--headline .stat-value{font-size:28px;font-weight:700;color:var(--cream)}.main-nav{display:flex;justify-content:center;gap:var(--space-2);padding:0 var(--space-4);background:var(--cream);border-bottom:2px solid var(--ink);flex-wrap:wrap}.main-nav a{display:inline-flex;align-items:center;min-height:44px;padding:10px var(--space-4);font-size:var(--type-data-sm);letter-spacing:.15em;text-transform:uppercase;text-decoration:none;color:var(--ink-light);font-weight:500;transition:color .2s}.main-nav a:hover,.main-nav a.active{color:var(--accent)}.main-layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 200px)}.sidebar{background:var(--paper);border-right:1px solid var(--rule);font-family:var(--mono);font-size:var(--type-data)}.sidebar-group{border-bottom:1px solid var(--rule)}.sidebar-group-header{padding:var(--space-3) var(--space-4);background:var(--ink);color:var(--cream);font-family:var(--mono);font-size:var(--type-data-xs);letter-spacing:.15em;text-transform:uppercase;font-weight:600}.browse-nav{display:flex;flex-direction:column}.browse-link{display:flex;align-items:center;padding:var(--space-3) var(--space-4);min-height:44px;box-sizing:border-box;font-family:var(--mono);font-size:var(--type-data);color:var(--ink-light);text-decoration:none;border-bottom:1px solid var(--rule);transition:background .15s,color .15s}.browse-link:last-child{border-bottom:none}.browse-link:hover{background:var(--cream);color:var(--accent)}.browse-link:focus{outline:2px solid var(--accent);outline-offset:-2px;color:var(--accent)}.browse-arrow{margin-right:var(--space-2);color:var(--ink-muted)}.browse-link:hover .browse-arrow{color:var(--accent)}.browse-link .count{margin-left:auto;color:var(--ink-muted);font-size:var(--type-data-sm)}.sidebar-section{border-bottom:1px solid var(--rule)}.sidebar-header{padding:var(--space-3) var(--space-4);background:var(--data-bg);font-size:var(--type-data-xs);letter-spacing:.15em;text-transform:uppercase;color:var(--ink-muted);display:flex;justify-content:space-between;border-bottom:1px solid var(--rule)}/* Round 9 #5: removed .query-display / .query-label / .query-tags / .query-tag rules. The sidebar block they styled is gone — single source of truth for active filters is the above-table .active-filters-bar. */.filter-list{max-height:none;overflow:visible}
 .filter-list .filter-item.is-overflow{display:none}
@@ -4337,6 +4387,19 @@ document.querySelectorAll('.sidebar .filter-list').forEach(function(list){
   }
 });
 
+// Top-of-page search (site menu) filters the catalog in place on the homepage.
+(function wireNavSearch(){
+  const form=document.querySelector('.nav-search');if(!form)return;
+  const navQ=form.querySelector('input');
+  const q0=new URLSearchParams(location.search).get('q');if(q0&&navQ)navQ.value=q0;
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    searchInput.value=navQ.value;
+    searchInput.dispatchEvent(new Event('input',{bubbles:true}));
+    const target=document.querySelector('.content-header');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+})();
+
 // Restore search / filters / sort from the URL (shareable views).
 (function readUrlState(){
   const p=new URLSearchParams(location.search);
@@ -4417,13 +4480,13 @@ function generateCountryPage(country, countryFilms) {
   const formatsSorted = Object.entries(formats).sort((a, b) => b[1] - a[1]);
 
   const countryCode = getCountryCode(country);
-  const description = `Explore ${countryFilms.length} animated films from ${country}. Discover ${techniquesSorted[0]?.[0] || 'various'} animation and more from the Global Animation Archive.`;
+  const description = cutWords(`${countryFilms.length} animated films from ${fromCountry(country)}${yearRange ? `, ${yearRange}` : ''}: ${formatsSorted.slice(0, 3).map(([f, n]) => `${n} ${f === 'Series' ? 'series' : f.toLowerCase() + 's'}`).join(', ')}. ${watchable ? `${watchable} you can watch online, with verified links. ` : ''}Directors, studios, history and where to watch.`, 158);
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(country)} Animation — Global Animation Archive</title>
+<title>${escapeHtml(country)} Animation: ${countryFilms.length} Animated Films & Where to Watch</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/countries/${slugify(country)}.html">
 ${FAVICON}
@@ -4456,8 +4519,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'countries')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Countries', url: 'countries/index.html' },
@@ -4618,8 +4682,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'countries')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Countries' }
@@ -4759,7 +4824,7 @@ function generateTechniquePage(technique, techniqueFilms) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(technique)} Animation — Global Animation Archive</title>
+<title>${escapeHtml(technique)} Animation: Films from Around the World</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/techniques/${slugify(technique)}.html">
 ${FAVICON}
@@ -4792,8 +4857,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'techniques')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Techniques', url: 'techniques/index.html' },
@@ -4907,8 +4973,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'techniques')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Techniques' }
@@ -5041,8 +5108,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'directors')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Directors' }
@@ -5050,12 +5118,11 @@ ${generateBreadcrumb([
 <main class="directors-index" id="main-content">
   <div class="entity-index-header">
     <h1>Directors</h1>
-    <p class="entity-index-subtitle">Browse ${totalDirectors} directors in the archive</p>
+    <p class="entity-index-subtitle">Browse ${totalDirectors.toLocaleString('en-US')} animation directors, from silent-era pioneers to today, with their films and where to watch them</p>
   </div>
 
   <div class="entity-index-stats">
-    <div class="entity-index-stat"><span class="stat-value">${totalDirectors}</span><span class="stat-label">Directors</span></div>
-    <div class="entity-index-stat"><span class="stat-value">${avgFilms}</span><span class="stat-label">Avg Films/Director</span></div>
+    <div class="entity-index-stat"><span class="stat-value">${totalDirectors.toLocaleString('en-US')}</span><span class="stat-label">Directors</span></div>
   </div>
 
   ${/* Round 12 #3: Top-10 most-prolific strip — surfaces discovery entry points
@@ -5265,7 +5332,7 @@ function generateDecadePage(decade, decadeFilms, presentDecades = []) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${decadeLabel} Animation — Global Animation Archive</title>
+<title>${decadeLabel} Animation: Animated Films of the Decade</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/decades/${decade}s.html">
 ${FAVICON}
@@ -5298,8 +5365,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'decades')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Decades', url: 'decades/index.html' },
@@ -5593,8 +5661,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'decades')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Decades' }
@@ -5987,7 +6056,7 @@ function generateStudioPage(studio) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(studio.name)} — Global Animation Archive</title>
+<title>${escapeHtml(studio.name)} — Animation Studio Filmography</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/${getStudioUrl(studio)}">
 ${FAVICON}
@@ -6002,8 +6071,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'studios')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Studios', url: 'studios/index.html' },
@@ -6154,8 +6224,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'studios')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Studios' }
@@ -6295,7 +6366,7 @@ function generateDirectorDetailPage(director) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(director.name)} — Global Animation Archive</title>
+<title>${escapeHtml(director.name)} — Animated Films & Filmography</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/${getDirectorUrl(director)}">
 ${FAVICON}
@@ -6310,8 +6381,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'directors')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Directors', url: 'directors/index.html' },
@@ -6512,7 +6584,7 @@ function generateSeriesPage(series) {
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(series.name)} — Global Animation Archive</title>
+<title>${escapeHtml(series.name)} — Animated Series & Films</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE_URL}/${getSeriesUrl(series)}">
 ${FAVICON}
@@ -6527,8 +6599,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'series')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Series', url: 'series/index.html' },
@@ -6608,8 +6681,9 @@ ${fontHead('../')}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', 'series')}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: 'Series' }
@@ -7112,7 +7186,7 @@ ${fontHead('')}
   <div class="masthead-top"><span><a href="index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
   <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
 </header>
-<nav class="main-nav" aria-label="Main navigation"><a href="index.html">Collection</a><a href="countries/">Countries</a><a href="techniques/">Techniques</a><a href="studios/">Studios</a><a href="directors/">Directors</a><a href="series/">Series</a><a href="decades/">Decades</a><a href="platforms/">Platforms</a><a href="about.html" class="active" aria-current="page">About</a></nav>
+${siteNav('', 'about')}
 <main id="main-content">
 ${aboutSectionHtml().replace('<h2', '<h1').replace(/<\/h2>/, '</h1>')}
 </main>
@@ -7345,6 +7419,7 @@ ${FONT_HEAD}
   <div class="masthead-top"><span><a href="index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
   <div class="masthead-main"><h1 class="masthead-title">License &amp; Usage</h1></div>
 </header>
+${siteNav('', null)}
 <main class="static-page" id="main-content">
   <div class="static-page-inner">
     <h2>Catalog data &mdash; ${LICENSE.shortName}</h2>
@@ -7700,6 +7775,7 @@ async function build() {
   console.log(`  ✓ sitemap.xml (${totalUrls} URLs)`);
 
   writeFileSync('./dist/robots.txt', generateRobotsTxt());
+  writeFileSync(`./dist/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   console.log('  ✓ robots.txt');
 
   writeFileSync('./dist/feed.xml', generateRssFeed());

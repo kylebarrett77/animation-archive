@@ -29,7 +29,7 @@ const STEP = { '★★★★★': '★★★★', '★★★★': '★★★' };
 // commentary, "recommend …") stays a DISPUTED note. Returns the clean value or null.
 const clean = (field, v) => { const s = String(v ?? '').trim();
   if (field === 'Year') return /^\d{4}$/.test(s) ? s : null;
-  if (field === 'Runtime') { const m = s.match(/^~?\d+(?:\s*[–-]\s*\d+)?\s*min\b/); return m ? m[0].replace(/\s*[–-]\s*/, '–') : null; }
+  if (field === 'Runtime') { const m = s.match(/^~?\d+(?:\s*[–-]\s*\d+)?\s*min\b(?:\s*\/\s*ep\b)?/); return m ? m[0].replace(/\s*[–-]\s*/, '–') : null; }
   if (field === 'Format') return (schema.films.Format || []).includes(s) ? s : null;
   if (field === 'Original Title') return s && s.length <= 200 && !/\b(recommend|sources?|or)\b|[()]/i.test(s) ? s : null;
   return null; };

@@ -1,5 +1,277 @@
 [
   {
+    "id": "4359fae4-b254-814b-86d0-d27849161d7d",
+    "url": "https://app.notion.com/p/VPRO-4359fae4b254814b86d0d27849161d7d",
+    "name": "VPRO",
+    "country": "Netherlands",
+    "founded": 1926,
+    "closed": null,
+    "active": true,
+    "significance": "Dutch public broadcasting association, founded in 1926 as the Vrijzinnig Protestantse Radio Omroep and from the 1960s known for experimental, progressive television. It employed designers such as Jaap Drupsteen, whose station idents and the animated television film Het Grote Gebeuren (1975) it broadcast, and it has co-produced Dutch animated features and series. (Sources: , , , )",
+    "notableTechniques": [
+      "Mixed"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/VPRO",
+    "website": "https://www.vpro.nl",
+    "filmRelations": [
+      "4359fae4-b254-812c-9db3-d7ebc649dae8"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8113-8e5a-cbce03e13d73",
+    "url": "https://app.notion.com/p/Frank-Fehmers-Productions-4359fae4b25481138e5acbce03e13d73",
+    "name": "Frank Fehmers Productions",
+    "country": "Netherlands",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Amsterdam publishing and production company of Frank Fehmers, specialising in international co-production and licensing of children's picture books and animation. It published the Dutch editions of Barbapapa (from 1970), produced the animated series De Bluffers (AVRO, 1986), animated in Korea and sold to The Children's Channel and Channel 4, and is credited in film databases on Fehmers' animated feature Beertje Sebastiaan (1991). Founding and closing dates are not documented in the sources found. (Sources: , , , )",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-8170-8421-e85d1e335f73",
+      "4359fae4-b254-81ce-b8a2-cdafb5f16b98"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8154-b24c-cf5f28bc81ab",
+    "url": "https://app.notion.com/p/Han-van-Gelder-Filmproduktie-4359fae4b2548154b24ccf5f28bc81ab",
+    "name": "Han van Gelder Filmproduktie",
+    "country": "Netherlands",
+    "founded": 1962,
+    "closed": 1992,
+    "active": false,
+    "significance": "Amsterdam production company founded in 1962 by director Han van Gelder after he left Toonder Studio's; it made educational, corporate and documentary films, video presentations and slide shows for companies and institutions, including the Oscar-nominated Escher film Adventures in Perception (1971). It later moved to Cinetone Studio 4 and then Uithoorn, and closed in 1992 (nl.wikipedia; Lambiek; ACMI). (Sources: nl.wikipedia: Han van Gelder, nl.wikipedia: Adventures in perception, ACMI catalogue: Adventures in perception, Lambiek Comiclopedia: Han van Gelder)",
+    "notableTechniques": [
+      "Mixed"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-81a9-9694-c3f1e0c551d9"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-815e-a875-de3a8be9df91",
+    "url": "https://app.notion.com/p/Story-AB-4359fae4b254815ea875de3a8be9df91",
+    "name": "Story AB",
+    "country": "Sweden",
+    "founded": null,
+    "closed": null,
+    "active": true,
+    "significance": "Stockholm documentary production company (Story), which makes feature, short and animated documentaries. It produced Hanna Heilborn and David Aronowitsch's animated documentaries Gömd (2002), Slavar (2008) and Sharaf (2012), and handles world sales for them. Heilborn has been a co-owner since 2001. (Sources: Story AB, Danish Film Institute: Story AB, Cinando: Story AB, IDFA: Slaves (production Story AB))",
+    "notableTechniques": [
+      "CGI",
+      "Cutout"
+    ],
+    "wikipedia": null,
+    "website": "https://story.se",
+    "filmRelations": [
+      "4359fae4-b254-819b-babc-cb64a98b7ed6"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8162-ab79-e5e389394049",
+    "url": "https://app.notion.com/p/Filmtecknarna-4359fae4b2548162ab79e5e389394049",
+    "name": "Filmtecknarna",
+    "country": "Sweden",
+    "founded": 1981,
+    "closed": null,
+    "active": true,
+    "significance": "Stockholm animation and film studio (styled FilmTecknarna) founded in 1981 by Jonas Odell, Lars Ohlson, Stig Bergqvist and Martti Ekstrand. It began with hand-drawn animation and became known for award-winning shorts such as Revolver (1993), Aldrig som första gången! (2006 Berlin Golden Bear), Lögner (2008) and Tussilago (2010), as well as international commercials and music videos. (Sources: sv.wikipedia: Filmtecknarna, en.wikipedia: Filmtecknarna, AWN: Animators Unearthed – Studio Filmtecknarna, Annecy 2009: Lögner (production Filmtecknarna))",
+    "notableTechniques": [
+      "2D Cel",
+      "Mixed",
+      "Cutout"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Filmtecknarna",
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-8101-b3a0-c5161add8e3d"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-81e3-8592-eba50f157d4b",
+    "url": "https://app.notion.com/p/Swedish-Film-Institute-4359fae4b25481e38592eba50f157d4b",
+    "name": "Swedish Film Institute",
+    "country": "Sweden",
+    "founded": 1963,
+    "closed": null,
+    "active": true,
+    "significance": "Sweden's national film agency (Stiftelsen Svenska Filminstitutet), founded in 1963. It funds, and in earlier decades co-produced and distributed, Swedish films, including animated features such as Råttis (1986). It also awards the Guldbagge and runs the national film archive and the Svensk Filmdatabas. (Sources: Swedish Film Institute, Svensk Filmdatabas: Stiftelsen Svenska Filminstitutet, en.wikipedia: Swedish Film Institute, sv.wikipedia: Råttis (SFI as producer/distributor))",
+    "notableTechniques": [],
+    "wikipedia": "https://en.wikipedia.org/wiki/Swedish_Film_Institute",
+    "website": "https://www.filminstitutet.se",
+    "filmRelations": [
+      "4359fae4-b254-8181-8db1-f05a0ffed6b8"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-810c-8a5a-f69d145c055f",
+    "url": "https://app.notion.com/p/Rana-Ashraf-Independent-4359fae4b254810c8a5af69d145c055f",
+    "name": "Rana Ashraf (Independent)",
+    "country": "Egypt",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Self-production credit for Rana Ashraf's experimental short The Air and the Worlds (2021), produced by the director with Ghada Fikri and supported by a Doha Film Institute Fall 2019 grant; no production company is credited. (Sources: Animafest Zagreb 2021, Doha Film Institute – project page, Fantoche 2026)",
+    "notableTechniques": [
+      "Experimental"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-81a3-b53f-db569b6deed9"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8169-9e64-e6980d2a847f",
+    "url": "https://app.notion.com/p/October-University-for-Modern-Sciences-and-Arts-4359fae4b25481699e64e6980d2a847f",
+    "name": "October University for Modern Sciences and Arts",
+    "country": "Egypt",
+    "founded": 1996,
+    "closed": null,
+    "active": true,
+    "significance": "Private university in Giza (MSA University), founded 1996. Its Faculty of Arts and Design (Graphics and Media Arts Department) produces student animation, including Yomna Mohammed Ismail's graduation film Danse Macabre (2021). (Sources: Wikipedia – MSA University, MSA University – Outstanding Achievers (22 Sep 2021), MSA University – Hall of Fame)",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/October_University_for_Modern_Sciences_and_Arts",
+    "website": "https://msa.edu.eg",
+    "filmRelations": [
+      "4359fae4-b254-811b-99d2-d1723d4cd3b6"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-81df-af61-e96c0c1948f7",
+    "url": "https://app.notion.com/p/Islam-Ahmad-Independent-4359fae4b25481dfaf61e96c0c1948f7",
+    "name": "Islam Ahmad (Independent)",
+    "country": "Egypt",
+    "founded": 2024,
+    "closed": null,
+    "active": true,
+    "significance": "Independent production credit for Islam Ahmad's 2D short Natah (2024), produced by Mohanad Hassan. (Sources: , , )",
+    "notableTechniques": [
+      "2D Digital"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-8138-b07d-e4c92189614b"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-81be-8a2b-dfeaa8ddfa63",
+    "url": "https://app.notion.com/p/Youssef-Mahmoud-Hanafi-Independent-4359fae4b25481be8a2bdfeaa8ddfa63",
+    "name": "Youssef Mahmoud Hanafi (Independent)",
+    "country": "Egypt",
+    "founded": 2023,
+    "closed": null,
+    "active": true,
+    "significance": "Independent production credit for Youssef Mahmoud Hanafi's self-produced CG short Corn (2023), co-produced with Omar Naguib and Remon Raafat. (Sources: , , )",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": "https://www.corncgshort.com/",
+    "filmRelations": [
+      "4359fae4-b254-81af-a4fd-d42d1c9f0e24"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8163-a800-c2ed68346fd4",
+    "url": "https://app.notion.com/p/ActPro-4359fae4b2548163a800c2ed68346fd4",
+    "name": "ActPro",
+    "country": "Egypt",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Egyptian production company (also written Act Pro) that produced the 30-episode CGI series Al-Rawi (2014; aired 2015) with a partner spelled Quinseed / Quinced / Coinside. (Sources: , , )",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-81b7-b858-e037f353acd9"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8173-b2a9-cc77d827a355",
+    "url": "https://app.notion.com/p/Nahdet-Misr-4359fae4b2548173b2a9cc77d827a355",
+    "name": "Nahdet Misr",
+    "country": "Egypt",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Egyptian publishing and media group (Nahdet Misr); its advertising and media company produced the 30-episode CGI comedy series Sayed Android (2016) with Toon Studios for CBC. (Sources: , , )",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-812b-9bfc-d483ee513c0f"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-819e-a8ff-fb3dc242f0d6",
+    "url": "https://app.notion.com/p/Panorama-Drama-4359fae4b254819ea8fffb3dc242f0d6",
+    "name": "Panorama Drama",
+    "country": "Egypt",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Egyptian satellite channel group and production company (Panorama Drama for Art Production / Panorama Media Production), owned by Mahdi Owais and run by his son Ahmed Mahdi. It produced and broadcast the Inspector Krombo quiz (2008–) and the Ramadan series Inspector Krombo's Diaries (2009–2010) on its Panorama Drama 1 and 2 channels, and the animated series Wesh Slender (2011). (Sources: , , , )",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-81d3-9a9a-ce2d4023b762"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-8141-b5f9-dcb8ac6e3405",
+    "url": "https://app.notion.com/p/Necrofilm-4359fae4b2548141b5f9dcb8ac6e3405",
+    "name": "Necrofilm",
+    "country": "Norway",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Small Oslo production company credited, together with P. S. Sult (Brugata 17, Oslo), with Christopher Nielsen's debut animated short Narverfredag (Friday Night Fever, completed 1995, premiered February 1996), a hand-drawn 8-minute 35 mm film financed by the Norwegian Film Institute. No other productions by the company were found in the national animation filmography, festival catalogues or the Brønnøysund register; it appears to have been a single-project vehicle for Nielsen's film. (Sources: May Britt Josten – Norsk animasjon 1913–2005: en filmografi (2006), entry 335, The 3rd Oslo Animation Festival – Animerte dager '96 catalogue, Z filmtidsskrift 3/1996, p. 21)",
+    "notableTechniques": [
+      "2D Cel"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-813d-bd8d-d3061da8fd72"
+    ]
+  },
+  {
+    "id": "4359fae4-b254-81cc-8356-e9dd487c73da",
+    "url": "https://app.notion.com/p/AnimagicNet-4359fae4b25481cc8356e9dd487c73da",
+    "name": "AnimagicNet",
+    "country": "Norway",
+    "founded": null,
+    "closed": null,
+    "active": false,
+    "significance": "Oslo 3D computer-animation company (AnimagicNet AS) that produced, with NRK Drama, Christopher Nielsen's 13-part NRK series To trøtte typer (2000), which won two Gullruten awards in 2001 and is called Norway's first 3D computer-animated TV series by Norwegian Wikipedia. It was a wholly owned subsidiary of the mobile-technology firm The Mobile Media Companys (MMC), chaired by the film producer Håkon Gundersen, and reported a pre-tax loss of NOK 3.9 million in 1999 (Dagens Næringsliv, 14 Jun 2001). In 2001 it received NOK 12 million from the state Audiovisual Production Fund to develop the feature Slipp Jimmy fri (Free Jimmy), listed as an AnimagicNet AS production in Rushprint (2002) and credited to 'Animagicnet / Storm Studio' in Håndbok i animasjonsfilm (2005); the finished film was completed by Storm Studio (2006). It does not appear in the current Brønnøysund register and no later activity was found. (Sources: May Britt Josten – Norsk animasjon 1913–2005: en filmografi (2006), entry 553, Dagens Næringsliv, 14 Jun 2001, p. 52 – Satser på to trøtte (Osman Kibar), Wikipedia (no) – Gullruten 2001, Rushprint 2002 nr. 3, p. 43, Håndbok i animasjonsfilm (2005), p. 75, Wikipedia (no) – To trøtte typer (TV-serie))",
+    "notableTechniques": [
+      "CGI"
+    ],
+    "wikipedia": null,
+    "website": null,
+    "filmRelations": [
+      "4359fae4-b254-81c6-ba1c-ca9e0f6de040"
+    ]
+  },
+  {
     "id": "4359fae4-b254-81a9-8235-c975dc2b7c01",
     "url": "https://app.notion.com/p/Nico-Crama-Independent-4359fae4b25481a98235c975dc2b7c01",
     "name": "Nico Crama (Independent)",
@@ -278,7 +550,9 @@
     "website": "https://www.svt.se",
     "filmRelations": [
       "4359fae4-b254-81d5-a3d8-f8c608d12058",
-      "4359fae4-b254-8199-85bd-f8cd9e696e6f"
+      "4359fae4-b254-8199-85bd-f8cd9e696e6f",
+      "4359fae4-b254-81e2-b5dc-de5d010b518f",
+      "4359fae4-b254-8101-b3a0-c5161add8e3d"
     ]
   },
   {
@@ -296,7 +570,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Sveriges_Radio",
     "website": "https://sverigesradio.se",
     "filmRelations": [
-      "4359fae4-b254-8173-ad3f-d5dd2bd2f7ab"
+      "4359fae4-b254-8173-ad3f-d5dd2bd2f7ab",
+      "4359fae4-b254-8175-983c-dee6775a27db"
     ]
   },
   {
@@ -451,7 +726,9 @@
     "website": null,
     "filmRelations": [
       "4349fae4-b254-8189-8554-e63afe4d3193",
-      "4359fae4-b254-818f-b098-e63f8356d7c4"
+      "4359fae4-b254-818f-b098-e63f8356d7c4",
+      "4359fae4-b254-81cf-9ed7-f2e0c0cae1d2",
+      "4359fae4-b254-813a-b51e-e4c854bcf260"
     ]
   },
   {
@@ -491,7 +768,9 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Job,_Joris_%26_Marieke",
     "website": "https://www.jobjorisenmarieke.nl/",
     "filmRelations": [
-      "4349fae4-b254-817f-8f99-fe2f954c76f3"
+      "4349fae4-b254-817f-8f99-fe2f954c76f3",
+      "4359fae4-b254-815d-b22f-cbe05d967527",
+      "4359fae4-b254-810a-9ff8-e7c74b166c3a"
     ]
   },
   {
@@ -590,7 +869,8 @@
     "website": null,
     "filmRelations": [
       "4349fae4-b254-8122-8771-ed87b71816b4",
-      "4359fae4-b254-811b-9477-fb0e5dc7e064"
+      "4359fae4-b254-811b-9477-fb0e5dc7e064",
+      "4359fae4-b254-8148-bcaa-e66583b9e652"
     ]
   },
   {
@@ -6330,7 +6610,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Submarine_(company)",
     "website": "https://submarine.nl/",
     "filmRelations": [
-      "1c3a9ae7-6fa6-4c32-80aa-935540d2b46c"
+      "1c3a9ae7-6fa6-4c32-80aa-935540d2b46c",
+      "4359fae4-b254-8160-bca5-ce7e4509472a"
     ]
   },
   {
@@ -13407,7 +13688,8 @@
     "wikipedia": null,
     "website": "https://doghousefilms.eu/",
     "filmRelations": [
-      "e78430e0-18da-44e3-a54f-25fced99786f"
+      "e78430e0-18da-44e3-a54f-25fced99786f",
+      "4359fae4-b254-8160-bca5-ce7e4509472a"
     ]
   },
   {
@@ -14004,7 +14286,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Film_i_V%C3%A4st",
     "website": "https://filmivast.com",
     "filmRelations": [
-      "12cdc8ac-9d72-490d-909a-2955cb25e218"
+      "12cdc8ac-9d72-490d-909a-2955cb25e218",
+      "4359fae4-b254-810c-a6e6-f2308018d4a3"
     ]
   },
   {
@@ -15978,7 +16261,12 @@
       "4349fae4-b254-8107-a40a-f9004a6d3bfe",
       "4349fae4-b254-8124-839c-c739dbf4e731",
       "4349fae4-b254-8110-8087-d5c4632aefe2",
-      "4349fae4-b254-81ff-816f-c0ee074c5ece"
+      "4349fae4-b254-81ff-816f-c0ee074c5ece",
+      "4359fae4-b254-817e-8221-f9a728755423",
+      "4359fae4-b254-81b3-a7b9-f742ccc6a7d4",
+      "4359fae4-b254-8118-b267-e02cc63bdeec",
+      "4359fae4-b254-810a-9b0c-ec8f8d2ed054",
+      "4359fae4-b254-813e-968e-e80e9ef4dffb"
     ]
   },
   {
@@ -16319,7 +16607,8 @@
       "4359fae4-b254-818f-ac6a-d05bf87baca5",
       "4359fae4-b254-81d5-a3d8-f8c608d12058",
       "4359fae4-b254-8169-abd5-c83e26a8c1f5",
-      "4359fae4-b254-8199-85bd-f8cd9e696e6f"
+      "4359fae4-b254-8199-85bd-f8cd9e696e6f",
+      "4359fae4-b254-81e2-b5dc-de5d010b518f"
     ]
   },
   {

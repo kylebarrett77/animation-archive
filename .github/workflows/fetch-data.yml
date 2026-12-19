@@ -184,6 +184,16 @@ jobs:
           git commit -m "chore(data): refresh Notion snapshot $(date -u +'%Y-%m-%d')"
           git push origin HEAD:main
 
+      - name: Ping IndexNow after the deploy
+        if: ${{ !inputs.skip_commit }}
+        continue-on-error: true
+        run: |
+          # Netlify needs a few minutes to build the pushed snapshot; the script
+          # skips itself if the key file is not live.
+          if [ "$(git log -1 --format=%s)" = "chore(data): refresh Notion snapshot $(date -u +'%Y-%m-%d')" ]; then
+            sleep 300 && node scripts/indexnow.js
+          fi
+
       - name: Upload review pages (posters, data check)
         if: always()
         uses: actions/upload-artifact@v7
