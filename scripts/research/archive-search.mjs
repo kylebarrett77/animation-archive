@@ -91,7 +91,12 @@ export const ARCHIVES = {
       for (const f of ['identifier', 'title', 'date', 'description']) p.append('fl[]', f);
       const j = await get(`https://archive.org/advancedsearch.php?${p}`);
       if (!j.response) throw new Error('unexpected response');
-      return { total: j.response.numFound, hits: j.response.docs.map(d => ({ title: strip([d.title].flat()[0]), date: String(d.date || '').slice(0, 10), url: `https://archive.org/details/${d.identifier}`, text: strip([d.description].flat().join(' ')).slice(0, 300) })) };
+      // the longest media file: evidence for a runtime even when the upload itself can't be linked
+      const length = async id => { try { const files = (await get(`https://archive.org/metadata/${encodeURIComponent(id)}/files`)).result || [];
+        const sec = Math.max(0, ...files.map(x => String(x.length || '').split(':').reduce((t, v) => t * 60 + Number(v), 0)).filter(Number.isFinite));
+        return sec ? `longest file ${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}` : ''; } catch { return 'file length unavailable'; } };
+      return { total: j.response.numFound, hits: await Promise.all(j.response.docs.map(async d => ({ title: strip([d.title].flat()[0]), date: String(d.date || '').slice(0, 10), url: `https://archive.org/details/${d.identifier}`,
+        text: [await length(d.identifier), strip([d.description].flat().join(' ')).slice(0, 300)].filter(Boolean).join(' · ') }))) };
     } },
 };
 

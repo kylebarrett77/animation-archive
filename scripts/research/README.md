@@ -61,7 +61,7 @@ node --env-file-if-exists=.env scripts/research/archive-search.mjs "Flåklypa Gr
 | `nb` Nasjonalbiblioteket | Norway: film records, books, newspapers, journals; `--year` narrows the last three | open API |
 | `bnf` BnF Catalogue général | France, plus European coproductions and festival DVDs, with running times | open API |
 | `europeana` Europeana | European film archives and museums, incl. filmportal/DFF | needs a free `EUROPEANA_API_KEY` in `.env`; skipped without it |
-| `ia` Internet Archive | worldwide | open API |
+| `ia` Internet Archive | worldwide, with the longest file length of each item (runtime evidence only) | open API |
 
 Sites that refuse automated access (robots.txt or a bot check) are listed in `OFF_LIMITS` in the script, and briefs tell agents not to fetch them. To add an archive, check its robots.txt and API terms first.
 
