@@ -96,11 +96,13 @@ const nativeLine = g => { const cs = [...new Set(g.map(p => p.queue.country).fil
 
 // ---- direct archive queries (archive-search.mjs), one ready-made command per work, plus hosts that refuse us
 const sh = s => `'${String(s).replace(/'/g, `'\\''`)}'`;
+// The original title when the Queue has one, without a disambiguator no archive knows: "Zoobabu (2011)", "Mechamato (TV Series)"
+const archiveTitle = q => (q.orig && q.orig !== 'N/A' ? q.orig : q.title).replace(/\s*\((?:\d{4}|[^()]*\b(?:series|film|movie|short|feature)\b[^()]*)\)\s*$/i, '').trim() || q.title;
 const archiveBlock = g => {
   const off = offLimitsFor(g.map(p => p.queue.country));
   return [`- **Search in two passes, every work.** Pass 1, native: the work's own language and original script, including the archive queries below. Pass 2, English: always run it too, to fill gaps and cross-check. When they conflict, prefer the native source closest to the original, because an English account is often a translation of it, unless stronger evidence says otherwise. Getting a documented result matters most: if native sources are missing, use what English sources support and set Confidence to match; never drop or thin out a work only because native sources are scarce.`,
-    `- **Query archives directly** (general web search rarely surfaces them). Run from the repo root, replacing the title with the ORIGINAL-language title once you know it; retry with variants, with the studio instead of the director, and without --with or --year. Results are leads: open the record before citing it. ERROR or SKIPPED means not searched, not "nothing exists". An Internet Archive hit is not a watch link unless the film is public domain.`,
-    ...g.map(p => `  - \`node --env-file-if-exists=.env scripts/research/archive-search.mjs ${sh(p.queue.title)}${p.queue.country ? ` --country ${sh(p.queue.country)}` : ''}${p.queue.director ? ` --with ${sh(p.queue.director.split(/[,;&]/)[0].trim())}` : ''}${p.queue.year ? ` --year ${p.queue.year}` : ''}\``),
+    `- **Query archives directly** (general web search rarely surfaces them). Run from the repo root, replacing the title with the ORIGINAL-language title once you know it; retry with variants, with the studio instead of the director, with a coproducing country as --country, and without --with or --year. Results are leads: open the record before citing it. ERROR or SKIPPED means not searched, not "nothing exists". An Internet Archive hit is not a watch link unless the film is public domain.`,
+    ...g.map(p => `  - \`node --env-file-if-exists=.env scripts/research/archive-search.mjs ${sh(archiveTitle(p.queue))}${p.queue.country ? ` --country ${sh(p.queue.country)}` : ''}${p.queue.director ? ` --with ${sh(p.queue.director.split(/[,;&]/)[0].trim())}` : ''}${p.queue.year ? ` --year ${p.queue.year}` : ''}\``),
     ...(off ? [`- **Do not fetch:** ${off}. These sites refuse automated access, even if listed as a source here. Don't work around it; use the archives above or other sources.`] : [])].join('\n');
 };
 
