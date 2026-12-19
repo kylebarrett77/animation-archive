@@ -2,10 +2,13 @@
 /**
  * archive-search.mjs — query national archives directly, in the work's own language.
  *   node scripts/research/archive-search.mjs "Flåklypa Grand Prix" --with Caprino --country Norway
+ *   node scripts/research/archive-search.mjs "Kurt blir grusom" --year 2008 --country Norway
  *   node scripts/research/archive-search.mjs "Le Roi et l'oiseau" --with Grimault --archives bnf,ia [--limit 5] [--json]
  *
  * General web search favours English pages and rarely surfaces these records. The title is matched as a
- * phrase; --with adds a loose term (director, studio) to narrow it. Results are leads: open and read the
+ * phrase; --with adds a loose term (director, studio) to narrow it.
+ * --year limits Norwegian books and newspapers to the year before through two years after, which matters when
+ * the title is also a book or a common phrase (film records are always searched undated). Results are leads: open and read the
  * record before citing it. An archive that fails prints ERROR, never "0 hits", so a failure is not
  * mistaken for absence of evidence. Internet Archive hits are evidence only: most uploads are not legitimate
  * watch links.
@@ -43,30 +46,34 @@ export function parseBnf(xml) {
   const hits = [...xml.matchAll(/<srw:recordData>([\s\S]*?)<\/srw:recordData>/g)].map(([, rec]) => {
     const all = k => [...rec.matchAll(new RegExp(`<dc:${k}(?:\\s[^>]*)?>([\\s\\S]*?)</dc:${k}>`, 'g'))].map(m => strip(m[1]));
     return { title: all('title')[0] || '', date: all('date')[0] || '', url: all('identifier').find(x => /^https?:/.test(x)) || '',
-      text: [...all('creator'), ...all('contributor'), ...all('description')].join(' · ').slice(0, 400) };
+      text: [...all('format'), [...all('creator'), ...all('contributor')].slice(0, 6).join('; '), ...all('description')].filter(Boolean).join(' · ').slice(0, 900) };
   });
   return { total, hits };
 }
 
 export const ARCHIVES = {
   nb: { name: 'Nasjonalbiblioteket (Norwegian books, newspapers, journals)', countries: ['Norway'],
-    async search(q, extra, limit) {
+    async search(q, extra, limit, year) {
       const term = [phrase(q), extra].filter(Boolean).join(' ');
+      const dated = year ? [`date:[${year - 1}0101 TO ${year + 2}1231]`] : [];
       // newspapers separately: they hold the contemporary press, but rank below catalogue entries
-      const page = f => get(`https://api.nb.no/catalog/v1/items?${new URLSearchParams({ q: term, size: limit, ...f })}`);
-      const [j, news] = [await page({}), await page({ filter: 'mediatype:aviser' })];
-      const items = new Map([...(j._embedded?.items || []), ...(news._embedded?.items || [])].map(i => [i.id, i]));
+      // film records (DVDs, prints) first, by title alone: the API treats extra words as optional anyway
+      const page = (text, filters) => get(`https://api.nb.no/catalog/v1/items?${new URLSearchParams([['q', text], ['size', limit], ...filters.map(f => ['filter', f])])}`);
+      const [film, j, news] = [await page(phrase(q), ['mediatype:film']), await page(term, dated), await page(term, ['mediatype:aviser', ...dated])];
+      const items = new Map([film, j, news].flatMap(r => r._embedded?.items || []).map(i => [i.id, i]));
       const hits = [];
       for (const i of items.values()) {
         // the text around the match; many items allow this even when the page itself can't be viewed
         let text = '';
         try { const f = await get(`https://api.nb.no/catalog/v1/items/${i.id}/contentfragments?${new URLSearchParams({ q: phrase(q) })}`);
           text = (f.contentFragments || []).slice(0, 2).map(x => `p. ${x.pageNumber}: ${strip(x.text)}`).join(' … ').slice(0, 500); } catch { text = '(text excerpt unavailable)'; }
-        hits.push({ title: i.metadata?.title || '', date: i.metadata?.originInfo?.issued || '', url: `https://www.nb.no/items/${i.id}`, text });
+        const m = i.metadata || {};
+        const about = [(m.mediaTypes || []).join('/'), (m.creators || []).slice(0, 6).join('; '), m.originInfo?.publisher].filter(Boolean).join(' · ');
+        hits.push({ title: m.title || '', date: m.originInfo?.issued || '', url: `https://www.nb.no/items/${i.id}`, text: [about, text].filter(Boolean).join(' | ') });
       }
-      return { total: j.page?.totalElements ?? 0, hits };
+      return { total: j.page?.totalElements ?? 0, hits, note: 'the total counts loose matches' };
     } },
-  bnf: { name: 'BnF Catalogue général (France)', countries: ['France', 'Belgium', 'Luxembourg', 'Switzerland'],
+  bnf: { name: 'BnF Catalogue général (France; also holds European coproductions and festival DVDs)', countries: EUROPE,
     async search(q, extra, limit) {
       const term = [q, extra].filter(Boolean).join(' ').replace(/"/g, ' ');
       return parseBnf(await get(`https://catalogue.bnf.fr/api/SRU?${new URLSearchParams({ version: '1.2', operation: 'searchRetrieve', query: `bib.anywhere all "${term}"`, maximumRecords: limit, recordSchema: 'dublincore' })}`, 'text'));
@@ -94,11 +101,11 @@ export const archivesFor = country => Object.keys(ARCHIVES).filter(k => !country
 /** Off-limits note for the briefs, or '' when none of these countries has one. */
 export const offLimitsFor = countries => [...new Set(countries.map(c => OFF_LIMITS[c]).filter(Boolean))].join(', ');
 
-export async function searchArchives(q, { extra = '', country = '', ids = archivesFor(country), limit = 5 } = {}) {
+export async function searchArchives(q, { extra = '', country = '', ids = archivesFor(country), limit = 5, year = 0 } = {}) {
   return Promise.all(ids.map(async id => {
     const a = ARCHIVES[id]; if (!a) return { id, name: id, status: 'error', error: 'unknown archive', hits: [] };
     if (a.key && !process.env[a.key]) return { id, name: a.name, status: 'skipped', error: `${a.key} not set`, hits: [] };
-    try { return { id, name: a.name, status: 'ok', ...await a.search(q, extra, limit) }; }
+    try { return { id, name: a.name, status: 'ok', ...await a.search(q, extra, limit, year) }; }
     catch (e) { return { id, name: a.name, status: 'error', error: e.message, hits: [] }; }
   }));
 }
@@ -106,12 +113,12 @@ export async function searchArchives(q, { extra = '', country = '', ids = archiv
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2); const opt = (k, d = '') => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] ?? d : d; };
   const q = a[0]?.startsWith('--') ? '' : a[0];
-  if (!q) { console.error('usage: archive-search.mjs "<title in its own language>" [--with "<director>"] [--country X | --archives nb,bnf,europeana,ia] [--limit 5] [--json]'); process.exit(2); }
+  if (!q) { console.error('usage: archive-search.mjs "<title in its own language>" [--with "<director>"] [--year 2008] [--country X | --archives nb,bnf,europeana,ia] [--limit 5] [--json]'); process.exit(2); }
   const limit = Math.min(Math.max(Number(opt('--limit', 5)) || 5, 1), 20);
-  const res = await searchArchives(q, { extra: opt('--with'), country: opt('--country'), ids: opt('--archives') ? opt('--archives').split(',') : undefined, limit });
+  const res = await searchArchives(q, { extra: opt('--with'), country: opt('--country'), ids: opt('--archives') ? opt('--archives').split(',') : undefined, limit, year: Number(opt('--year')) || 0 });
   if (a.includes('--json')) console.log(JSON.stringify(res, null, 1));
   else for (const r of res) {
-    console.log(`\n## ${r.name}: ${r.status === 'ok' ? `${r.total} hit(s)${r.total > r.hits.length ? `, first ${r.hits.length}` : ''}` : `${r.status.toUpperCase()} (${r.error})`}`);
+    console.log(`\n## ${r.name}: ${r.status === 'ok' ? `${r.total} hit(s)${r.total > r.hits.length ? `, first ${r.hits.length}` : ''}${r.note ? ` (${r.note})` : ''}` : `${r.status.toUpperCase()} (${r.error})`}`);
     for (const h of r.hits) console.log(`- ${h.date || 'n.d.'} | ${h.title}\n  ${h.url}${h.text ? `\n  ${h.text}` : ''}`);
   }
   if (res.length && res.every(r => r.status === 'error')) process.exitCode = 1;

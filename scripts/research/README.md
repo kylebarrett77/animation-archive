@@ -53,13 +53,13 @@ node scripts/research/sources-sync.mjs --add reviewed.json     # [{Name, URL, Ty
 General web search favours English pages, so briefs also give agents a command that queries national archives directly. Every work gets a native-language pass and an English pass: native sources win conflicts, English fills gaps.
 
 ```bash
-node --env-file-if-exists=.env scripts/research/archive-search.mjs "Flåklypa Grand Prix" --with Caprino --country Norway
+node --env-file-if-exists=.env scripts/research/archive-search.mjs "Flåklypa Grand Prix" --with Caprino --year 1975 --country Norway
 ```
 
 | Archive | Covers | Access |
 |---|---|---|
-| `nb` Nasjonalbiblioteket | Norway: books, newspapers, journals, with text excerpts | open API |
-| `bnf` BnF Catalogue général | France and French-language | open API |
+| `nb` Nasjonalbiblioteket | Norway: film records, books, newspapers, journals; `--year` narrows the last three | open API |
+| `bnf` BnF Catalogue général | France, plus European coproductions and festival DVDs, with running times | open API |
 | `europeana` Europeana | European film archives and museums, incl. filmportal/DFF | needs a free `EUROPEANA_API_KEY` in `.env`; skipped without it |
 | `ia` Internet Archive | worldwide | open API |
 
