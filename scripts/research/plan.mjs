@@ -4,6 +4,7 @@
  *
  *   node scripts/research/plan.mjs                 # top countries and the suggested 10-work batch
  *   node scripts/research/plan.mjs --size 10 --show 15
+ *   node scripts/research/plan.mjs --country USA --size 20 --per 5   # one country's Queue only, mainstream penalty off
  *
  * Ranks New Queue items by the archive's priority rule (Research Rules: "Prioritise works whose real-world
  * documentation is scattered or missing"):
@@ -26,6 +27,10 @@ import { loadEnv, DB, WORK_DIR, plain, filmsIndex, rulesIndex, queueReliability,
 loadEnv();
 const a = process.argv.slice(2); const opt = (k, d) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : d; };
 const SIZE = Number(opt('--size', 10)), SHOW = Number(opt('--show', 12));
+// --country targets one country's Queue (e.g. the parked US/Japanese items). The mainstream-TV penalty exists to keep
+// the default planner on under-documented work; an explicit --country run is a decision to research that country, so
+// it is off there. --per sets works per brief (well-documented batches can take more).
+const ONLY = opt('--country', null), PER_OPT = Number(opt('--per', 5));
 // Kill switch: an Active rule titled "PAUSE …" in Research Rules stops every cycle at the planning step.
 const pause = (await rulesIndex()).find(r => r.status === 'Active' && /^PAUSE/i.test(r.rule));
 if (pause) { console.log(`Automation paused by Research Rules: "${pause.rule}". Set it to Retired to resume.`); process.exit(3); }
@@ -37,7 +42,7 @@ const queue = (await queryAll(DB.queue)).map(p => ({ id: p.id, title: plain(p.pr
 // Items already briefed in a session folder (research in progress, not yet promoted) are skipped.
 const inProgress = new Set(existsSync(WORK_DIR) ? readdirSync(WORK_DIR).filter(x => /^session\d+$/.test(x) && existsSync(`${WORK_DIR}/${x}/precheck.json`))
   .flatMap(x => JSON.parse(readFileSync(`${WORK_DIR}/${x}/precheck.json`, 'utf8')).map(p => p.queue?.id)).filter(Boolean) : []);
-const fresh = queue.filter(q => q.status === 'New' && !q.linked && !inProgress.has(q.id) && !/session 46/i.test(q.src) && q.country);
+const fresh = queue.filter(q => q.status === 'New' && !q.linked && !inProgress.has(q.id) && !/session 46/i.test(q.src) && q.country && (!ONLY || q.country === ONLY));
 
 // Provenance: Queue-note accuracy per creation date, from review stats of past sessions (queue deltas per work).
 const deltasByQueueTitle = new Map();
@@ -48,7 +53,7 @@ if (existsSync(WORK_DIR)) for (const d of readdirSync(WORK_DIR).filter(x => /^se
 const PRIO = { High: 1, Medium: 0.6, Low: 0.3 };
 const yields = discoveryYield(queue, have);
 const yieldFactor = src => { const y = yields.get(batchOf(src)); return y && y.decided >= 10 ? 0.7 + 0.3 * y.yield : 1; };
-const MAINSTREAM = q => q.format === 'Series' && ['USA', 'Japan'].includes(q.country);
+const MAINSTREAM = q => !ONLY && q.format === 'Series' && ['USA', 'Japan'].includes(q.country);
 const scored = fresh.map(q => {
   const links = Number((q.notes.match(/(\d+) Wikipedia\(s\)/) || [])[1] ?? NaN);   // discovery notes record sitelinks
   const gap = gapValue(have[q.country]);                                               // 0 films → 1.0, 10 → .28, 800 → .10
@@ -66,7 +71,7 @@ console.log('Country            Films  New  Top score');
 for (const c of countries.slice(0, SHOW)) console.log(`${c.c.padEnd(18)} ${String(c.films).padStart(5)} ${String(c.n).padStart(4)}  ${c.top.toFixed(2)}`);
 
 // One country per brief: fill briefs of up to 5 from the top-ranked countries until the batch is full.
-const PER = 5; const briefs = [];
+const PER = PER_OPT; const briefs = [];
 for (const c of countries) {
   const items = [...byCountry.get(c.c)];
   while (items.length && briefs.reduce((n, b) => n + b.length, 0) < SIZE && briefs.length < Math.ceil(SIZE / PER) + 1) briefs.push(items.splice(0, PER));

@@ -1,3 +1,4 @@
+import { siteNav } from './site-nav.js';
 /**
  * Generic tag-style facet builder for the Animation Archive static site.
  *
@@ -137,8 +138,9 @@ ${deps.FONT_HEAD || ''}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', slug)}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: config.label, url: `${slug}/index.html` },
@@ -250,8 +252,9 @@ ${deps.FONT_HEAD || ''}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="masthead">
   <div class="masthead-top"><span><a href="../index.html" class="masthead-back">← BACK TO COLLECTION</a></span><span>A Living Research Collection</span><span>UPDATED: ${BUILD_DATE}</span></div>
-  <div class="masthead-main"><p class="masthead-title">Global Animation Archive</p></div>
+  <div class="masthead-main"><p class="masthead-title"><a href="../index.html" class="masthead-home">Global Animation Archive</a></p></div>
 </header>
+${siteNav('../', slug)}
 ${generateBreadcrumb([
   { label: 'Home', url: 'index.html' },
   { label: escapeHtml(label) }
