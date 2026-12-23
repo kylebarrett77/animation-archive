@@ -1,6 +1,6 @@
 ---
 name: research-cycle
-description: Run one Global Animation Archive research cycle end to end (plan → brief → research agents → lint → review → promote → log → learn → sources). Use when asked to run a research session/cycle, "proceed" with validation, or when a scheduled routine starts a cycle.
+description: Run one Global Animation Archive research cycle end to end (plan → brief → research agents → lint → review → promote → log → learn → sources → posters). Use when asked to run a research session/cycle, "proceed" with validation, or when a scheduled routine starts a cycle.
 ---
 
 # Research cycle (Archive Research Engine, L1)
@@ -31,4 +31,10 @@ One cycle = one Notion Session of ~10 works. Every step below is code in `script
 8. **Log:** run `log-session.mjs --session N --title "…" --logs <promote logs> --calls calls.txt --blockers blockers.txt --duplicates D --cannot-find C --audit <audit dir>`. It records overrides, audit results and metrics on the Sessions entry.
 9. **Learn:** run `learn.mjs --write`. Read the Proposed rules it created, rewrite each as a real rule and set it Active. Only display-policy rules (what the site shows) go to the owner. Read its retirement candidates too. Retire a rule only if its situation genuinely no longer arises; never just because it rarely fires.
 10. **Sources:** run `sources-sync.mjs --sessions N-N`. Review the reliability of new hosts, then `--add reviewed.json`, including the agents' `NEW SOURCE:` lines. Then run `sources-sync.mjs --stats` to refresh Times Cited, Times Overruled and Last Used; it reads agents' `OVERRULED:` lines and `reports/research/overruled-manual.json`. If a source's Times Overruled keeps climbing, lower its Reliability.
-11. **Report:** give the owner a short summary: films entered, corrections, rules learned, sources added, and anything truly unresolved.
+10b. **Posters:** source artwork for the films just entered. This writes only to Notion and never deploys: do not dispatch the fetch-data workflow for it.
+   - a. `npm run fetch` (the poster scripts read `data/films.json`, and `--approve` silently writes 0 for films missing from it), then `source-posters.js --only-missing` (dry run).
+   - b. Look at every image in the plan marked `exact` before writing (build one contact sheet). If one shows a different work, do not run `--apply`; report it. Otherwise run `source-posters.js --only-missing --apply`.
+   - c. Resolve the review list by rule, never by hand or by asking the owner: `verify-poster-review.js --write`, look at the verified images, then `source-posters.js --approve <ids>` with the IDs from `reports/poster-verified-ids.txt`, leaving out any that show a different work. Skip this when it verifies 0. Never use franchise, manga, novel or game covers. Report IMDb mismatches (`reports/imdb-suspects.json`); never change them silently.
+   - d. Always finish with `git checkout -- data/`, even if a step failed: the next run stops if tracked files are modified. The tree was clean at the start of the cycle, so these changes come from the fetch; if anything outside `data/` is modified, leave it and report it.
+   - A poster failure never undoes or blocks the session: it is already logged. Report it and finish.
+11. **Report:** give the owner a short summary: films entered, posters added (and films still without one), corrections, rules learned, sources added, and anything truly unresolved.
