@@ -1,0 +1,13 @@
+[
+  {"id": "da5be115-6400-44ba-ae54-acec308014b0", "title": "Fist of the Blue Sky: Regenesis", "imdb": "tt8390536", "checked": "2026-12-23", "why": "IMDb lists it as its own 2018 series (the 2006 series is tt0884847); Wikidata Q140640861 agrees. TMDB files it under the 2006 series."},
+  {"id": "4359fae4-b254-815d-b22f-cbe05d967527", "title": "(Otto)", "imdb": "tt5050914", "checked": "2026-12-23", "why": "IMDb: (Otto), short, 2015; Wikidata Q21427903 agrees. The brackets defeat title matching."},
+  {"id": "4b256166-72da-4147-b351-fe8a2a1b2d52", "title": "Space Hip-hop Duck", "imdb": "tt4656058", "checked": "2026-12-23", "why": "IMDb: Space Hip Hop Duck, series, 2002. TMDB uses the Chinese title and 2004."},
+  {"id": "8163a251-e800-45fc-9d2c-131c0eb50926", "title": "De Artificiali Perspectiva, or Anamorphosis", "imdb": "tt0291848", "checked": "2026-12-23", "why": "IMDb: same title, 1991; Wikidata Q111797310 agrees. TMDB uses the short title and 1993."},
+  {"id": "4a32a209-de58-4306-8b1a-3bdb28528035", "title": "G.I. Joe: A Real American Hero (DiC series)", "imdb": "tt0337762", "checked": "2026-12-23", "why": "IMDb: G.I. Joe, series, 1990-1992 (the DiC series; the Sunbow series is tt0086719); Wikidata Q5512028 dates it 1989. TMDB merges the two."},
+  {"id": "e935c2a6-630a-4097-b9bf-87152141db68", "title": "Fantadroms", "imdb": "tt1882434", "checked": "2026-12-23", "why": "IMDb: Fantadroms, series, 1985-1995; Wikidata Q19801538 agrees. TMDB also has a stray 2006 movie record."},
+  {"id": "ca4eaec3-afa9-4508-9e71-55fdb1fa1f7b", "title": "Gatchaman Fighter", "imdb": "tt0068792", "checked": "2026-12-23", "why": "IMDb covers all three Gatchaman series in one 1972-1980 entry; Wikidata Q2351529 gives the same ID."},
+  {"id": "5bd1e92c-809d-4927-8268-e747e85d251b", "title": "Science Ninja Team Gatchaman II", "imdb": "tt0068792", "checked": "2026-12-23", "why": "IMDb covers all three Gatchaman series in one 1972-1980 entry; Wikidata Q5526968 gives the same ID."},
+  {"id": "0952577d-e2d8-4aaa-a75e-9b21da599c4f", "title": "8 Man", "imdb": "tt0293987", "checked": "2026-12-23", "why": "IMDb: Eitoman, series, 1963-1964; Wikidata Q115948099 agrees. Only the spelling differs."},
+  {"id": "b050ea95-c5fa-4fc8-979b-96c7871cd79d", "title": "Opening Speech", "imdb": "tt0054145", "checked": "2026-12-23", "why": "IMDb: Opening Speech, short, 1960, Norman McLaren. TMDB dates it 1969."},
+  {"id": "c11fd4c7-fdcc-4000-817c-c6b72125f6bc", "title": "Wax Experiments", "imdb": "tt0017531", "checked": "2026-12-23", "why": "IMDb: Wachsexperimente, short, 1927; Wikidata Q61068360 is Oskar Fischinger's film. Same work; sources date it differently."}
+]

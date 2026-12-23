@@ -11,7 +11,8 @@
  *
  * Env: TMDB_TOKEN (or TMDB_API_KEY) required; NOTION_TOKEN for writes.
  * Reads data/films.json (run `npm run fetch` first). The suspect list is
- * produced by `npm run posters:source`.
+ * produced by `npm run posters:source`. Links listed in
+ * scripts/imdb-checked.json were researched and are correct: they are skipped.
  *
  * Each wrong link gets up to two independent proposals:
  *   wikidata  IMDb ID (P345) on the Wikidata item of the film's own
@@ -32,6 +33,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { getNotion } from './lib/notion.js';
 import { hasTmdb, tmdb, tmdbFindImdb, tmdbImdbIdFor, yearOf } from './lib/tmdb.js';
 import { bestTitleMatch, sequelMismatch, imdbIdOf, titleSimilarity } from './lib/title-match.js';
+import { isImdbChecked } from './lib/imdb-checked.js';
 
 const args = process.argv.slice(2);
 const ALL = args.includes('--all');
@@ -143,6 +145,7 @@ async function main() {
     if (!existsSync(`${REPORTS}/imdb-suspects.json`)) throw new Error('reports/imdb-suspects.json not found; run `npm run posters:source` first, or use --all.');
     targets = JSON.parse(readFileSync(`${REPORTS}/imdb-suspects.json`, 'utf8')).map(s => byId.get(s.id)).filter(Boolean);
   }
+  targets = targets.filter(f => !isImdbChecked(f));
   console.log(`Checking ${targets.length} IMDb link(s)${ALL ? ' (all films)' : ' (suspects from posters:source)'}...`);
 
   // In --all mode, first find which current links are actually wrong.
