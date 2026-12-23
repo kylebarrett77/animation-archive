@@ -43,7 +43,11 @@ export async function lint(draft, ctx = {}) {
     if ((p.Keywords || []).length > 5) E(w, 'more than 5 Keywords');
     // entities
     for (const [kind, names, idx, created] of [['director', f.directors || [], ents.directors, newDirs], ['studio', f.studios || [], ents.studios, newStudios]]) {
-      if (!names.length) E(w, `no ${kind}s to link`);
+      // A work with no credited director (verified, not just unfound) may leave directors empty when the
+      // Director text starts with "Uncredited"; the site already shows no name for that text. Never use a
+      // producer, creator or studio head as a stand-in link.
+      if (!names.length && kind === 'director' && /^uncredited\b/i.test(String(p.Director || '').trim())) W(w, 'no director linked: Director is "Uncredited"; say in conflicts which sources were searched for a credit');
+      else if (!names.length) E(w, `no ${kind}s to link${kind === 'director' ? ' (if no source credits a director, set Director to "Uncredited (…)" and leave directors empty)' : ''}`);
       for (const n of names) {
         if (created.has(n)) continue;
         const r = resolve(idx, n);
