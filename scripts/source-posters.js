@@ -35,6 +35,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { getNotion } from './lib/notion.js';
 import { hasTmdb, tmdb, posterUrl, yearOf } from './lib/tmdb.js';
 import { titleSimilarity, filmNames, sequelMismatch, imdbIdOf } from './lib/title-match.js';
+import { isImdbChecked } from './lib/imdb-checked.js';
 
 const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
@@ -278,6 +279,7 @@ async function main() {
   // 1. TMDB exact, by IMDb ID
   const decisions = new Map();
   const suspects = new Map(); // film.id -> TMDB candidate whose IMDb link looks wrong
+  let vouched = 0;             // flagged, but already checked (scripts/imdb-checked.json)
   if (HAS_TMDB) {
     let done = 0;
     await pool(candidates, 6, async ({ film }) => {
@@ -292,7 +294,10 @@ async function main() {
               c.detail += ` · review: ${doubt}`;
               // Only year/title disagreement is evidence of a wrong IMDb link; a
               // sequel-marker mismatch is a poster concern, not a bad link.
-              if (doubt.includes('IMDb link may be wrong')) suspects.set(film.id, c);
+              // The poster still goes to review either way.
+              if (doubt.includes('IMDb link may be wrong')) {
+                if (isImdbChecked(film)) vouched++; else suspects.set(film.id, c);
+              }
             }
             decisions.set(film.id, c);
           }
@@ -301,7 +306,7 @@ async function main() {
       }
       if (++done % 250 === 0) console.log(`  TMDB: ${done}/${candidates.length} checked, ${decisions.size} posters found`);
     });
-    console.log(`  TMDB by IMDb ID: ${decisions.size} posters found; ${suspects.size} look like wrong IMDb links (sent to review)`);
+    console.log(`  TMDB by IMDb ID: ${decisions.size} posters found; ${suspects.size} look like wrong IMDb links (sent to review)${vouched ? `, ${vouched} more already checked and correct` : ''}`);
   }
 
   // 2. Wikipedia lead image, for films that still have no art (not for
